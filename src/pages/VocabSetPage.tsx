@@ -357,7 +357,7 @@ function CardRow({ card }: { card: VocabCard }) {
         </div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <span className={cn('pill hidden sm:inline-flex', status === 'mastered' && 'pill-accent')}>{t(`vocab.status.${status}`)}</span>
+        <span className={cn('pill hidden min-w-[6.5rem] sm:inline-flex', status === 'mastered' && 'pill-accent')}>{t(`vocab.status.${status}`)}</span>
         <button
           type="button"
           className={cn('icon-btn icon-btn-sm', card.starred && 'text-accent')}
