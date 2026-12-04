@@ -25,7 +25,8 @@
     "library": "My books",
     "goals": "Reading goals",
     "login": "Sign in",
-    "subscribe": "Subscription"
+    "subscribe": "Subscription",
+    "vocabulary": "Vocabulary"
   },
   "home": {
     "eyebrow": "Adaptations · English · A2–B1",
@@ -621,6 +622,278 @@
       "auth_required": "Sign in first.",
       "already_subscribed": "Your subscription is already active.",
       "failed": "Couldn't open checkout. Try again."
+    }
+  },
+  "vocab": {
+    "title": "Vocabulary",
+    "eyebrow": "Your words",
+    "lead": "Words and phrases you saved while reading, in sets you can study with games and spaced repetition.",
+    "sets": "Sets",
+    "cards": "Cards",
+    "study": "Study",
+    "speak": "Listen",
+    "star": "Star",
+    "starred": "Starred",
+    "search": "Search cards",
+    "noMatches": "No cards match.",
+    "close": "Close",
+    "cancel": "Cancel",
+    "save": "Save",
+    "done": "Done",
+    "tip": "Tip: while reading, select a word, tap Explain, then “Add to vocabulary”. It lands in the book's set with its translation and the sentence it came from.",
+    "errors": {
+      "save": "Couldn't save. Check your connection and try again."
+    },
+    "notReady": {
+      "title": "Vocabulary is almost ready",
+      "text": "The database for this section isn't switched on yet. Please try again a little later."
+    },
+    "empty": {
+      "title": "No words yet",
+      "text": "Select a word in any book and add it to your vocabulary, or create a set and add or import words yourself.",
+      "cta": "Open the books"
+    },
+    "stats": {
+      "words": "Words"
+    },
+    "status": {
+      "new": "New",
+      "learning": "Learning",
+      "mastered": "Learned"
+    },
+    "reader": {
+      "add": "Add to vocabulary",
+      "saved": "Added",
+      "already": "Already in vocabulary",
+      "retry": "Couldn't add. Try again"
+    },
+    "set": {
+      "new": "New set",
+      "create": "Create",
+      "name": "Set name",
+      "namePlaceholder": "For example: Travel words",
+      "rename": "Rename",
+      "delete": "Delete set",
+      "confirmDelete": "Delete with all cards",
+      "deleted": "Set deleted",
+      "book": "Book",
+      "fromBook": "Words saved from this book",
+      "cards_one": "{{count}} card",
+      "cards_other": "{{count}} cards",
+      "due_one": "{{count}} to review",
+      "due_other": "{{count}} to review",
+      "masteredPct": "{{pct}}% learned"
+    },
+    "card": {
+      "add": "Add card",
+      "edit": "Edit",
+      "delete": "Delete",
+      "term": "Word or phrase (English)",
+      "definition": "Translation or meaning",
+      "explanation": "Explanation in English",
+      "enterHint": "Enter adds the card and keeps the form open.",
+      "empty": "No cards in this set yet. Add them one by one or import a list."
+    },
+    "direction": {
+      "label": "Question side",
+      "term": "English → meaning",
+      "definition": "Meaning → English"
+    },
+    "modes": {
+      "needCards_one": "Needs at least {{count}} card",
+      "needCards_other": "Needs at least {{count}} cards",
+      "review": {
+        "name": "Review",
+        "text": "Spaced repetition: words come back just before you'd forget them."
+      },
+      "flashcards": {
+        "name": "Flashcards",
+        "text": "Flip cards and sort what you know."
+      },
+      "learn": {
+        "name": "Learn",
+        "text": "Choose, then type, until every word sticks."
+      },
+      "test": {
+        "name": "Test",
+        "text": "Multiple choice with a score."
+      },
+      "write": {
+        "name": "Write",
+        "text": "See one side, type the other."
+      },
+      "match": {
+        "name": "Match",
+        "text": "Pair words and meanings against the clock."
+      },
+      "gap": {
+        "name": "Fill the gap",
+        "text": "The sentence from the book, with the word missing."
+      },
+      "listen": {
+        "name": "Listen",
+        "text": "Hear the word and type it."
+      },
+      "scramble": {
+        "name": "Unscramble",
+        "text": "Build the word from its letters."
+      },
+      "truefalse": {
+        "name": "True or false",
+        "text": "60 seconds of quick decisions."
+      }
+    },
+    "game": {
+      "typeAnswer": "Type the answer",
+      "typeEnglish": "Type the English word",
+      "typeTranslation": "Type the meaning",
+      "check": "Check",
+      "dontKnow": "I don't know",
+      "next": "Next",
+      "override": "I was right",
+      "skip": "Skip",
+      "correct": "Correct!",
+      "almost": "Almost: counted as right",
+      "wrong": "Not quite",
+      "correctAnswer": "Answer:",
+      "finished": "Round complete",
+      "again": "Play again",
+      "toRepeat": "Worth another look"
+    },
+    "flash": {
+      "flip": "Flip card",
+      "tapToFlip": "Tap to flip",
+      "know": "Know it",
+      "stillLearning": "Still learning",
+      "undo": "Back",
+      "shuffle": "Shuffle",
+      "keys": "Space flips · → know · ← still learning",
+      "resultAll": "You know them all!",
+      "resultLearning": "Nice work",
+      "resultDetail": "Know: {{known}} · Still learning: {{learning}}",
+      "repeatLearning_one": "Go over {{count}} card again",
+      "repeatLearning_other": "Go over {{count}} cards again"
+    },
+    "learn": {
+      "choose": "Pick the right answer",
+      "write": "Now type the English word",
+      "progress": "{{done}} of {{total}} learned",
+      "done": "Every word learned!",
+      "doneDetail_one": "You worked through {{count}} word.",
+      "doneDetail_other": "You worked through {{count}} words."
+    },
+    "test": {
+      "length": "Number of questions",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "all_one": "All {{count}}",
+      "all_other": "All {{count}}",
+      "scoreDetail": "{{right}} of {{total}} right",
+      "great": "Excellent!",
+      "good": "Good result",
+      "keepGoing": "Keep practising"
+    },
+    "write": {
+      "allRight": "All correct!",
+      "someLeft": "Almost there",
+      "round": "Round {{round}}",
+      "retryMissed_one": "Retry {{count}} missed",
+      "retryMissed_other": "Retry {{count}} missed"
+    },
+    "match": {
+      "hint": "Tap a word, then its meaning",
+      "sec": "s",
+      "best": "Best: {{time}} s",
+      "done": "All matched!",
+      "record": "New record!"
+    },
+    "review": {
+      "today": "To review today",
+      "waiting_one": "{{count}} word is waiting",
+      "waiting_other": "{{count}} words are waiting",
+      "allDone": "All caught up. New words show up here once you add them.",
+      "start": "Start review",
+      "show": "Show answer",
+      "recallHint": "Try to recall the answer first. Space shows it.",
+      "gradeHint": "How well did you know it? Keys 1–4.",
+      "again": "Again",
+      "hard": "Hard",
+      "good": "Good",
+      "easy": "Easy",
+      "done": "Review done for now",
+      "tally": "Again {{again}} · Hard {{hard}} · Good {{good}} · Easy {{easy}}",
+      "nothing": "Nothing to review",
+      "nothingDetail": "Every word is scheduled for later. Come back tomorrow."
+    },
+    "units": {
+      "min_one": "{{count}} min",
+      "min_other": "{{count}} min",
+      "hour_one": "{{count}} h",
+      "hour_other": "{{count}} h",
+      "day_one": "{{count}} day",
+      "day_other": "{{count}} days",
+      "month_one": "{{count}} mo",
+      "month_other": "{{count}} mo",
+      "year_one": "{{count}} yr",
+      "year_other": "{{count}} yr"
+    },
+    "gap": {
+      "meaning": "Meaning:",
+      "none": "This game uses the sentence from the book a word was saved from. Add words from the reader to play it.",
+      "partial": "{{count}} of {{total}} words have a sentence from a book."
+    },
+    "listen": {
+      "play": "Play the word",
+      "slow": "Slower",
+      "hint": "Show the meaning",
+      "placeholder": "Type what you hear",
+      "unsupported": "This browser can't read words aloud. Try Chrome, Safari or Edge."
+    },
+    "scramble": {
+      "erase": "Erase",
+      "hint": "Hint",
+      "none": "No words of 2–18 letters in this set."
+    },
+    "tf": {
+      "intro": "A word and a meaning appear. Is it the right pair? Answer as many as you can in {{seconds}} seconds.",
+      "start": "Start",
+      "best": "Best: {{score}}",
+      "score": "Score: {{score}}",
+      "true": "True",
+      "false": "False",
+      "keys": "← false · → true",
+      "done": "Time's up!",
+      "record": "New record!",
+      "detail": "{{right}} right of {{total}} answers"
+    },
+    "io": {
+      "import": "Import",
+      "export": "Export",
+      "importTitle": "Import cards",
+      "exportTitle": "Export cards",
+      "pasteLabel": "Paste your list",
+      "pastePlaceholder": "word\ttranslation\nanother word\tanother translation",
+      "openFile": "Open file",
+      "fileHint": "CSV, TSV or TXT",
+      "betweenTerm": "Between word and meaning",
+      "betweenCards": "Between cards",
+      "tab": "Tab",
+      "comma": "Comma",
+      "semicolon": "Semicolon",
+      "dash": "Dash",
+      "newline": "New line",
+      "custom": "Custom",
+      "preview_one": "Preview: {{count}} card",
+      "preview_other": "Preview: {{count}} cards",
+      "previewEmpty": "Cards will appear here as you paste.",
+      "importCount_one": "Import {{count}} card",
+      "importCount_other": "Import {{count}} cards",
+      "imported_one": "{{count}} card imported",
+      "imported_other": "{{count}} cards imported",
+      "importedSet": "Imported set",
+      "copy": "Copy",
+      "copied": "Copied",
+      "exportHint": "Paste this text into the import box of another flashcard app, or download a file."
     }
   }
 }

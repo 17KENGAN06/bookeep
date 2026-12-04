@@ -1,0 +1,158 @@
+import { useMemo, useState, type ComponentType } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Star } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Container } from '@/components/common/Container';
+import { DocumentTitle } from '@/components/common/DocumentTitle';
+import { ErrorState } from '@/components/common/ErrorState';
+import { Skeleton } from '@/components/common/Skeleton';
+import { NotReady } from '@/components/vocab/NotReady';
+import type { Direction, GameProps } from '@/components/vocab/kit';
+import { modeInfo } from '@/components/vocab/modes';
+import { Flashcards } from '@/components/vocab/games/Flashcards';
+import { GapGame } from '@/components/vocab/games/Gap';
+import { Learn } from '@/components/vocab/games/Learn';
+import { Listen } from '@/components/vocab/games/Listen';
+import { Match } from '@/components/vocab/games/Match';
+import { Review } from '@/components/vocab/games/Review';
+import { Scramble } from '@/components/vocab/games/Scramble';
+import { Test } from '@/components/vocab/games/Test';
+import { TrueFalse } from '@/components/vocab/games/TrueFalse';
+import { Write } from '@/components/vocab/games/Write';
+import { useVocab } from '@/hooks/useVocab';
+import type { StudyMode } from '@/types/vocab';
+import { cn } from '@/utils/cn';
+
+const GAMES: Record<StudyMode, ComponentType<GameProps>> = {
+  flashcards: Flashcards,
+  learn: Learn,
+  test: Test,
+  write: Write,
+  match: Match,
+  review: Review,
+  gap: GapGame,
+  listen: Listen,
+  scramble: Scramble,
+  truefalse: TrueFalse,
+};
+
+const DIRECTION_KEY = 'bookeep_vocab_direction';
+
+function readDirection(): Direction {
+  try {
+    return localStorage.getItem(DIRECTION_KEY) === 'definition' ? 'definition' : 'term';
+  } catch {
+    return 'term';
+  }
+}
+
+/** One game for one set, or the daily review over every set (/vocabulary/review). */
+export function VocabStudyPage() {
+  const { t } = useTranslation();
+  const params = useParams();
+  const allSets = !params.setId;
+  const setId = params.setId ?? '';
+  const info = modeInfo(allSets ? 'review' : params.mode);
+  const vocab = useVocab();
+  const [direction, setDirection] = useState<Direction>(readDirection);
+  const [starredOnly, setStarredOnly] = useState(false);
+  const [round, setRound] = useState(0);
+  const set = vocab.sets.find((item) => item.id === setId);
+  const setCards = useMemo(
+    () => (allSets ? vocab.cards : vocab.cards.filter((card) => card.set_id === setId)),
+    [allSets, vocab.cards, setId],
+  );
+  const hasStarred = setCards.some((card) => card.starred);
+  const cards = useMemo(
+    () => (starredOnly && hasStarred ? setCards.filter((card) => card.starred) : setCards),
+    [setCards, starredOnly, hasStarred],
+  );
+  // The game gets the cards as they were when it started; later edits (stars, reviews) don't reshuffle it.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const frozen = useMemo(() => cards, [round, starredOnly, vocab.status, setId]);
+
+  const backTo = allSets ? '/vocabulary' : `/vocabulary/sets/${setId}`;
+
+  if (vocab.authLoading) return <div className="min-h-[40vh]" />;
+  if (!vocab.signedIn) return <Navigate to="/login?next=/vocabulary" replace />;
+  if (!info) return <Navigate to={backTo} replace />;
+  if (vocab.status === 'not_ready') return <Container className="py-16"><NotReady /></Container>;
+  if (vocab.status === 'error') return <Container className="py-16"><ErrorState onRetry={vocab.reload} /></Container>;
+  if (vocab.status !== 'ready') {
+    return (
+      <Container className="max-w-3xl py-12">
+        <Skeleton className="h-80 rounded-card" />
+      </Container>
+    );
+  }
+  if (!allSets && !set) return <Navigate to="/vocabulary" replace />;
+
+  const Game = GAMES[info.mode];
+  const title = t(`vocab.modes.${info.mode}.name`);
+  const enough = frozen.length >= info.minCards;
+  const changeDirection = (value: Direction) => {
+    setDirection(value);
+    setRound((value) => value + 1);
+    try {
+      localStorage.setItem(DIRECTION_KEY, value);
+    } catch {
+      // ignore
+    }
+  };
+
+  return (
+    <>
+      <DocumentTitle title={`${title} · ${t('vocab.title')}`} noindex />
+      <Container className="max-w-3xl pt-6 pb-16 sm:pt-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link to={backTo} className="text-link inline-flex min-w-0 items-center gap-1.5 text-sm">
+            <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
+            <span className="truncate">{allSets ? t('vocab.title') : set?.title}</span>
+          </Link>
+          <div className="flex flex-wrap items-center gap-2">
+            {hasStarred ? (
+              <button
+                type="button"
+                className={cn('btn btn-ghost btn-sm', starredOnly && 'text-accent')}
+                aria-pressed={starredOnly}
+                onClick={() => {
+                  setStarredOnly((value) => !value);
+                  setRound((value) => value + 1);
+                }}
+              >
+                <Star className="h-4 w-4" fill={starredOnly ? 'currentColor' : 'none'} aria-hidden />
+                {t('vocab.starred')}
+              </button>
+            ) : null}
+            {info.directional ? (
+              <div className="seg" role="radiogroup" aria-label={t('vocab.direction.label')}>
+                <button type="button" role="radio" aria-checked={direction === 'term'} className="seg-item !px-3 text-xs" onClick={() => changeDirection('term')}>
+                  {t('vocab.direction.term')}
+                </button>
+                <button type="button" role="radio" aria-checked={direction === 'definition'} className="seg-item !px-3 text-xs" onClick={() => changeDirection('definition')}>
+                  {t('vocab.direction.definition')}
+                </button>
+              </div>
+            ) : null}
+          </div>
+        </div>
+
+        <div className="mt-6 mb-6 flex items-center gap-3">
+          <span className="icon-tile icon-tile-sm text-accent">
+            <info.icon aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-ink">{title}</h1>
+            <p className="text-sm text-muted">{t(`vocab.modes.${info.mode}.text`)}</p>
+          </div>
+        </div>
+
+        {enough ? (
+          <Game key={`${info.mode}-${round}`} cards={frozen} pool={vocab.cards} direction={direction} setKey={allSets ? 'all' : setId} />
+        ) : (
+          <p className="vocab-empty-note">{t('vocab.modes.needCards', { count: info.minCards })}</p>
+        )}
+      </Container>
+    </>
+  );
+}

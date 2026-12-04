@@ -287,7 +287,8 @@ function ReaderPageInner() {
           stageRef={stageRef}
           pageText={pageText?.page === page ? pageText.text : ''}
           resetKey={`${page}-${zoom}`}
-          book={{ language: book.language, level: book.level, title: book.title_original }}
+          book={{ id: book.id, language: book.language, level: book.level, title: book.title_original }}
+          page={page}
           canTranslate={access.hasFullAccess}
         />
       </main>

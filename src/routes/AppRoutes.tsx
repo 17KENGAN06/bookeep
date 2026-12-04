@@ -23,6 +23,9 @@ const AdminBookFormPage = lazyPage(() => import('@/pages/admin/AdminBookFormPage
 const AdminDashboardPage = lazyPage(() => import('@/pages/admin/AdminDashboardPage').then((module) => module.AdminDashboardPage));
 const AdminLoginPage = lazyPage(() => import('@/pages/admin/AdminLoginPage').then((module) => module.AdminLoginPage));
 const ReaderPage = lazyPage(loadReaderPage);
+const VocabularyPage = lazyPage(() => import('@/pages/VocabularyPage').then((module) => module.VocabularyPage));
+const VocabSetPage = lazyPage(() => import('@/pages/VocabSetPage').then((module) => module.VocabSetPage));
+const VocabStudyPage = lazyPage(() => import('@/pages/VocabStudyPage').then((module) => module.VocabStudyPage));
 
 function PageFallback() {
   return <div className="min-h-dvh bg-bg" />;
@@ -54,6 +57,10 @@ export function AppRoutes() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/goals" element={<ReadingGoalsPage />} />
+          <Route path="/vocabulary" element={<VocabularyPage />} />
+          <Route path="/vocabulary/review" element={<VocabStudyPage />} />
+          <Route path="/vocabulary/sets/:setId" element={<VocabSetPage />} />
+          <Route path="/vocabulary/sets/:setId/:mode" element={<VocabStudyPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/subscribe" element={<SubscribePage />} />

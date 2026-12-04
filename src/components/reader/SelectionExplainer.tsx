@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Languages, Lock, RotateCcw, Sparkles, X } from 'lucide-react';
+import { BookmarkCheck, BookmarkPlus, Languages, LoaderCircle, Lock, RotateCcw, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TRANSLATE_TO_STORAGE_KEY } from '@/config/storage';
 import { supportedLanguages } from '@/i18n';
+import { vocabActions, useVocab } from '@/hooks/useVocab';
 import { explainSelection, ExplainError, type ExplainErrorCode, type ExplainResult } from '@/services/explain';
 import type { BookLanguage, CefrLevel, UiLanguage } from '@/types/book';
 import { contextAround } from '@/utils/selectionContext';
 import { cn } from '@/utils/cn';
+import { normalizeAnswer } from '@/utils/vocabAnswer';
 
 const MAX_SELECTION = 400;
 const CARD_WIDTH = 360;
@@ -30,6 +32,11 @@ type Translation =
   | { status: 'done'; lang: UiLanguage; text: string }
   | { status: 'error'; lang: UiLanguage; code: ExplainErrorCode };
 
+type Saved =
+  | { status: 'saving' }
+  | { status: 'saved'; setId: string; setTitle: string; already: boolean }
+  | { status: 'error' };
+
 type SelectionExplainerProps = {
   /** The reader stage; selections outside it are ignored. */
   stageRef: RefObject<HTMLElement | null>;
@@ -37,7 +44,9 @@ type SelectionExplainerProps = {
   pageText: string;
   /** Changes when the page or zoom changes: anything open is closed. */
   resetKey: string;
-  book: { language: BookLanguage; level: CefrLevel; title: string };
+  book: { id: string; language: BookLanguage; level: CefrLevel; title: string };
+  /** Page on screen, saved with a word added to the vocabulary. */
+  page?: number;
   /** Translation is part of the subscription; without it the card offers the plan instead. */
   canTranslate?: boolean;
 };
@@ -45,6 +54,13 @@ type SelectionExplainerProps = {
 const LANGUAGE_LABEL: Record<BookLanguage, string> = {
   en: 'Simple English',
 };
+
+/** The sentence of the passage that holds the words (for "fill the gap" practice). */
+function sentenceWith(context: string, text: string) {
+  const needle = text.toLowerCase();
+  const sentences = context.split(/(?<=[.!?…])\s+/);
+  return (sentences.find((sentence) => sentence.toLowerCase().includes(needle)) ?? context).trim();
+}
 
 const WORD_CHAR = /[\p{L}\p{N}\p{M}'’-]/u;
 
@@ -147,7 +163,7 @@ function isCoarsePointer() {
   return window.matchMedia?.('(pointer: coarse)').matches ?? false;
 }
 
-export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTranslate = true }: SelectionExplainerProps) {
+export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, canTranslate = true }: SelectionExplainerProps) {
   const { t, i18n } = useTranslation();
   const uiLanguage = (i18n.resolvedLanguage ?? 'en') as UiLanguage;
   // The site's language unless the reader picked another one; never the book's own.
@@ -159,6 +175,9 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
   const translations = useRef(new Map<string, string>());
   const [translation, setTranslation] = useState<Translation | null>(null);
   const [showTranslation, setShowTranslation] = useState(false);
+  // Loads the account's vocabulary while reading, so saving a word is quick.
+  useVocab();
+  const [saved, setSaved] = useState<Saved | null>(null);
   const translateAbortRef = useRef<AbortController | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [open, setOpen] = useState<Picked | null>(null);
@@ -198,6 +217,7 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
     setAnswer(null);
     setTranslation(null);
     setShowTranslation(false);
+    setSaved(null);
   }, []);
 
   // Close everything when the page turns or the zoom changes: the rects are stale.
@@ -356,6 +376,7 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
     setPicked(null);
     setTranslation(null);
     setShowTranslation(false);
+    setSaved(null);
     ask(item, targetRef.current);
   };
   openItemRef.current = openItem;
@@ -368,6 +389,53 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
     if (!open) return;
     setShowTranslation(true);
     if (target) translate(open, target);
+  };
+
+  // The word goes into this book's set with its translation (fetched now if not yet shown),
+  // the short explanation and the sentence it came from.
+  const addToVocabulary = async () => {
+    if (!open || answer?.status !== 'done' || saved?.status === 'saving') return;
+    const item = open;
+    const result = answer.result;
+    setSaved({ status: 'saving' });
+    try {
+      let definition = '';
+      let definitionLang: string | null = null;
+      const lang = translation?.status === 'done' && translation.text ? translation.lang : target;
+      if (lang && canTranslate && !result.translationLocked) {
+        let text = translations.current.get(translationKey(lang, item)) ?? '';
+        if (!text) {
+          text = await request(item, lang, new AbortController().signal)
+            .then((fetched) => fetched.translation)
+            .catch(() => '');
+          if (text) translations.current.set(translationKey(lang, item), text);
+        }
+        if (text) {
+          definition = text;
+          definitionLang = lang;
+        }
+      }
+      await vocabActions.ensureLoaded();
+      const set = await vocabActions.bookSet({ id: book.id, title: book.title });
+      const key = normalizeAnswer(item.text);
+      const already = vocabActions.currentCards().some((card) => card.set_id === set.id && normalizeAnswer(card.term) === key);
+      if (!already) {
+        await vocabActions.addCards(set.id, [
+          {
+            term: item.text,
+            definition: definition || result.explanation,
+            explanation: result.explanation,
+            context: sentenceWith(item.context, item.text),
+            definition_lang: definitionLang ?? book.language,
+            book_id: book.id,
+            page: page ?? null,
+          },
+        ]);
+      }
+      if (openRef.current?.text === item.text) setSaved({ status: 'saved', setId: set.id, setTitle: set.title, already });
+    } catch {
+      if (openRef.current?.text === item.text) setSaved({ status: 'error' });
+    }
   };
 
   const changeTarget = (code: UiLanguage) => {
@@ -520,15 +588,41 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
             ) : null}
           </div>
 
+          {answer?.status === 'done' ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2" aria-live="polite">
+              {saved?.status === 'saved' ? (
+                <Link to={`/vocabulary/sets/${saved.setId}`} className="explain-reveal explain-saved" onClick={close}>
+                  <BookmarkCheck className="h-3.5 w-3.5" aria-hidden />
+                  {saved.already ? t('vocab.reader.already') : t('vocab.reader.saved')}
+                  <span className="max-w-[9rem] truncate font-medium text-muted">· {saved.setTitle}</span>
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="explain-reveal"
+                  onClick={() => void addToVocabulary()}
+                  disabled={saved?.status === 'saving'}
+                >
+                  {saved?.status === 'saving' ? (
+                    <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                  ) : (
+                    <BookmarkPlus className="h-3.5 w-3.5" aria-hidden />
+                  )}
+                  {saved?.status === 'error' ? t('vocab.reader.retry') : t('vocab.reader.add')}
+                </button>
+              )}
+            </div>
+          ) : null}
+
           {answer?.status === 'done' && (!canTranslate || answer.result.translationLocked) ? (
-            <Link to="/subscribe" className="explain-reveal mt-3" onClick={close}>
+            <Link to="/subscribe" className="explain-reveal mt-2" onClick={close}>
               <Lock className="h-3.5 w-3.5" aria-hidden />
               {t('reader.explain.translationLocked')}
             </Link>
           ) : null}
 
           {answer?.status === 'done' && canTranslate && !answer.result.translationLocked && !showTranslation ? (
-            <button type="button" className="explain-reveal mt-3" onClick={revealTranslation}>
+            <button type="button" className="explain-reveal mt-2" onClick={revealTranslation}>
               <Languages className="h-3.5 w-3.5" aria-hidden />
               {t('reader.explain.showTranslation')}
             </button>

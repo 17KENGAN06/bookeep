@@ -49,6 +49,9 @@ export function Footer() {
                 <Link to="/library" className={linkClass}>
                   {t('nav.library')}
                 </Link>
+                <Link to="/vocabulary" className={linkClass}>
+                  {t('nav.vocabulary')}
+                </Link>
                 <Link to={goalsTo} className={linkClass}>
                   {t('nav.goals')}
                 </Link>

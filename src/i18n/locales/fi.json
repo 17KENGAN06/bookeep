@@ -25,7 +25,8 @@
     "library": "Omat kirjat",
     "goals": "Lukutavoitteet",
     "login": "Kirjaudu",
-    "subscribe": "Tilaus"
+    "subscribe": "Tilaus",
+    "vocabulary": "Sanasto"
   },
   "home": {
     "eyebrow": "Mukautukset · English · A2–B1",
@@ -621,6 +622,278 @@
       "auth_required": "Kirjaudu ensin sisään.",
       "already_subscribed": "Tilauksesi on jo voimassa.",
       "failed": "Maksusivu ei auennut. Yritä uudelleen."
+    }
+  },
+  "vocab": {
+    "title": "Sanasto",
+    "eyebrow": "Sinun sanasi",
+    "lead": "Lukiessa tallentamasi sanat ja ilmaukset. Opettele niitä sarjoina: pelejä ja ajoitettua kertausta.",
+    "sets": "Sarjat",
+    "cards": "Kortit",
+    "study": "Opiskele",
+    "speak": "Kuuntele",
+    "star": "Merkitse",
+    "starred": "Merkityt",
+    "search": "Hae kortteja",
+    "noMatches": "Ei osumia.",
+    "close": "Sulje",
+    "cancel": "Peruuta",
+    "save": "Tallenna",
+    "done": "Valmis",
+    "tip": "Vinkki: valitse lukiessa sana, napauta ”Selitä” ja sitten ”Sanastoon”. Sana menee kirjan sarjaan käännöksen ja lauseen kanssa, josta se löytyi.",
+    "errors": {
+      "save": "Tallennus epäonnistui. Tarkista yhteys ja yritä uudelleen."
+    },
+    "notReady": {
+      "title": "Sanasto on melkein valmis",
+      "text": "Tämän osion tietokantaa ei ole vielä otettu käyttöön. Yritä hetken päästä uudelleen."
+    },
+    "empty": {
+      "title": "Ei vielä sanoja",
+      "text": "Valitse sana mistä tahansa kirjasta ja lisää se sanastoon, tai luo sarja ja lisää tai tuo sanat itse.",
+      "cta": "Avaa kirjat"
+    },
+    "stats": {
+      "words": "Sanoja"
+    },
+    "status": {
+      "new": "Uudet",
+      "learning": "Opettelussa",
+      "mastered": "Opitut"
+    },
+    "reader": {
+      "add": "Sanastoon",
+      "saved": "Lisätty",
+      "already": "Jo sanastossa",
+      "retry": "Ei onnistunut. Uudelleen"
+    },
+    "set": {
+      "new": "Uusi sarja",
+      "create": "Luo",
+      "name": "Sarjan nimi",
+      "namePlaceholder": "Esimerkiksi: Matkasanat",
+      "rename": "Nimeä uudelleen",
+      "delete": "Poista sarja",
+      "confirmDelete": "Poista kaikkine kortteineen",
+      "deleted": "Sarja poistettu",
+      "book": "Kirja",
+      "fromBook": "Tästä kirjasta tallennetut sanat",
+      "cards_one": "{{count}} kortti",
+      "cards_other": "{{count}} korttia",
+      "due_one": "{{count}} kerrattavana",
+      "due_other": "{{count}} kerrattavana",
+      "masteredPct": "{{pct}} % opittu"
+    },
+    "card": {
+      "add": "Lisää kortti",
+      "edit": "Muokkaa",
+      "delete": "Poista",
+      "term": "Sana tai ilmaus (English)",
+      "definition": "Käännös tai merkitys",
+      "explanation": "Selitys englanniksi",
+      "enterHint": "Enter lisää kortin ja lomake pysyy auki.",
+      "empty": "Sarjassa ei ole vielä kortteja. Lisää ne yksitellen tai tuo luettelo."
+    },
+    "direction": {
+      "label": "Kysymyksen puoli",
+      "term": "English → merkitys",
+      "definition": "Merkitys → English"
+    },
+    "modes": {
+      "needCards_one": "Vaatii vähintään {{count}} kortin",
+      "needCards_other": "Vaatii vähintään {{count}} korttia",
+      "review": {
+        "name": "Kertaus",
+        "text": "Ajoitettu kertaus: sanat palaavat juuri ennen kuin unohtaisit ne."
+      },
+      "flashcards": {
+        "name": "Muistikortit",
+        "text": "Käännä kortteja ja erottele osaamasi."
+      },
+      "learn": {
+        "name": "Opettele",
+        "text": "Ensin valitse, sitten kirjoita, kunnes jokainen sana jää mieleen."
+      },
+      "test": {
+        "name": "Testi",
+        "text": "Monivalinta pisteineen."
+      },
+      "write": {
+        "name": "Kirjoita",
+        "text": "Näet toisen puolen, kirjoitat toisen."
+      },
+      "match": {
+        "name": "Yhdistä",
+        "text": "Yhdistä sanat ja merkitykset kelloa vastaan."
+      },
+      "gap": {
+        "name": "Aukkotehtävä",
+        "text": "Kirjan lause, josta sana puuttuu."
+      },
+      "listen": {
+        "name": "Kuuntelu",
+        "text": "Kuuntele sana ja kirjoita se."
+      },
+      "scramble": {
+        "name": "Sanasekoitus",
+        "text": "Kokoa sana sen kirjaimista."
+      },
+      "truefalse": {
+        "name": "Totta vai tarua",
+        "text": "60 sekuntia nopeita päätöksiä."
+      }
+    },
+    "game": {
+      "typeAnswer": "Kirjoita vastaus",
+      "typeEnglish": "Kirjoita englanninkielinen sana",
+      "typeTranslation": "Kirjoita merkitys",
+      "check": "Tarkista",
+      "dontKnow": "En tiedä",
+      "next": "Seuraava",
+      "override": "Olin oikeassa",
+      "skip": "Ohita",
+      "correct": "Oikein!",
+      "almost": "Melkein: hyväksytty",
+      "wrong": "Ei aivan",
+      "correctAnswer": "Vastaus:",
+      "finished": "Kierros valmis",
+      "again": "Pelaa uudelleen",
+      "toRepeat": "Kertaa nämä"
+    },
+    "flash": {
+      "flip": "Käännä kortti",
+      "tapToFlip": "Napauta kääntääksesi",
+      "know": "Osaan",
+      "stillLearning": "Vielä opettelen",
+      "undo": "Takaisin",
+      "shuffle": "Sekoita",
+      "keys": "Välilyönti kääntää · → osaan · ← opettelen",
+      "resultAll": "Osaat kaikki!",
+      "resultLearning": "Hyvää työtä",
+      "resultDetail": "Osaan: {{known}} · Opettelen: {{learning}}",
+      "repeatLearning_one": "Kertaa {{count}} kortti",
+      "repeatLearning_other": "Kertaa {{count}} korttia"
+    },
+    "learn": {
+      "choose": "Valitse oikea vastaus",
+      "write": "Kirjoita nyt sana englanniksi",
+      "progress": "{{done}} / {{total}} opittu",
+      "done": "Kaikki sanat opittu!",
+      "doneDetail_one": "Kävit läpi {{count}} sanan.",
+      "doneDetail_other": "Kävit läpi {{count}} sanaa."
+    },
+    "test": {
+      "length": "Kysymysten määrä",
+      "questions_one": "{{count}} kysymys",
+      "questions_other": "{{count}} kysymystä",
+      "all_one": "Kaikki {{count}}",
+      "all_other": "Kaikki {{count}}",
+      "scoreDetail": "{{right}} / {{total}} oikein",
+      "great": "Erinomaista!",
+      "good": "Hyvä tulos",
+      "keepGoing": "Jatka harjoittelua"
+    },
+    "write": {
+      "allRight": "Kaikki oikein!",
+      "someLeft": "Melkein",
+      "round": "Kierros {{round}}",
+      "retryMissed_one": "Yritä {{count}} virhettä uudelleen",
+      "retryMissed_other": "Yritä {{count}} virhettä uudelleen"
+    },
+    "match": {
+      "hint": "Napauta sanaa, sitten sen merkitystä",
+      "sec": "s",
+      "best": "Ennätys: {{time}} s",
+      "done": "Kaikki yhdistetty!",
+      "record": "Uusi ennätys!"
+    },
+    "review": {
+      "today": "Kerrattavana tänään",
+      "waiting_one": "{{count}} sana odottaa",
+      "waiting_other": "{{count}} sanaa odottaa",
+      "allDone": "Kaikki kerrattu. Uudet sanat näkyvät täällä, kun lisäät niitä.",
+      "start": "Aloita kertaus",
+      "show": "Näytä vastaus",
+      "recallHint": "Yritä ensin muistaa. Välilyönti näyttää vastauksen.",
+      "gradeHint": "Kuinka hyvin osasit? Näppäimet 1–4.",
+      "again": "Uudelleen",
+      "hard": "Vaikea",
+      "good": "Hyvä",
+      "easy": "Helppo",
+      "done": "Kertaus tehty tältä erää",
+      "tally": "Uudelleen {{again}} · Vaikea {{hard}} · Hyvä {{good}} · Helppo {{easy}}",
+      "nothing": "Ei kerrattavaa",
+      "nothingDetail": "Kaikki sanat on ajoitettu myöhemmäksi. Palaa huomenna."
+    },
+    "units": {
+      "min_one": "{{count}} min",
+      "min_other": "{{count}} min",
+      "hour_one": "{{count}} t",
+      "hour_other": "{{count}} t",
+      "day_one": "{{count}} pv",
+      "day_other": "{{count}} pv",
+      "month_one": "{{count}} kk",
+      "month_other": "{{count}} kk",
+      "year_one": "{{count}} v",
+      "year_other": "{{count}} v"
+    },
+    "gap": {
+      "meaning": "Merkitys:",
+      "none": "Tämä peli käyttää kirjan lausetta, josta sana tallennettiin. Lisää sanoja lukijasta pelataksesi.",
+      "partial": "{{count}} / {{total}} sanalla on lause kirjasta."
+    },
+    "listen": {
+      "play": "Toista sana",
+      "slow": "Hitaammin",
+      "hint": "Näytä merkitys",
+      "placeholder": "Kirjoita mitä kuulet",
+      "unsupported": "Tämä selain ei osaa lukea sanoja ääneen. Kokeile Chromea, Safaria tai Edgeä."
+    },
+    "scramble": {
+      "erase": "Pyyhi",
+      "hint": "Vihje",
+      "none": "Sarjassa ei ole 2–18 kirjaimen sanoja."
+    },
+    "tf": {
+      "intro": "Näet sanan ja merkityksen. Ovatko ne pari? Vastaa mahdollisimman moneen {{seconds}} sekunnissa.",
+      "start": "Aloita",
+      "best": "Ennätys: {{score}}",
+      "score": "Pisteet: {{score}}",
+      "true": "Totta",
+      "false": "Tarua",
+      "keys": "← tarua · → totta",
+      "done": "Aika loppui!",
+      "record": "Uusi ennätys!",
+      "detail": "{{right}} oikein / {{total}} vastausta"
+    },
+    "io": {
+      "import": "Tuo",
+      "export": "Vie",
+      "importTitle": "Tuo kortteja",
+      "exportTitle": "Vie kortit",
+      "pasteLabel": "Liitä luettelo",
+      "pastePlaceholder": "sana\tkäännös\ntoinen sana\ttoinen käännös",
+      "openFile": "Avaa tiedosto",
+      "fileHint": "CSV, TSV tai TXT",
+      "betweenTerm": "Sanan ja merkityksen välissä",
+      "betweenCards": "Korttien välissä",
+      "tab": "Sarkain",
+      "comma": "Pilkku",
+      "semicolon": "Puolipiste",
+      "dash": "Ajatusviiva",
+      "newline": "Uusi rivi",
+      "custom": "Oma",
+      "preview_one": "Esikatselu: {{count}} kortti",
+      "preview_other": "Esikatselu: {{count}} korttia",
+      "previewEmpty": "Kortit näkyvät täällä, kun liität tekstiä.",
+      "importCount_one": "Tuo {{count}} kortti",
+      "importCount_other": "Tuo {{count}} korttia",
+      "imported_one": "{{count}} kortti tuotu",
+      "imported_other": "{{count}} korttia tuotu",
+      "importedSet": "Tuotu sarja",
+      "copy": "Kopioi",
+      "copied": "Kopioitu",
+      "exportHint": "Liitä tämä teksti toisen korttisovelluksen tuontikenttään tai lataa tiedosto."
     }
   }
 }

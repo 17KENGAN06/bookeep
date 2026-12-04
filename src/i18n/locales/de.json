@@ -25,7 +25,8 @@
     "library": "Meine Bücher",
     "goals": "Leseziele",
     "login": "Anmelden",
-    "subscribe": "Abo"
+    "subscribe": "Abo",
+    "vocabulary": "Vokabeln"
   },
   "home": {
     "eyebrow": "Vereinfacht · Englisch · A2–B1",
@@ -621,6 +622,278 @@
       "auth_required": "Melde dich zuerst an.",
       "already_subscribed": "Dein Abo ist bereits aktiv.",
       "failed": "Der Bezahlvorgang konnte nicht geöffnet werden. Versuche es erneut."
+    }
+  },
+  "vocab": {
+    "title": "Vokabeln",
+    "eyebrow": "Deine Wörter",
+    "lead": "Wörter und Wendungen, die du beim Lesen gespeichert hast. Lerne sie in Sets: mit Spielen und verteilter Wiederholung.",
+    "sets": "Sets",
+    "cards": "Karten",
+    "study": "Lernen",
+    "speak": "Anhören",
+    "star": "Markieren",
+    "starred": "Markiert",
+    "search": "Karten suchen",
+    "noMatches": "Keine Treffer.",
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "done": "Fertig",
+    "tip": "Tipp: Markiere beim Lesen ein Wort, tippe auf „Erklären“ und dann auf „Zu Vokabeln“. Es landet im Set des Buches, mit Übersetzung und dem Satz, aus dem es stammt.",
+    "errors": {
+      "save": "Speichern fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    },
+    "notReady": {
+      "title": "Die Vokabeln sind fast bereit",
+      "text": "Die Datenbank für diesen Bereich ist noch nicht eingeschaltet. Bitte versuche es etwas später."
+    },
+    "empty": {
+      "title": "Noch keine Wörter",
+      "text": "Markiere ein Wort in einem Buch und füge es hinzu, oder lege ein Set an und füge Wörter selbst hinzu bzw. importiere sie.",
+      "cta": "Zu den Büchern"
+    },
+    "stats": {
+      "words": "Wörter"
+    },
+    "status": {
+      "new": "Neu",
+      "learning": "Im Lernen",
+      "mastered": "Gelernt"
+    },
+    "reader": {
+      "add": "Zu Vokabeln",
+      "saved": "Hinzugefügt",
+      "already": "Schon in Vokabeln",
+      "retry": "Fehlgeschlagen. Nochmal"
+    },
+    "set": {
+      "new": "Neues Set",
+      "create": "Anlegen",
+      "name": "Name des Sets",
+      "namePlaceholder": "Zum Beispiel: Reisewörter",
+      "rename": "Umbenennen",
+      "delete": "Set löschen",
+      "confirmDelete": "Mit allen Karten löschen",
+      "deleted": "Set gelöscht",
+      "book": "Buch",
+      "fromBook": "Aus diesem Buch gespeicherte Wörter",
+      "cards_one": "{{count}} Karte",
+      "cards_other": "{{count}} Karten",
+      "due_one": "{{count}} fällig",
+      "due_other": "{{count}} fällig",
+      "masteredPct": "{{pct}} % gelernt"
+    },
+    "card": {
+      "add": "Karte hinzufügen",
+      "edit": "Bearbeiten",
+      "delete": "Löschen",
+      "term": "Wort oder Wendung (English)",
+      "definition": "Übersetzung oder Bedeutung",
+      "explanation": "Erklärung auf Englisch",
+      "enterHint": "Enter fügt die Karte hinzu, das Formular bleibt offen.",
+      "empty": "Dieses Set hat noch keine Karten. Füge sie einzeln hinzu oder importiere eine Liste."
+    },
+    "direction": {
+      "label": "Fragenseite",
+      "term": "English → Bedeutung",
+      "definition": "Bedeutung → English"
+    },
+    "modes": {
+      "needCards_one": "Mindestens {{count}} Karte nötig",
+      "needCards_other": "Mindestens {{count}} Karten nötig",
+      "review": {
+        "name": "Wiederholen",
+        "text": "Verteilte Wiederholung: Wörter kommen zurück, kurz bevor du sie vergisst."
+      },
+      "flashcards": {
+        "name": "Karteikarten",
+        "text": "Umdrehen und sortieren, was du schon kannst."
+      },
+      "learn": {
+        "name": "Lernen",
+        "text": "Erst auswählen, dann tippen, bis jedes Wort sitzt."
+      },
+      "test": {
+        "name": "Test",
+        "text": "Multiple Choice mit Ergebnis."
+      },
+      "write": {
+        "name": "Schreiben",
+        "text": "Eine Seite sehen, die andere tippen."
+      },
+      "match": {
+        "name": "Zuordnen",
+        "text": "Wörter und Bedeutungen auf Zeit verbinden."
+      },
+      "gap": {
+        "name": "Lückentext",
+        "text": "Der Satz aus dem Buch, in dem das Wort fehlt."
+      },
+      "listen": {
+        "name": "Hören",
+        "text": "Wort anhören und schreiben."
+      },
+      "scramble": {
+        "name": "Buchstabensalat",
+        "text": "Das Wort aus seinen Buchstaben bilden."
+      },
+      "truefalse": {
+        "name": "Richtig oder falsch",
+        "text": "60 Sekunden schnelle Entscheidungen."
+      }
+    },
+    "game": {
+      "typeAnswer": "Antwort eingeben",
+      "typeEnglish": "Englisches Wort eingeben",
+      "typeTranslation": "Bedeutung eingeben",
+      "check": "Prüfen",
+      "dontKnow": "Weiß ich nicht",
+      "next": "Weiter",
+      "override": "Ich lag richtig",
+      "skip": "Überspringen",
+      "correct": "Richtig!",
+      "almost": "Fast: zählt als richtig",
+      "wrong": "Nicht ganz",
+      "correctAnswer": "Antwort:",
+      "finished": "Runde beendet",
+      "again": "Nochmal spielen",
+      "toRepeat": "Noch einmal ansehen"
+    },
+    "flash": {
+      "flip": "Karte umdrehen",
+      "tapToFlip": "Tippen zum Umdrehen",
+      "know": "Kann ich",
+      "stillLearning": "Lerne noch",
+      "undo": "Zurück",
+      "shuffle": "Mischen",
+      "keys": "Leertaste dreht · → kann ich · ← lerne noch",
+      "resultAll": "Du kannst alle!",
+      "resultLearning": "Gut gemacht",
+      "resultDetail": "Kann ich: {{known}} · Lerne noch: {{learning}}",
+      "repeatLearning_one": "{{count}} Karte wiederholen",
+      "repeatLearning_other": "{{count}} Karten wiederholen"
+    },
+    "learn": {
+      "choose": "Wähle die richtige Antwort",
+      "write": "Jetzt das englische Wort tippen",
+      "progress": "{{done}} von {{total}} gelernt",
+      "done": "Alle Wörter gelernt!",
+      "doneDetail_one": "Du hast {{count}} Wort durchgearbeitet.",
+      "doneDetail_other": "Du hast {{count}} Wörter durchgearbeitet."
+    },
+    "test": {
+      "length": "Anzahl der Fragen",
+      "questions_one": "{{count}} Frage",
+      "questions_other": "{{count}} Fragen",
+      "all_one": "Alle {{count}}",
+      "all_other": "Alle {{count}}",
+      "scoreDetail": "{{right}} von {{total}} richtig",
+      "great": "Ausgezeichnet!",
+      "good": "Gutes Ergebnis",
+      "keepGoing": "Weiter üben"
+    },
+    "write": {
+      "allRight": "Alles richtig!",
+      "someLeft": "Fast geschafft",
+      "round": "Runde {{round}}",
+      "retryMissed_one": "{{count}} Fehler wiederholen",
+      "retryMissed_other": "{{count}} Fehler wiederholen"
+    },
+    "match": {
+      "hint": "Tippe ein Wort, dann seine Bedeutung",
+      "sec": "s",
+      "best": "Bestzeit: {{time}} s",
+      "done": "Alles zugeordnet!",
+      "record": "Neuer Rekord!"
+    },
+    "review": {
+      "today": "Heute zu wiederholen",
+      "waiting_one": "{{count}} Wort wartet",
+      "waiting_other": "{{count}} Wörter warten",
+      "allDone": "Alles erledigt. Neue Wörter erscheinen hier, sobald du sie hinzufügst.",
+      "start": "Wiederholung starten",
+      "show": "Antwort zeigen",
+      "recallHint": "Versuche dich zuerst zu erinnern. Die Leertaste zeigt die Antwort.",
+      "gradeHint": "Wie gut kanntest du es? Tasten 1–4.",
+      "again": "Nochmal",
+      "hard": "Schwer",
+      "good": "Gut",
+      "easy": "Leicht",
+      "done": "Für jetzt fertig",
+      "tally": "Nochmal {{again}} · Schwer {{hard}} · Gut {{good}} · Leicht {{easy}}",
+      "nothing": "Nichts zu wiederholen",
+      "nothingDetail": "Alle Wörter sind für später geplant. Schau morgen wieder vorbei."
+    },
+    "units": {
+      "min_one": "{{count}} Min.",
+      "min_other": "{{count}} Min.",
+      "hour_one": "{{count}} Std.",
+      "hour_other": "{{count}} Std.",
+      "day_one": "{{count}} Tag",
+      "day_other": "{{count}} Tage",
+      "month_one": "{{count}} Mon.",
+      "month_other": "{{count}} Mon.",
+      "year_one": "{{count}} J.",
+      "year_other": "{{count}} J."
+    },
+    "gap": {
+      "meaning": "Bedeutung:",
+      "none": "Dieses Spiel nutzt den Satz aus dem Buch, aus dem ein Wort gespeichert wurde. Füge Wörter im Reader hinzu, um es zu spielen.",
+      "partial": "{{count}} von {{total}} Wörtern haben einen Satz aus einem Buch."
+    },
+    "listen": {
+      "play": "Wort abspielen",
+      "slow": "Langsamer",
+      "hint": "Bedeutung zeigen",
+      "placeholder": "Schreib, was du hörst",
+      "unsupported": "Dieser Browser kann Wörter nicht vorlesen. Versuche Chrome, Safari oder Edge."
+    },
+    "scramble": {
+      "erase": "Löschen",
+      "hint": "Tipp",
+      "none": "Keine Wörter mit 2–18 Buchstaben in diesem Set."
+    },
+    "tf": {
+      "intro": "Ein Wort und eine Bedeutung erscheinen. Passt das Paar? Beantworte so viele wie möglich in {{seconds}} Sekunden.",
+      "start": "Start",
+      "best": "Rekord: {{score}}",
+      "score": "Punkte: {{score}}",
+      "true": "Richtig",
+      "false": "Falsch",
+      "keys": "← falsch · → richtig",
+      "done": "Zeit um!",
+      "record": "Neuer Rekord!",
+      "detail": "{{right}} richtig von {{total}} Antworten"
+    },
+    "io": {
+      "import": "Importieren",
+      "export": "Exportieren",
+      "importTitle": "Karten importieren",
+      "exportTitle": "Karten exportieren",
+      "pasteLabel": "Liste einfügen",
+      "pastePlaceholder": "Wort\tÜbersetzung\nnoch ein Wort\tnoch eine Übersetzung",
+      "openFile": "Datei öffnen",
+      "fileHint": "CSV, TSV oder TXT",
+      "betweenTerm": "Zwischen Wort und Bedeutung",
+      "betweenCards": "Zwischen Karten",
+      "tab": "Tab",
+      "comma": "Komma",
+      "semicolon": "Semikolon",
+      "dash": "Gedankenstrich",
+      "newline": "Neue Zeile",
+      "custom": "Eigenes",
+      "preview_one": "Vorschau: {{count}} Karte",
+      "preview_other": "Vorschau: {{count}} Karten",
+      "previewEmpty": "Die Karten erscheinen hier, sobald du Text einfügst.",
+      "importCount_one": "{{count}} Karte importieren",
+      "importCount_other": "{{count}} Karten importieren",
+      "imported_one": "{{count}} Karte importiert",
+      "imported_other": "{{count}} Karten importiert",
+      "importedSet": "Importiertes Set",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "exportHint": "Füge diesen Text in das Importfeld einer anderen Karteikarten-App ein oder lade eine Datei herunter."
     }
   }
 }
