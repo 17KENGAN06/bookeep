@@ -2871,3 +2871,18 @@
     transition: none;
   }
 }
+
+/* Whole-word ends of a finger's selection (see SelectionExplainer): same tint as a selection. */
+.explain-pad {
+  position: fixed;
+  z-index: 40;
+  pointer-events: none;
+  background: rgba(0 0 255 / 0.25);
+  border-radius: 1px;
+}
+
+@supports (background: color-mix(in srgb, AccentColor, transparent 75%)) {
+  .explain-pad {
+    background: color-mix(in srgb, AccentColor, transparent 75%);
+  }
+}

@@ -20,6 +20,12 @@ type Picked = {
   text: string;
   context: string;
   rect: { top: number; bottom: number; left: number; right: number };
+  /**
+   * Parts of the first and last word a finger's selection left out. The selection itself is
+   * not changed on touch (handles and menu stay the browser's), so these are painted to show
+   * the whole words that are explained.
+   */
+  pad?: Range[];
 };
 
 type Answer =
@@ -90,22 +96,78 @@ function wholeWords(range: Range) {
   return words;
 }
 
+/**
+ * The words of a range as one line of text. Range.toString() runs the text-layer pieces
+ * together, so a phrase broken over two lines came out as "endof" + "line": a line change
+ * (a <br> or a piece placed lower down) becomes a space, and a word hyphenated at the end
+ * of a line is joined back.
+ */
+function rangeText(range: Range) {
+  const root = range.commonAncestorContainer;
+  if (root.nodeType === Node.TEXT_NODE) return range.toString().replace(/\s+/g, ' ').trim();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let out = '';
+  let prev: DOMRect | null = null;
+  for (let node: Node | null = walker.currentNode; node; node = walker.nextNode()) {
+    if (!range.intersectsNode(node)) continue;
+    if (node.nodeName === 'BR') {
+      if (out) out += '\n';
+      continue;
+    }
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    const text = node as Text;
+    let piece = text.data;
+    if (text === range.endContainer) piece = piece.slice(0, range.endOffset);
+    if (text === range.startContainer) piece = piece.slice(range.startOffset);
+    if (!piece) continue;
+    const box = text.parentElement?.getBoundingClientRect() ?? null;
+    if (prev && box && out && box.height > 0 && box.top > prev.top + prev.height * 0.6) out += '\n';
+    out += piece;
+    if (box && box.height > 0) prev = box;
+  }
+  return out
+    .replace(/(\p{L})-\s*\n\s*(\p{Ll})/gu, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** What the whole-word range adds before and after the selection (empty parts left out). */
+function padRanges(selected: Range, words: Range) {
+  const pads: Range[] = [];
+  if (words.compareBoundaryPoints(Range.START_TO_START, selected) < 0) {
+    const before = document.createRange();
+    before.setStart(words.startContainer, words.startOffset);
+    before.setEnd(selected.startContainer, selected.startOffset);
+    if (!before.collapsed && before.toString().trim()) pads.push(before);
+  }
+  if (words.compareBoundaryPoints(Range.END_TO_END, selected) > 0) {
+    const after = document.createRange();
+    after.setStart(selected.endContainer, selected.endOffset);
+    after.setEnd(words.endContainer, words.endOffset);
+    if (!after.collapsed && after.toString().trim()) pads.push(after);
+  }
+  return pads;
+}
+
 function readSelection(stage: HTMLElement | null, snap: boolean): Omit<Picked, 'context'> | null {
   const selection = window.getSelection();
   if (!stage || !selection || selection.isCollapsed || selection.rangeCount === 0) return null;
   if (!stage.contains(selection.getRangeAt(0).commonAncestorContainer)) return null;
 
-  const range = wholeWords(selection.getRangeAt(0));
-  if (snap && range !== selection.getRangeAt(0)) {
-    selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+  const selected = selection.getRangeAt(0);
+  const range = wholeWords(selected);
+  let pad: Range[] | undefined;
+  if (range !== selected) {
+    if (snap) selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+    else pad = padRanges(selected, range);
   }
 
-  const text = range.toString().replace(/\s+/g, ' ').trim();
+  const text = rangeText(range);
   if (!text || text.length > MAX_SELECTION || !/\p{L}/u.test(text)) return null;
 
   const box = range.getBoundingClientRect();
   if (box.width === 0 && box.height === 0) return null;
-  return { text, rect: { top: box.top, bottom: box.bottom, left: box.left, right: box.right } };
+  return { text, rect: { top: box.top, bottom: box.bottom, left: box.left, right: box.right }, pad };
 }
 
 function readTargetChoice(): UiLanguage | null {
@@ -486,6 +548,26 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
     setCardPos({ top, left });
   }, [open, answer, zoomed]);
 
+  // The left-out ends of a finger's selection, painted like the selection. The rects are read
+  // on each render; scrolling re-renders through the chip's follow effect or the tick below.
+  const padSource = picked?.pad ?? open?.pad;
+  const [, setPadTick] = useState(0);
+  useEffect(() => {
+    if (!padSource?.length) return;
+    const bump = () => setPadTick((value) => value + 1);
+    window.addEventListener('scroll', bump, { passive: true, capture: true });
+    window.addEventListener('resize', bump);
+    return () => {
+      window.removeEventListener('scroll', bump, { capture: true });
+      window.removeEventListener('resize', bump);
+    };
+  }, [padSource]);
+  const padRects = (padSource ?? []).flatMap((range) =>
+    Array.from(range.getClientRects())
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+      .map((rect) => toScreen({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right })),
+  );
+
   // No second chip for the words the open card already explains.
   const chip = picked && picked.text !== open?.text ? chipPosition(toScreen(picked.rect), screen) : null;
 
@@ -503,6 +585,14 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
       }
       data-zoomed={zoomed || undefined}
     >
+      {padRects.map((rect, i) => (
+        <span
+          key={i}
+          className="explain-pad"
+          aria-hidden
+          style={{ top: rect.top, left: rect.left, width: rect.right - rect.left, height: rect.bottom - rect.top }}
+        />
+      ))}
       {picked && chip ? (
         <button
           type="button"
