@@ -621,8 +621,9 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
               <p className="explain-eyebrow">
                 {LANGUAGE_LABEL[book.language]}
                 {answer?.status === 'done' && answer.result.level && answer.result.explanationLevel ? (
-                  <span className="ml-1.5 opacity-70" title={`${answer.result.level} → ${answer.result.explanationLevel}`}>
-                    · {answer.result.level} → {answer.result.explanationLevel}
+                  // Low to high: the level the explanation is written at, then the words' own level.
+                  <span className="ml-1.5 opacity-70" title={`${answer.result.explanationLevel} ← ${answer.result.level}`}>
+                    · {answer.result.explanationLevel} ← {answer.result.level}
                   </span>
                 ) : null}
               </p>
