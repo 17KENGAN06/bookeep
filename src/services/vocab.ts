@@ -1,5 +1,5 @@
 import { getSupabaseClient } from '@/services/supabase';
-import type { NewVocabCard, SrsState, VocabCard, VocabSet } from '@/types/vocab';
+import type { NewVocabCard, SrsState, VocabCard, VocabFolder, VocabSet } from '@/types/vocab';
 
 /**
  * Vocabulary storage. Signed-in accounts keep it in Supabase (migration 012); a local preview
@@ -12,23 +12,37 @@ export class VocabNotReadyError extends Error {
   }
 }
 
-const SET_COLUMNS = 'id, title, description, book_id, created_at, updated_at';
+const SET_COLUMNS = 'id, title, description, book_id, folder_id, created_at, updated_at';
+const FOLDER_COLUMNS = 'id, title, created_at, updated_at';
 const CARD_COLUMNS =
-  'id, set_id, term, definition, explanation, context, definition_lang, book_id, page, starred, ease, interval_days, reps, lapses, due_at, last_reviewed_at, created_at, updated_at';
+  'id, set_id, term, definition, explanation, context, example, definition_lang, book_id, page, starred, ease, interval_days, reps, lapses, due_at, last_reviewed_at, created_at, updated_at';
+
+export type VocabData = { folders: VocabFolder[]; sets: VocabSet[]; cards: VocabCard[] };
 
 type Backend = {
-  load(): Promise<{ sets: VocabSet[]; cards: VocabCard[] }>;
-  createSet(input: Pick<VocabSet, 'title' | 'description' | 'book_id'>): Promise<VocabSet>;
-  updateSet(id: string, patch: Partial<Pick<VocabSet, 'title' | 'description'>>): Promise<void>;
+  load(): Promise<VocabData>;
+  createFolder(title: string): Promise<VocabFolder>;
+  updateFolder(id: string, title: string): Promise<void>;
+  deleteFolder(id: string): Promise<void>;
+  createSet(input: Pick<VocabSet, 'title' | 'description' | 'book_id' | 'folder_id'>): Promise<VocabSet>;
+  updateSet(id: string, patch: Partial<Pick<VocabSet, 'title' | 'description' | 'folder_id'>>): Promise<void>;
   deleteSet(id: string): Promise<void>;
   createCards(setId: string, cards: NewVocabCard[]): Promise<VocabCard[]>;
   updateCard(id: string, patch: Partial<Omit<VocabCard, 'id' | 'created_at'>>): Promise<void>;
+  moveCards(ids: string[], setId: string): Promise<void>;
   deleteCards(ids: string[]): Promise<void>;
 };
 
 function isMissingTable(error: { code?: string; message?: string } | null) {
   if (!error) return false;
-  return error.code === '42P01' || error.code === 'PGRST205' || /vocab_(sets|cards)/.test(error.message ?? '');
+  // 42703 / PGRST204: a column from a newer migration (folders, example) is not there yet.
+  return (
+    error.code === '42P01' ||
+    error.code === 'PGRST205' ||
+    error.code === '42703' ||
+    error.code === 'PGRST204' ||
+    /vocab_(sets|cards|folders)/.test(error.message ?? '')
+  );
 }
 
 function check(error: { code?: string; message?: string } | null) {
@@ -48,6 +62,7 @@ function cardRow(setId: string, card: NewVocabCard) {
     definition: (card.definition ?? '').trim().slice(0, 1000),
     explanation: (card.explanation ?? '').trim().slice(0, 1000),
     context: (card.context ?? '').trim().slice(0, 1000),
+    example: (card.example ?? '').trim().slice(0, 500),
     definition_lang: card.definition_lang ?? null,
     book_id: card.book_id ?? null,
     page: card.page ?? null,
@@ -62,16 +77,35 @@ function normalizeCard(row: VocabCard): VocabCard {
 const supabaseBackend: Backend = {
   async load() {
     const supabase = getSupabaseClient()!;
-    const [sets, cards] = await Promise.all([
+    const [folders, sets, cards] = await Promise.all([
+      supabase.from('vocab_folders').select(FOLDER_COLUMNS).order('title', { ascending: true }),
       supabase.from('vocab_sets').select(SET_COLUMNS).order('updated_at', { ascending: false }),
       supabase.from('vocab_cards').select(CARD_COLUMNS).order('created_at', { ascending: true }).limit(10000),
     ]);
+    check(folders.error);
     check(sets.error);
     check(cards.error);
     return {
+      folders: (folders.data ?? []) as VocabFolder[],
       sets: (sets.data ?? []) as VocabSet[],
       cards: ((cards.data ?? []) as VocabCard[]).map(normalizeCard),
     };
+  },
+  async createFolder(title) {
+    const { data, error } = await getSupabaseClient()!.from('vocab_folders').insert({ title }).select(FOLDER_COLUMNS).single();
+    check(error);
+    return data as VocabFolder;
+  },
+  async updateFolder(id, title) {
+    const { error } = await getSupabaseClient()!
+      .from('vocab_folders')
+      .update({ title, updated_at: new Date().toISOString() })
+      .eq('id', id);
+    check(error);
+  },
+  async deleteFolder(id) {
+    const { error } = await getSupabaseClient()!.from('vocab_folders').delete().eq('id', id);
+    check(error);
   },
   async createSet(input) {
     const supabase = getSupabaseClient()!;
@@ -113,6 +147,14 @@ const supabaseBackend: Backend = {
       .eq('id', id);
     check(error);
   },
+  async moveCards(ids, setId) {
+    if (!ids.length) return;
+    const supabase = getSupabaseClient()!;
+    const now = new Date().toISOString();
+    const { error } = await supabase.from('vocab_cards').update({ set_id: setId, updated_at: now }).in('id', ids);
+    check(error);
+    await supabase.from('vocab_sets').update({ updated_at: now }).eq('id', setId);
+  },
   async deleteCards(ids) {
     if (!ids.length) return;
     const { error } = await getSupabaseClient()!.from('vocab_cards').delete().in('id', ids);
@@ -122,17 +164,24 @@ const supabaseBackend: Backend = {
 
 const LOCAL_KEY = 'bookeep_vocab_local';
 
-function readLocal(): { sets: VocabSet[]; cards: VocabCard[] } {
+function readLocal(): VocabData {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const data = JSON.parse(raw) as Partial<VocabData>;
+      return {
+        folders: data.folders ?? [],
+        sets: (data.sets ?? []).map((set) => ({ ...set, folder_id: set.folder_id ?? null })),
+        cards: (data.cards ?? []).map((card) => ({ ...card, example: card.example ?? '' })),
+      };
+    }
   } catch {
     // fall through
   }
-  return { sets: [], cards: [] };
+  return { folders: [], sets: [], cards: [] };
 }
 
-function writeLocal(data: { sets: VocabSet[]; cards: VocabCard[] }) {
+function writeLocal(data: VocabData) {
   try {
     localStorage.setItem(LOCAL_KEY, JSON.stringify(data));
   } catch {
@@ -143,6 +192,25 @@ function writeLocal(data: { sets: VocabSet[]; cards: VocabCard[] }) {
 const localBackend: Backend = {
   async load() {
     return readLocal();
+  },
+  async createFolder(title) {
+    const data = readLocal();
+    const now = new Date().toISOString();
+    const folder: VocabFolder = { id: crypto.randomUUID(), title, created_at: now, updated_at: now };
+    data.folders.push(folder);
+    writeLocal(data);
+    return folder;
+  },
+  async updateFolder(id, title) {
+    const data = readLocal();
+    data.folders = data.folders.map((folder) => (folder.id === id ? { ...folder, title } : folder));
+    writeLocal(data);
+  },
+  async deleteFolder(id) {
+    const data = readLocal();
+    data.folders = data.folders.filter((folder) => folder.id !== id);
+    data.sets = data.sets.map((set) => (set.folder_id === id ? { ...set, folder_id: null } : set));
+    writeLocal(data);
   },
   async createSet(input) {
     const data = readLocal();
@@ -183,6 +251,12 @@ const localBackend: Backend = {
   async updateCard(id, patch) {
     const data = readLocal();
     data.cards = data.cards.map((card) => (card.id === id ? { ...card, ...patch, updated_at: new Date().toISOString() } : card));
+    writeLocal(data);
+  },
+  async moveCards(ids, setId) {
+    const data = readLocal();
+    const move = new Set(ids);
+    data.cards = data.cards.map((card) => (move.has(card.id) ? { ...card, set_id: setId } : card));
     writeLocal(data);
   },
   async deleteCards(ids) {

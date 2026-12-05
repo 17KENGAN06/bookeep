@@ -665,7 +665,9 @@
       "add": "Add to vocabulary",
       "saved": "Added",
       "already": "Already in vocabulary",
-      "retry": "Couldn't add. Try again"
+      "retry": "Couldn't add. Try again",
+      "locked": "Vocabulary: with subscription",
+      "chooseSet": "Set for this word"
     },
     "set": {
       "new": "New set",
@@ -692,7 +694,9 @@
       "definition": "Translation or meaning",
       "explanation": "Explanation in English",
       "enterHint": "Enter adds the card and keeps the form open.",
-      "empty": "No cards in this set yet. Add them one by one or import a list."
+      "empty": "No cards in this set yet. Add them one by one or import a list.",
+      "example": "Example",
+      "fromBook": "From the book"
     },
     "direction": {
       "label": "Question side",
@@ -894,6 +898,49 @@
       "copy": "Copy",
       "copied": "Copied",
       "exportHint": "Paste this text into the import box of another flashcard app, or download a file."
+    },
+    "locked": {
+      "eyebrow": "With subscription",
+      "title": "Vocabulary comes with the subscription",
+      "text": "Save words while you read, sort them into folders and learn them with games and smart review.",
+      "perks": {
+        "save": "Save any word or phrase from a book in one tap",
+        "games": "10 ways to practise: cards, tests, matching, listening and more",
+        "review": "Words come back right before you'd forget them"
+      },
+      "cta": "See the subscription"
+    },
+    "folders": {
+      "label": "Folder",
+      "all": "All sets",
+      "new": "New folder",
+      "name": "Folder name",
+      "namePlaceholder": "For example: December",
+      "none": "No folder",
+      "delete": "Delete folder",
+      "confirmDelete": "Delete folder",
+      "deleteHint": "sets stay, just without a folder",
+      "empty": "No sets in this folder yet. Create one here, or open a set and choose this folder.",
+      "review_one": "Review {{count}} word",
+      "review_other": "Review {{count}} words"
+    },
+    "select": {
+      "toggle": "Select",
+      "count_one": "{{count}} selected",
+      "count_other": "{{count}} selected",
+      "all": "Select all",
+      "today_one": "Added today ({{count}})",
+      "today_other": "Added today ({{count}})",
+      "moveTo": "Move to…",
+      "newSet": "New set for today",
+      "moved_one": "{{count}} card moved to “{{set}}”",
+      "moved_other": "{{count}} cards moved to “{{set}}”",
+      "confirmDelete_one": "Delete {{count}} card",
+      "confirmDelete_other": "Delete {{count}} cards"
+    },
+    "simplify": {
+      "action": "Explain simply + example",
+      "failed": "Couldn't get an explanation. Try again a little later."
     }
   }
 }

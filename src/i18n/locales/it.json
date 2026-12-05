@@ -665,7 +665,9 @@
       "add": "Al vocabolario",
       "saved": "Aggiunta",
       "already": "Già nel vocabolario",
-      "retry": "Non riuscito. Riprova"
+      "retry": "Non riuscito. Riprova",
+      "locked": "Vocabolario: con l'abbonamento",
+      "chooseSet": "Lista per questa parola"
     },
     "set": {
       "new": "Nuova lista",
@@ -692,7 +694,9 @@
       "definition": "Traduzione o significato",
       "explanation": "Spiegazione in inglese",
       "enterHint": "Invio aggiunge la scheda e lascia il modulo aperto.",
-      "empty": "Questa lista non ha ancora schede. Aggiungile una alla volta o importa un elenco."
+      "empty": "Questa lista non ha ancora schede. Aggiungile una alla volta o importa un elenco.",
+      "example": "Esempio",
+      "fromBook": "Dal libro"
     },
     "direction": {
       "label": "Lato della domanda",
@@ -894,6 +898,49 @@
       "copy": "Copia",
       "copied": "Copiato",
       "exportHint": "Incolla questo testo nel campo di importazione di un'altra app di schede, o scarica un file."
+    },
+    "locked": {
+      "eyebrow": "Con l'abbonamento",
+      "title": "Il vocabolario fa parte dell'abbonamento",
+      "text": "Salva le parole mentre leggi, ordinale in cartelle e imparale con giochi e ripassi intelligenti.",
+      "perks": {
+        "save": "Salva qualsiasi parola di un libro con un tocco",
+        "games": "10 modi per esercitarti: schede, test, abbinamenti, ascolto e altro",
+        "review": "Le parole tornano appena prima che tu le dimentichi"
+      },
+      "cta": "Vedi l'abbonamento"
+    },
+    "folders": {
+      "label": "Cartella",
+      "all": "Tutte le liste",
+      "new": "Nuova cartella",
+      "name": "Nome della cartella",
+      "namePlaceholder": "Per esempio: Dicembre",
+      "none": "Nessuna cartella",
+      "delete": "Elimina cartella",
+      "confirmDelete": "Elimina cartella",
+      "deleteHint": "le liste restano, solo senza cartella",
+      "empty": "Nessuna lista in questa cartella. Creane una qui, oppure apri una lista e scegli questa cartella.",
+      "review_one": "Ripassa {{count}} parola",
+      "review_other": "Ripassa {{count}} parole"
+    },
+    "select": {
+      "toggle": "Seleziona",
+      "count_one": "{{count}} selezionata",
+      "count_other": "{{count}} selezionate",
+      "all": "Seleziona tutto",
+      "today_one": "Aggiunte oggi ({{count}})",
+      "today_other": "Aggiunte oggi ({{count}})",
+      "moveTo": "Sposta in…",
+      "newSet": "Nuova lista di oggi",
+      "moved_one": "{{count}} scheda spostata in «{{set}}»",
+      "moved_other": "{{count}} schede spostate in «{{set}}»",
+      "confirmDelete_one": "Elimina {{count}} scheda",
+      "confirmDelete_other": "Elimina {{count}} schede"
+    },
+    "simplify": {
+      "action": "Spiega in modo semplice + esempio",
+      "failed": "Spiegazione non disponibile. Riprova tra poco."
     }
   }
 }

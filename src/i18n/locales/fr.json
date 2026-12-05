@@ -665,7 +665,9 @@
       "add": "Au vocabulaire",
       "saved": "Ajouté",
       "already": "Déjà dans le vocabulaire",
-      "retry": "Échec. Réessayer"
+      "retry": "Échec. Réessayer",
+      "locked": "Vocabulaire : avec l'abonnement",
+      "chooseSet": "Liste pour ce mot"
     },
     "set": {
       "new": "Nouvelle liste",
@@ -692,7 +694,9 @@
       "definition": "Traduction ou sens",
       "explanation": "Explication en anglais",
       "enterHint": "Entrée ajoute la carte et garde le formulaire ouvert.",
-      "empty": "Cette liste n'a pas encore de cartes. Ajoutez-les une par une ou importez une liste."
+      "empty": "Cette liste n'a pas encore de cartes. Ajoutez-les une par une ou importez une liste.",
+      "example": "Exemple",
+      "fromBook": "Du livre"
     },
     "direction": {
       "label": "Côté question",
@@ -894,6 +898,49 @@
       "copy": "Copier",
       "copied": "Copié",
       "exportHint": "Collez ce texte dans la zone d'import d'une autre appli de cartes, ou téléchargez un fichier."
+    },
+    "locked": {
+      "eyebrow": "Avec l'abonnement",
+      "title": "Le vocabulaire fait partie de l'abonnement",
+      "text": "Enregistrez des mots en lisant, rangez-les dans des dossiers et apprenez-les avec des jeux et des révisions intelligentes.",
+      "perks": {
+        "save": "Enregistrez n'importe quel mot d'un livre d'une simple touche",
+        "games": "10 façons de s'entraîner : cartes, tests, associations, écoute…",
+        "review": "Les mots reviennent juste avant que vous les oubliiez"
+      },
+      "cta": "Voir l'abonnement"
+    },
+    "folders": {
+      "label": "Dossier",
+      "all": "Toutes les listes",
+      "new": "Nouveau dossier",
+      "name": "Nom du dossier",
+      "namePlaceholder": "Par exemple : Décembre",
+      "none": "Sans dossier",
+      "delete": "Supprimer le dossier",
+      "confirmDelete": "Supprimer le dossier",
+      "deleteHint": "les listes restent, simplement sans dossier",
+      "empty": "Aucune liste dans ce dossier. Créez-en une ici, ou ouvrez une liste et choisissez ce dossier.",
+      "review_one": "Réviser {{count}} mot",
+      "review_other": "Réviser {{count}} mots"
+    },
+    "select": {
+      "toggle": "Sélectionner",
+      "count_one": "{{count}} sélectionnée",
+      "count_other": "{{count}} sélectionnées",
+      "all": "Tout sélectionner",
+      "today_one": "Ajoutées aujourd'hui ({{count}})",
+      "today_other": "Ajoutées aujourd'hui ({{count}})",
+      "moveTo": "Déplacer vers…",
+      "newSet": "Nouvelle liste du jour",
+      "moved_one": "{{count}} carte déplacée vers « {{set}} »",
+      "moved_other": "{{count}} cartes déplacées vers « {{set}} »",
+      "confirmDelete_one": "Supprimer {{count}} carte",
+      "confirmDelete_other": "Supprimer {{count}} cartes"
+    },
+    "simplify": {
+      "action": "Expliquer simplement + exemple",
+      "failed": "Impossible d'obtenir une explication. Réessayez un peu plus tard."
     }
   }
 }

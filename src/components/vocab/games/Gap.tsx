@@ -9,19 +9,23 @@ function escapeRegExp(value: string) {
   return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-/** The book sentence with the saved word cut out (as it is written there). */
+/** A sentence with the saved word cut out (as it is written there). */
 export function gapFor(card: VocabCard): Gap | null {
-  if (!card.context) return null;
   const pattern = new RegExp(`(^|[^\\p{L}])(${escapeRegExp(card.term.trim())})(?=$|[^\\p{L}])`, 'iu');
-  const match = pattern.exec(card.context);
-  if (!match) return null;
-  const start = match.index + match[1].length;
-  return {
-    card,
-    before: card.context.slice(0, start),
-    word: match[2],
-    after: card.context.slice(start + match[2].length),
-  };
+  // The book's sentence first; the easy example sentence otherwise.
+  for (const sentence of [card.context, card.example]) {
+    if (!sentence) continue;
+    const match = pattern.exec(sentence);
+    if (!match) continue;
+    const start = match.index + match[1].length;
+    return {
+      card,
+      before: sentence.slice(0, start),
+      word: match[2],
+      after: sentence.slice(start + match[2].length),
+    };
+  }
+  return null;
 }
 
 /** Fill the gap: the sentence from the book where the word was found, with the word missing. */

@@ -665,7 +665,9 @@
       "add": "Zu Vokabeln",
       "saved": "Hinzugefügt",
       "already": "Schon in Vokabeln",
-      "retry": "Fehlgeschlagen. Nochmal"
+      "retry": "Fehlgeschlagen. Nochmal",
+      "locked": "Vokabeln: im Abo",
+      "chooseSet": "Set für dieses Wort"
     },
     "set": {
       "new": "Neues Set",
@@ -692,7 +694,9 @@
       "definition": "Übersetzung oder Bedeutung",
       "explanation": "Erklärung auf Englisch",
       "enterHint": "Enter fügt die Karte hinzu, das Formular bleibt offen.",
-      "empty": "Dieses Set hat noch keine Karten. Füge sie einzeln hinzu oder importiere eine Liste."
+      "empty": "Dieses Set hat noch keine Karten. Füge sie einzeln hinzu oder importiere eine Liste.",
+      "example": "Beispiel",
+      "fromBook": "Aus dem Buch"
     },
     "direction": {
       "label": "Fragenseite",
@@ -894,6 +898,49 @@
       "copy": "Kopieren",
       "copied": "Kopiert",
       "exportHint": "Füge diesen Text in das Importfeld einer anderen Karteikarten-App ein oder lade eine Datei herunter."
+    },
+    "locked": {
+      "eyebrow": "Im Abo",
+      "title": "Die Vokabeln gehören zum Abo",
+      "text": "Speichere Wörter direkt beim Lesen, sortiere sie in Ordner und lerne sie mit Spielen und klugen Wiederholungen.",
+      "perks": {
+        "save": "Jedes Wort aus dem Buch mit einem Tipp speichern",
+        "games": "10 Arten zu üben: Karten, Tests, Zuordnen, Hören und mehr",
+        "review": "Wörter kommen zurück, kurz bevor du sie vergisst"
+      },
+      "cta": "Zum Abo"
+    },
+    "folders": {
+      "label": "Ordner",
+      "all": "Alle Sets",
+      "new": "Neuer Ordner",
+      "name": "Ordnername",
+      "namePlaceholder": "Zum Beispiel: Dezember",
+      "none": "Kein Ordner",
+      "delete": "Ordner löschen",
+      "confirmDelete": "Ordner löschen",
+      "deleteHint": "die Sets bleiben, nur ohne Ordner",
+      "empty": "In diesem Ordner sind noch keine Sets. Lege hier eins an oder öffne ein Set und wähle diesen Ordner.",
+      "review_one": "{{count}} Wort wiederholen",
+      "review_other": "{{count}} Wörter wiederholen"
+    },
+    "select": {
+      "toggle": "Auswählen",
+      "count_one": "{{count}} ausgewählt",
+      "count_other": "{{count}} ausgewählt",
+      "all": "Alle auswählen",
+      "today_one": "Heute hinzugefügt ({{count}})",
+      "today_other": "Heute hinzugefügt ({{count}})",
+      "moveTo": "Verschieben nach…",
+      "newSet": "Neues Set für heute",
+      "moved_one": "{{count}} Karte nach „{{set}}“ verschoben",
+      "moved_other": "{{count}} Karten nach „{{set}}“ verschoben",
+      "confirmDelete_one": "{{count}} Karte löschen",
+      "confirmDelete_other": "{{count}} Karten löschen"
+    },
+    "simplify": {
+      "action": "Einfach erklären + Beispiel",
+      "failed": "Keine Erklärung erhalten. Versuche es gleich noch einmal."
     }
   }
 }

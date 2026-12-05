@@ -669,7 +669,9 @@
       "add": "Do słownika",
       "saved": "Dodano",
       "already": "Już w słowniku",
-      "retry": "Nie udało się. Ponów"
+      "retry": "Nie udało się. Ponów",
+      "locked": "Słownik — w subskrypcji",
+      "chooseSet": "Zestaw dla tego słowa"
     },
     "set": {
       "new": "Nowy zestaw",
@@ -700,7 +702,9 @@
       "definition": "Tłumaczenie lub znaczenie",
       "explanation": "Wyjaśnienie po angielsku",
       "enterHint": "Enter dodaje fiszkę, formularz zostaje otwarty.",
-      "empty": "W tym zestawie nie ma jeszcze fiszek. Dodaj je pojedynczo lub zaimportuj listę."
+      "empty": "W tym zestawie nie ma jeszcze fiszek. Dodaj je pojedynczo lub zaimportuj listę.",
+      "example": "Przykład",
+      "fromBook": "Z książki"
     },
     "direction": {
       "label": "Strona pytania",
@@ -932,6 +936,59 @@
       "copy": "Kopiuj",
       "copied": "Skopiowano",
       "exportHint": "Wklej ten tekst w okno importu innej aplikacji z fiszkami albo pobierz plik."
+    },
+    "locked": {
+      "eyebrow": "W subskrypcji",
+      "title": "Słownik jest częścią subskrypcji",
+      "text": "Zapisuj słowa podczas czytania, układaj je w folderach i ucz się ich w grach z mądrymi powtórkami.",
+      "perks": {
+        "save": "Każde słowo lub zwrot z książki — do słownika jednym kliknięciem",
+        "games": "10 sposobów nauki: fiszki, testy, pary, ze słuchu i inne",
+        "review": "Słowa wracają tuż przed tym, jak byś je zapomniał"
+      },
+      "cta": "Zobacz subskrypcję"
+    },
+    "folders": {
+      "label": "Folder",
+      "all": "Wszystkie zestawy",
+      "new": "Nowy folder",
+      "name": "Nazwa folderu",
+      "namePlaceholder": "Na przykład: Grudzień",
+      "none": "Bez folderu",
+      "delete": "Usuń folder",
+      "confirmDelete": "Usuń folder",
+      "deleteHint": "zestawy zostaną, tylko bez folderu",
+      "empty": "W tym folderze nie ma jeszcze zestawów. Utwórz zestaw tutaj albo otwórz zestaw i wybierz ten folder.",
+      "review_one": "Powtórz {{count}} słowo",
+      "review_few": "Powtórz {{count}} słowa",
+      "review_many": "Powtórz {{count}} słów",
+      "review_other": "Powtórz {{count}} słowa"
+    },
+    "select": {
+      "toggle": "Zaznacz",
+      "count_one": "Zaznaczono {{count}}",
+      "count_few": "Zaznaczono {{count}}",
+      "count_many": "Zaznaczono {{count}}",
+      "count_other": "Zaznaczono {{count}}",
+      "all": "Zaznacz wszystkie",
+      "today_one": "Dodane dziś ({{count}})",
+      "today_few": "Dodane dziś ({{count}})",
+      "today_many": "Dodane dziś ({{count}})",
+      "today_other": "Dodane dziś ({{count}})",
+      "moveTo": "Przenieś do…",
+      "newSet": "Nowy zestaw na dziś",
+      "moved_one": "Przeniesiono {{count}} fiszkę do „{{set}}”",
+      "moved_few": "Przeniesiono {{count}} fiszki do „{{set}}”",
+      "moved_many": "Przeniesiono {{count}} fiszek do „{{set}}”",
+      "moved_other": "Przeniesiono {{count}} fiszki do „{{set}}”",
+      "confirmDelete_one": "Usuń {{count}} fiszkę",
+      "confirmDelete_few": "Usuń {{count}} fiszki",
+      "confirmDelete_many": "Usuń {{count}} fiszek",
+      "confirmDelete_other": "Usuń {{count}} fiszki"
+    },
+    "simplify": {
+      "action": "Wyjaśnij prosto + przykład",
+      "failed": "Nie udało się pobrać wyjaśnienia. Spróbuj za chwilę."
     }
   }
 }

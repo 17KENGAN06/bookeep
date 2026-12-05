@@ -21,6 +21,8 @@ export type ExplainResult = {
   level?: string;
   /** Level the explanation is written at: one below `level`, at most B1. */
   explanationLevel?: string;
+  /** A new, very easy sentence with the words (saved with a vocabulary card). */
+  example?: string;
 };
 
 const CEFR = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
@@ -68,6 +70,7 @@ export async function explainSelection(request: ExplainRequest, signal?: AbortSi
     explanation: typeof data.explanation === 'string' ? data.explanation : '',
     translation: typeof data.translation === 'string' ? data.translation : '',
     translationLocked: data.translationLocked === true,
+    example: typeof data.example === 'string' ? data.example : '',
     level: CEFR.includes(data.level ?? '') ? data.level : undefined,
     explanationLevel: CEFR.includes(data.explanationLevel ?? '') ? data.explanationLevel : undefined,
   };

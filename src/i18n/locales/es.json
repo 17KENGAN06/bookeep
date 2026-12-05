@@ -665,7 +665,9 @@
       "add": "Al vocabulario",
       "saved": "Añadida",
       "already": "Ya en el vocabulario",
-      "retry": "No se pudo. Reintentar"
+      "retry": "No se pudo. Reintentar",
+      "locked": "Vocabulario: con suscripción",
+      "chooseSet": "Lista para esta palabra"
     },
     "set": {
       "new": "Nueva lista",
@@ -692,7 +694,9 @@
       "definition": "Traducción o significado",
       "explanation": "Explicación en inglés",
       "enterHint": "Enter añade la tarjeta y deja el formulario abierto.",
-      "empty": "Esta lista aún no tiene tarjetas. Añádelas una a una o importa una lista."
+      "empty": "Esta lista aún no tiene tarjetas. Añádelas una a una o importa una lista.",
+      "example": "Ejemplo",
+      "fromBook": "Del libro"
     },
     "direction": {
       "label": "Lado de la pregunta",
@@ -894,6 +898,49 @@
       "copy": "Copiar",
       "copied": "Copiado",
       "exportHint": "Pega este texto en el cuadro de importación de otra app de tarjetas o descarga un archivo."
+    },
+    "locked": {
+      "eyebrow": "Con la suscripción",
+      "title": "El vocabulario es parte de la suscripción",
+      "text": "Guarda palabras mientras lees, ordénalas en carpetas y apréndelas con juegos y repasos inteligentes.",
+      "perks": {
+        "save": "Guarda cualquier palabra de un libro con un toque",
+        "games": "10 formas de practicar: tarjetas, tests, parejas, escucha y más",
+        "review": "Las palabras vuelven justo antes de que las olvides"
+      },
+      "cta": "Ver la suscripción"
+    },
+    "folders": {
+      "label": "Carpeta",
+      "all": "Todas las listas",
+      "new": "Nueva carpeta",
+      "name": "Nombre de la carpeta",
+      "namePlaceholder": "Por ejemplo: Diciembre",
+      "none": "Sin carpeta",
+      "delete": "Eliminar carpeta",
+      "confirmDelete": "Eliminar carpeta",
+      "deleteHint": "las listas se quedan, solo sin carpeta",
+      "empty": "Aún no hay listas en esta carpeta. Crea una aquí, o abre una lista y elige esta carpeta.",
+      "review_one": "Repasar {{count}} palabra",
+      "review_other": "Repasar {{count}} palabras"
+    },
+    "select": {
+      "toggle": "Seleccionar",
+      "count_one": "{{count}} seleccionada",
+      "count_other": "{{count}} seleccionadas",
+      "all": "Seleccionar todo",
+      "today_one": "Añadidas hoy ({{count}})",
+      "today_other": "Añadidas hoy ({{count}})",
+      "moveTo": "Mover a…",
+      "newSet": "Nueva lista de hoy",
+      "moved_one": "{{count}} tarjeta movida a «{{set}}»",
+      "moved_other": "{{count}} tarjetas movidas a «{{set}}»",
+      "confirmDelete_one": "Eliminar {{count}} tarjeta",
+      "confirmDelete_other": "Eliminar {{count}} tarjetas"
+    },
+    "simplify": {
+      "action": "Explicar fácil + ejemplo",
+      "failed": "No se pudo obtener la explicación. Inténtalo en un rato."
     }
   }
 }

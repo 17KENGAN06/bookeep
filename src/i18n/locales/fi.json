@@ -665,7 +665,9 @@
       "add": "Sanastoon",
       "saved": "Lisätty",
       "already": "Jo sanastossa",
-      "retry": "Ei onnistunut. Uudelleen"
+      "retry": "Ei onnistunut. Uudelleen",
+      "locked": "Sanasto: tilauksella",
+      "chooseSet": "Sarja tälle sanalle"
     },
     "set": {
       "new": "Uusi sarja",
@@ -692,7 +694,9 @@
       "definition": "Käännös tai merkitys",
       "explanation": "Selitys englanniksi",
       "enterHint": "Enter lisää kortin ja lomake pysyy auki.",
-      "empty": "Sarjassa ei ole vielä kortteja. Lisää ne yksitellen tai tuo luettelo."
+      "empty": "Sarjassa ei ole vielä kortteja. Lisää ne yksitellen tai tuo luettelo.",
+      "example": "Esimerkki",
+      "fromBook": "Kirjasta"
     },
     "direction": {
       "label": "Kysymyksen puoli",
@@ -894,6 +898,49 @@
       "copy": "Kopioi",
       "copied": "Kopioitu",
       "exportHint": "Liitä tämä teksti toisen korttisovelluksen tuontikenttään tai lataa tiedosto."
+    },
+    "locked": {
+      "eyebrow": "Tilauksella",
+      "title": "Sanasto kuuluu tilaukseen",
+      "text": "Tallenna sanoja suoraan lukiessa, järjestä ne kansioihin ja opettele peleillä ja fiksulla kertauksella.",
+      "perks": {
+        "save": "Mikä tahansa sana kirjasta sanastoon yhdellä napautuksella",
+        "games": "10 tapaa harjoitella: kortit, testit, parit, kuuntelu ja muuta",
+        "review": "Sanat palaavat juuri ennen kuin unohtaisit ne"
+      },
+      "cta": "Katso tilaus"
+    },
+    "folders": {
+      "label": "Kansio",
+      "all": "Kaikki sarjat",
+      "new": "Uusi kansio",
+      "name": "Kansion nimi",
+      "namePlaceholder": "Esimerkiksi: Joulukuu",
+      "none": "Ei kansiota",
+      "delete": "Poista kansio",
+      "confirmDelete": "Poista kansio",
+      "deleteHint": "sarjat jäävät, vain ilman kansiota",
+      "empty": "Tässä kansiossa ei ole vielä sarjoja. Luo sarja tässä tai avaa sarja ja valitse tämä kansio.",
+      "review_one": "Kertaa {{count}} sana",
+      "review_other": "Kertaa {{count}} sanaa"
+    },
+    "select": {
+      "toggle": "Valitse",
+      "count_one": "{{count}} valittu",
+      "count_other": "{{count}} valittu",
+      "all": "Valitse kaikki",
+      "today_one": "Tänään lisätyt ({{count}})",
+      "today_other": "Tänään lisätyt ({{count}})",
+      "moveTo": "Siirrä…",
+      "newSet": "Uusi sarja tälle päivälle",
+      "moved_one": "{{count}} kortti siirretty sarjaan ”{{set}}”",
+      "moved_other": "{{count}} korttia siirretty sarjaan ”{{set}}”",
+      "confirmDelete_one": "Poista {{count}} kortti",
+      "confirmDelete_other": "Poista {{count}} korttia"
+    },
+    "simplify": {
+      "action": "Selitä helposti + esimerkki",
+      "failed": "Selitystä ei saatu. Yritä hetken päästä uudelleen."
     }
   }
 }

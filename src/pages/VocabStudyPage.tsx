@@ -1,5 +1,5 @@
 import { useMemo, useState, type ComponentType } from 'react';
-import { Link, Navigate, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
@@ -58,10 +58,15 @@ export function VocabStudyPage() {
   const [starredOnly, setStarredOnly] = useState(false);
   const [round, setRound] = useState(0);
   const set = vocab.sets.find((item) => item.id === setId);
-  const setCards = useMemo(
-    () => (allSets ? vocab.cards : vocab.cards.filter((card) => card.set_id === setId)),
-    [allSets, vocab.cards, setId],
-  );
+  // /vocabulary/review?folder=… reviews one folder's sets.
+  const [search] = useSearchParams();
+  const folder = allSets ? vocab.folders.find((item) => item.id === search.get('folder')) : undefined;
+  const setCards = useMemo(() => {
+    if (!allSets) return vocab.cards.filter((card) => card.set_id === setId);
+    if (!folder) return vocab.cards;
+    const ids = new Set(vocab.sets.filter((item) => item.folder_id === folder.id).map((item) => item.id));
+    return vocab.cards.filter((card) => ids.has(card.set_id));
+  }, [allSets, folder, vocab.cards, vocab.sets, setId]);
   const hasStarred = setCards.some((card) => card.starred);
   const cards = useMemo(
     () => (starredOnly && hasStarred ? setCards.filter((card) => card.starred) : setCards),
@@ -69,9 +74,9 @@ export function VocabStudyPage() {
   );
   // The game gets the cards as they were when it started; later edits (stars, reviews) don't reshuffle it.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const frozen = useMemo(() => cards, [round, starredOnly, vocab.status, setId]);
+  const frozen = useMemo(() => cards, [round, starredOnly, vocab.status, setId, folder?.id]);
 
-  const backTo = allSets ? '/vocabulary' : `/vocabulary/sets/${setId}`;
+  const backTo = allSets ? (folder ? `/vocabulary?folder=${folder.id}` : '/vocabulary') : `/vocabulary/sets/${setId}`;
 
   if (vocab.authLoading) return <div className="min-h-[40vh]" />;
   if (!vocab.signedIn) return <Navigate to="/login?next=/vocabulary" replace />;
@@ -107,7 +112,7 @@ export function VocabStudyPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to={backTo} className="text-link inline-flex min-w-0 items-center gap-1.5 text-sm">
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">{allSets ? t('vocab.title') : set?.title}</span>
+            <span className="truncate">{allSets ? (folder?.title ?? t('vocab.title')) : set?.title}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             {hasStarred ? (

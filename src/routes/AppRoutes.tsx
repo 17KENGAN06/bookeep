@@ -17,6 +17,7 @@ import { SubscribePage } from '@/pages/SubscribePage';
 import { lazyPage, loadReaderPage } from '@/routes/lazyPage';
 import { ProtectedAdminRoute } from '@/routes/ProtectedAdminRoute';
 import { RequireAuth } from '@/routes/RequireAuth';
+import { VocabGate } from '@/components/vocab/VocabGate';
 
 const AdminLayout = lazyPage(() => import('@/components/admin/AdminLayout').then((module) => module.AdminLayout));
 const AdminBookFormPage = lazyPage(() => import('@/pages/admin/AdminBookFormPage').then((module) => module.AdminBookFormPage));
@@ -57,10 +58,10 @@ export function AppRoutes() {
           <Route path="/privacy" element={<PrivacyPage />} />
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/goals" element={<ReadingGoalsPage />} />
-          <Route path="/vocabulary" element={<VocabularyPage />} />
-          <Route path="/vocabulary/review" element={<VocabStudyPage />} />
-          <Route path="/vocabulary/sets/:setId" element={<VocabSetPage />} />
-          <Route path="/vocabulary/sets/:setId/:mode" element={<VocabStudyPage />} />
+          <Route path="/vocabulary" element={<VocabGate><VocabularyPage /></VocabGate>} />
+          <Route path="/vocabulary/review" element={<VocabGate><VocabStudyPage /></VocabGate>} />
+          <Route path="/vocabulary/sets/:setId" element={<VocabGate><VocabSetPage /></VocabGate>} />
+          <Route path="/vocabulary/sets/:setId/:mode" element={<VocabGate><VocabStudyPage /></VocabGate>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/subscribe" element={<SubscribePage />} />

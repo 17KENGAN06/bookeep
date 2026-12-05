@@ -1,7 +1,15 @@
+export type VocabFolder = {
+  id: string;
+  title: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type VocabSet = {
   id: string;
   title: string;
   description: string;
+  folder_id: string | null;
   /** Set made automatically for words saved while reading this book. */
   book_id: string | null;
   created_at: string;
@@ -25,6 +33,8 @@ export type VocabCard = SrsState & {
   explanation: string;
   /** Sentence from the book the word came from. */
   context: string;
+  /** A new, very easy example sentence (written by the explain service). */
+  example: string;
   definition_lang: string | null;
   book_id: string | null;
   page: number | null;
@@ -34,7 +44,7 @@ export type VocabCard = SrsState & {
 };
 
 export type NewVocabCard = Pick<VocabCard, 'term' | 'definition'> &
-  Partial<Pick<VocabCard, 'explanation' | 'context' | 'definition_lang' | 'book_id' | 'page' | 'starred'>>;
+  Partial<Pick<VocabCard, 'explanation' | 'context' | 'example' | 'definition_lang' | 'book_id' | 'page' | 'starred'>>;
 
 export type CardStatus = 'new' | 'learning' | 'mastered';
 

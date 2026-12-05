@@ -1,7 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { VocabNotReadyError, vocabBackend } from '@/services/vocab';
-import type { NewVocabCard, VocabCard, VocabSet } from '@/types/vocab';
+import type { NewVocabCard, VocabCard, VocabFolder, VocabSet } from '@/types/vocab';
 import { schedule, type Grade } from '@/utils/srs';
 
 /**
@@ -14,11 +14,12 @@ export type VocabStatus = 'idle' | 'loading' | 'ready' | 'not_ready' | 'error';
 type State = {
   owner: string | null;
   status: VocabStatus;
+  folders: VocabFolder[];
   sets: VocabSet[];
   cards: VocabCard[];
 };
 
-let state: State = { owner: null, status: 'idle', sets: [], cards: [] };
+let state: State = { owner: null, status: 'idle', folders: [], sets: [], cards: [] };
 const listeners = new Set<() => void>();
 let loading: Promise<void> | null = null;
 
@@ -34,11 +35,11 @@ function subscribe(listener: () => void) {
 
 async function load(owner: string, force = false) {
   if (!force && state.owner === owner && (state.status === 'ready' || loading)) return loading ?? undefined;
-  setState({ owner, status: 'loading', ...(state.owner !== owner ? { sets: [], cards: [] } : {}) });
+  setState({ owner, status: 'loading', ...(state.owner !== owner ? { folders: [], sets: [], cards: [] } : {}) });
   loading = vocabBackend()
     .load()
-    .then(({ sets, cards }) => {
-      if (state.owner === owner) setState({ status: 'ready', sets, cards });
+    .then(({ folders, sets, cards }) => {
+      if (state.owner === owner) setState({ status: 'ready', folders, sets, cards });
     })
     .catch((error: unknown) => {
       if (state.owner === owner) setState({ status: error instanceof VocabNotReadyError ? 'not_ready' : 'error' });
@@ -51,6 +52,16 @@ async function load(owner: string, force = false) {
 
 function resync() {
   if (state.owner) void load(state.owner, true);
+}
+
+const TARGETS_KEY = 'bookeep_vocab_targets';
+
+function readTargets(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(TARGETS_KEY) ?? '{}') as Record<string, string>;
+  } catch {
+    return {};
+  }
 }
 
 function touchSet(setId: string) {
@@ -69,13 +80,44 @@ export const vocabActions = {
     return state.status;
   },
 
-  async createSet(title: string, description = '', bookId: string | null = null) {
-    const set = await vocabBackend().createSet({ title: title.trim().slice(0, 120) || '—', description, book_id: bookId });
+  async createFolder(title: string) {
+    const folder = await vocabBackend().createFolder(title.trim().slice(0, 120) || '—');
+    setState({ folders: [...state.folders, folder].sort((a, b) => a.title.localeCompare(b.title)) });
+    return folder;
+  },
+
+  async renameFolder(id: string, title: string) {
+    setState({ folders: state.folders.map((folder) => (folder.id === id ? { ...folder, title } : folder)) });
+    await vocabBackend().updateFolder(id, title).catch((error) => {
+      resync();
+      throw error;
+    });
+  },
+
+  /** The folder goes; its sets stay, outside any folder. */
+  async deleteFolder(id: string) {
+    setState({
+      folders: state.folders.filter((folder) => folder.id !== id),
+      sets: state.sets.map((set) => (set.folder_id === id ? { ...set, folder_id: null } : set)),
+    });
+    await vocabBackend().deleteFolder(id).catch((error) => {
+      resync();
+      throw error;
+    });
+  },
+
+  async createSet(title: string, description = '', bookId: string | null = null, folderId: string | null = null) {
+    const set = await vocabBackend().createSet({
+      title: title.trim().slice(0, 120) || '—',
+      description,
+      book_id: bookId,
+      folder_id: folderId,
+    });
     setState({ sets: [set, ...state.sets] });
     return set;
   },
 
-  async updateSet(id: string, patch: Partial<Pick<VocabSet, 'title' | 'description'>>) {
+  async updateSet(id: string, patch: Partial<Pick<VocabSet, 'title' | 'description' | 'folder_id'>>) {
     setState({ sets: state.sets.map((set) => (set.id === id ? { ...set, ...patch } : set)) });
     await vocabBackend().updateSet(id, patch).catch((error) => {
       resync();
@@ -107,6 +149,18 @@ export const vocabActions = {
     });
   },
 
+  async moveCards(ids: string[], setId: string) {
+    const move = new Set(ids);
+    setState({
+      cards: state.cards.map((card) => (move.has(card.id) ? { ...card, set_id: setId } : card)),
+      sets: touchSet(setId),
+    });
+    await vocabBackend().moveCards(ids, setId).catch((error) => {
+      resync();
+      throw error;
+    });
+  },
+
   async deleteCards(ids: string[]) {
     const drop = new Set(ids);
     setState({ cards: state.cards.filter((card) => !drop.has(card.id)) });
@@ -121,6 +175,26 @@ export const vocabActions = {
     const next = schedule(card, grade);
     void vocabActions.updateCard(card.id, next).catch(() => undefined);
     return { ...card, ...next };
+  },
+
+  /**
+   * Where a word saved while reading this book goes: the set the reader last chose for it,
+   * or else the book's own set.
+   */
+  async targetSet(book: { id: string; title: string }) {
+    const chosen = readTargets()[book.id];
+    const set = chosen ? state.sets.find((item) => item.id === chosen) : undefined;
+    return set ?? vocabActions.bookSet(book);
+  },
+
+  rememberTarget(bookId: string, setId: string) {
+    const targets = readTargets();
+    targets[bookId] = setId;
+    try {
+      localStorage.setItem(TARGETS_KEY, JSON.stringify(targets));
+    } catch {
+      // Private mode: the choice lasts for this card only.
+    }
   },
 
   /** The set for words saved while reading this book, made on first use. */
@@ -149,7 +223,7 @@ export function useVocab() {
   useEffect(() => {
     if (isLoading) return;
     if (!owner) {
-      if (state.owner) setState({ owner: null, status: 'idle', sets: [], cards: [] });
+      if (state.owner) setState({ owner: null, status: 'idle', folders: [], sets: [], cards: [] });
       return;
     }
     void load(owner);
@@ -158,6 +232,7 @@ export function useVocab() {
   const mine = snapshot.owner === owner;
   return {
     status: mine ? snapshot.status : ('loading' as VocabStatus),
+    folders: mine ? snapshot.folders : [],
     sets: mine ? snapshot.sets : [],
     cards: mine ? snapshot.cards : [],
     signedIn: Boolean(owner),

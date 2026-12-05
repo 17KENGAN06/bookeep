@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Check, Download, Pencil, Plus, Search, Star, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, CheckSquare, Download, Folder, LoaderCircle, Pencil, Plus, Search, Sparkles, Square, Star, Trash2, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -16,10 +16,12 @@ import { useVocab } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
 import { cardStatus } from '@/utils/srs';
 import { cn } from '@/utils/cn';
+import { explainSelection } from '@/services/explain';
+import type { UiLanguage } from '@/types/book';
 import { countStatuses } from '@/pages/VocabularyPage';
 
 export function VocabSetPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { setId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const vocab = useVocab();
@@ -36,6 +38,9 @@ export function VocabSetPage() {
   const [exporting, setExporting] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<string[]>([]);
+  const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
 
   useEffect(() => {
     if (params.get('add')) {
@@ -65,6 +70,35 @@ export function VocabSetPage() {
     );
   }
   if (!set) return <Navigate to="/vocabulary" replace />;
+
+  const toggle = (id: string) =>
+    setSelected((list) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]));
+  const stopSelecting = () => {
+    setSelecting(false);
+    setSelected([]);
+    setConfirmBulkDelete(false);
+  };
+  const today = new Date().toDateString();
+  const addedToday = cards.filter((card) => new Date(card.created_at).toDateString() === today).map((card) => card.id);
+
+  // "New set…" in the move menu: a set named after today's date, in this set's folder.
+  const moveSelected = async (target: string) => {
+    if (!selected.length || !target) return;
+    try {
+      let setIdTo = target;
+      if (target === '__new') {
+        const name = new Intl.DateTimeFormat(i18n.resolvedLanguage ?? 'en', { day: 'numeric', month: 'long' }).format(new Date());
+        setIdTo = (await vocab.createSet(name, '', null, set.folder_id)).id;
+      }
+      const toSet = vocab.sets.find((item) => item.id === setIdTo);
+      await vocab.moveCards(selected, setIdTo);
+      notify(t('vocab.select.moved', { count: selected.length, set: toSet?.title ?? '' }));
+      stopSelecting();
+      if (target === '__new') navigate(`/vocabulary/sets/${setIdTo}`);
+    } catch {
+      notify(t('vocab.errors.save'), 'error');
+    }
+  };
 
   const removeSet = async () => {
     try {
@@ -108,6 +142,26 @@ export function VocabSetPage() {
               {t('vocab.set.cards', { count: cards.length })} · {t('vocab.status.new')} {counts.new} · {t('vocab.status.learning')}{' '}
               {counts.learning} · {t('vocab.status.mastered')} {counts.mastered}
             </p>
+            <label className="mt-3 inline-flex items-center gap-2 text-sm text-muted">
+              <Folder className="h-4 w-4" aria-hidden />
+              <span className="sr-only">{t('vocab.folders.label')}</span>
+              <select
+                className="field-control !min-h-9 !w-auto !py-0 !pr-8 text-sm"
+                value={set.folder_id ?? ''}
+                onChange={(event) =>
+                  void vocab
+                    .updateSet(set.id, { folder_id: event.target.value || null })
+                    .catch(() => notify(t('vocab.errors.save'), 'error'))
+                }
+              >
+                <option value="">{t('vocab.folders.none')}</option>
+                {vocab.folders.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              </select>
+            </label>
           </div>
           <div className="flex flex-wrap gap-2">
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => setImporting(true)}>
@@ -185,12 +239,72 @@ export function VocabSetPage() {
               <Star className="h-4 w-4" fill={starredOnly ? 'currentColor' : 'none'} aria-hidden />
               {t('vocab.starred')}
             </button>
+            {cards.length ? (
+              <button
+                type="button"
+                className={cn('btn btn-ghost btn-sm', selecting && 'text-accent')}
+                aria-pressed={selecting}
+                onClick={() => (selecting ? stopSelecting() : setSelecting(true))}
+              >
+                <CheckSquare className="h-4 w-4" aria-hidden />
+                {t('vocab.select.toggle')}
+              </button>
+            ) : null}
             <button type="button" className="btn btn-primary btn-sm" onClick={() => setAdding(true)}>
               <Plus className="h-4 w-4" aria-hidden />
               {t('vocab.card.add')}
             </button>
           </div>
         </div>
+
+        {selecting ? (
+          <div className="vocab-select-bar">
+            <span className="font-semibold text-ink tabular-nums">{t('vocab.select.count', { count: selected.length })}</span>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelected(shown.map((card) => card.id))}>
+              {t('vocab.select.all')}
+            </button>
+            {addedToday.length ? (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setSelected(addedToday)}>
+                {t('vocab.select.today', { count: addedToday.length })}
+              </button>
+            ) : null}
+            <span className="flex-1" />
+            <select
+              className="field-control !min-h-9 !w-auto !py-0 !pr-8 text-sm"
+              value=""
+              disabled={!selected.length}
+              onChange={(event) => void moveSelected(event.target.value)}
+              aria-label={t('vocab.select.moveTo')}
+            >
+              <option value="">{t('vocab.select.moveTo')}</option>
+              {vocab.sets
+                .filter((item) => item.id !== set.id)
+                .map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.title}
+                  </option>
+                ))}
+              <option value="__new">{t('vocab.select.newSet')}</option>
+            </select>
+            {confirmBulkDelete ? (
+              <button
+                type="button"
+                className="btn btn-sm !bg-danger !text-white"
+                onClick={() => {
+                  void vocab.deleteCards(selected).catch(() => notify(t('vocab.errors.save'), 'error'));
+                  stopSelecting();
+                }}
+              >
+                {t('vocab.select.confirmDelete', { count: selected.length })}
+              </button>
+            ) : (
+              <button type="button" className="btn btn-ghost btn-sm" disabled={!selected.length} onClick={() => setConfirmBulkDelete(true)}>
+                <Trash2 className="h-4 w-4" aria-hidden />
+                {t('vocab.card.delete')}
+              </button>
+            )}
+          </div>
+        ) : null}
 
         {adding ? (
           <CardForm
@@ -210,7 +324,13 @@ export function VocabSetPage() {
         ) : (
           <ul className="mt-4 space-y-2">
             {shown.map((card) => (
-              <CardRow key={card.id} card={card} />
+              <CardRow
+                key={card.id}
+                card={card}
+                selecting={selecting}
+                checked={selected.includes(card.id)}
+                onToggle={() => toggle(card.id)}
+              />
             ))}
           </ul>
         )}
@@ -316,12 +436,49 @@ function CardForm({
   );
 }
 
-function CardRow({ card }: { card: VocabCard }) {
-  const { t } = useTranslation();
+function CardRow({
+  card,
+  selecting,
+  checked,
+  onToggle,
+}: {
+  card: VocabCard;
+  selecting: boolean;
+  checked: boolean;
+  onToggle: () => void;
+}) {
+  const { t, i18n } = useTranslation();
   const vocab = useVocab();
   const { notify } = useToast();
   const [editing, setEditing] = useState(false);
+  const [simplifying, setSimplifying] = useState(false);
   const status = cardStatus(card);
+  const needsHelp = !card.explanation || !card.example;
+
+  // Plain-words explanation and an easy example for a card typed in or imported.
+  const simplify = async () => {
+    setSimplifying(true);
+    try {
+      const uiLanguage = (i18n.resolvedLanguage ?? 'en') as UiLanguage;
+      const result = await explainSelection({
+        selection: card.term,
+        context: card.context,
+        language: 'en',
+        target: !card.definition && uiLanguage !== 'en' ? uiLanguage : null,
+        level: 'B1',
+        title: '',
+      });
+      await vocab.updateCard(card.id, {
+        explanation: card.explanation || result.explanation,
+        example: result.example || card.example,
+        ...(!card.definition && result.translation ? { definition: result.translation, definition_lang: uiLanguage } : {}),
+      });
+    } catch {
+      notify(t('vocab.simplify.failed'), 'error');
+    } finally {
+      setSimplifying(false);
+    }
+  };
 
   if (editing) {
     return (
@@ -339,7 +496,12 @@ function CardRow({ card }: { card: VocabCard }) {
   }
 
   return (
-    <li className="vocab-row">
+    <li className={cn('vocab-row', checked && 'is-checked')} onClick={selecting ? onToggle : undefined}>
+      {selecting ? (
+        <button type="button" className="-ml-1 shrink-0 text-accent" aria-pressed={checked} aria-label={card.term} onClick={(event) => { event.stopPropagation(); onToggle(); }}>
+          {checked ? <CheckSquare className="h-5 w-5" aria-hidden /> : <Square className="h-5 w-5 text-faint" aria-hidden />}
+        </button>
+      ) : null}
       <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-6">
         <div className="flex min-w-0 items-start gap-1.5">
           <p className="min-w-0 font-semibold break-words text-ink" lang="en">
@@ -354,9 +516,32 @@ function CardRow({ card }: { card: VocabCard }) {
               {card.explanation}
             </p>
           ) : null}
+          {card.example ? (
+            <p className="vocab-usage" lang="en">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span>
+                <span className="sr-only">{t('vocab.card.example')}: </span>
+                {card.example}
+              </span>
+            </p>
+          ) : null}
+          {card.context ? (
+            <p className="vocab-usage is-book" lang="en">
+              <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden />
+              <span>
+                <span className="sr-only">{t('vocab.card.fromBook')}: </span>“{card.context}”
+              </span>
+            </p>
+          ) : null}
+          {needsHelp && !selecting ? (
+            <button type="button" className="vocab-simplify" onClick={() => void simplify()} disabled={simplifying}>
+              {simplifying ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
+              {t('vocab.simplify.action')}
+            </button>
+          ) : null}
         </div>
       </div>
-      <div className="flex shrink-0 items-center gap-1">
+      <div className={cn('flex shrink-0 items-center gap-1', selecting && 'pointer-events-none opacity-40')}>
         <span className={cn('pill hidden min-w-[6.5rem] sm:inline-flex', status === 'mastered' && 'pill-accent')}>{t(`vocab.status.${status}`)}</span>
         <button
           type="button"

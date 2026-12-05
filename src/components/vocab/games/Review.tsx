@@ -119,6 +119,11 @@ export function Review({ cards, direction }: GameProps) {
                 {card.explanation}
               </p>
             ) : null}
+            {card.example ? (
+              <p className="mt-3 text-sm leading-relaxed text-ink/80" lang="en">
+                {card.example}
+              </p>
+            ) : null}
             {card.context ? (
               <p className="mt-3 text-xs leading-relaxed text-faint italic" lang="en">
                 “{card.context}”

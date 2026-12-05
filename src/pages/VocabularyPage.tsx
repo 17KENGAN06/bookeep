@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { BookOpen, FolderPlus, Layers, Plus, Repeat, Sparkles, Upload, type LucideIcon } from 'lucide-react';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { BookOpen, Check, Folder, FolderPlus, Layers, Pencil, Plus, Repeat, Sparkles, Trash2, Upload, X, type LucideIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -15,6 +15,7 @@ import { reviewQueue } from '@/components/vocab/games/Review';
 import { useVocab } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
 import { cardStatus } from '@/utils/srs';
+import { cn } from '@/utils/cn';
 
 export function countStatuses(cards: VocabCard[]) {
   const counts = { new: 0, learning: 0, mastered: 0 };
@@ -30,7 +31,36 @@ export function VocabularyPage() {
   const [creating, setCreating] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [importing, setImporting] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const folderParam = params.get('folder');
+  const folder = vocab.folders.find((item) => item.id === folderParam) ?? null;
+  const [newFolder, setNewFolder] = useState<string | null>(null);
+  const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
+  const [confirmFolderDelete, setConfirmFolderDelete] = useState(false);
   const due = useMemo(() => reviewQueue(vocab.cards).length, [vocab.cards]);
+  const shownSets = folder ? vocab.sets.filter((set) => set.folder_id === folder.id) : vocab.sets;
+  const folderCards = useMemo(() => {
+    if (!folder) return [];
+    const ids = new Set(vocab.sets.filter((set) => set.folder_id === folder.id).map((set) => set.id));
+    return vocab.cards.filter((card) => ids.has(card.set_id));
+  }, [folder, vocab.sets, vocab.cards]);
+  const folderDue = useMemo(() => reviewQueue(folderCards).length, [folderCards]);
+  const openFolder = (id: string | null) => {
+    setConfirmFolderDelete(false);
+    setRenamingFolder(null);
+    setParams(id ? { folder: id } : {}, { replace: true });
+  };
+  const addFolder = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!newFolder?.trim()) return;
+    try {
+      const made = await vocab.createFolder(newFolder);
+      setNewFolder(null);
+      openFolder(made.id);
+    } catch {
+      notify(t('vocab.errors.save'), 'error');
+    }
+  };
   const totals = useMemo(() => countStatuses(vocab.cards), [vocab.cards]);
   const bySet = useMemo(() => {
     const map = new Map<string, VocabCard[]>();
@@ -45,7 +75,7 @@ export function VocabularyPage() {
     event.preventDefault();
     if (!newTitle.trim()) return;
     try {
-      const set = await vocab.createSet(newTitle);
+      const set = await vocab.createSet(newTitle, '', null, folder?.id ?? null);
       navigate(`/vocabulary/sets/${set.id}?add=1`);
     } catch {
       notify(t('vocab.errors.save'), 'error');
@@ -101,15 +131,134 @@ export function VocabularyPage() {
               <Stat icon={BookOpen} label={t('vocab.status.mastered')} value={totals.mastered} accent />
             </div>
 
-            <div className="mt-10 flex flex-wrap items-end justify-between gap-4">
-              <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">{t('vocab.sets')}</h2>
+            <div className="mt-10 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('vocab.folders.label')}>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!folder}
+                className={cn('vocab-folder-chip', !folder && 'is-active')}
+                onClick={() => openFolder(null)}
+              >
+                <Layers className="h-4 w-4" aria-hidden />
+                {t('vocab.folders.all')}
+                <span className="opacity-60 tabular-nums">{vocab.sets.length}</span>
+              </button>
+              {vocab.folders.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={folder?.id === item.id}
+                  className={cn('vocab-folder-chip', folder?.id === item.id && 'is-active')}
+                  onClick={() => openFolder(item.id)}
+                >
+                  <Folder className="h-4 w-4" aria-hidden />
+                  {item.title}
+                  <span className="opacity-60 tabular-nums">{vocab.sets.filter((set) => set.folder_id === item.id).length}</span>
+                </button>
+              ))}
+              {newFolder !== null ? (
+                <form onSubmit={addFolder} className="flex items-center gap-1">
+                  <input
+                    className="field-control !min-h-10 !w-48 text-sm"
+                    value={newFolder}
+                    onChange={(event) => setNewFolder(event.target.value)}
+                    placeholder={t('vocab.folders.namePlaceholder')}
+                    aria-label={t('vocab.folders.name')}
+                    maxLength={120}
+                    autoFocus
+                    onKeyDown={(event) => event.key === 'Escape' && setNewFolder(null)}
+                  />
+                  <button type="submit" className="icon-btn icon-btn-sm" aria-label={t('vocab.set.create')} disabled={!newFolder.trim()}>
+                    <Check className="h-4 w-4" aria-hidden />
+                  </button>
+                  <button type="button" className="icon-btn icon-btn-sm" aria-label={t('vocab.cancel')} onClick={() => setNewFolder(null)}>
+                    <X className="h-4 w-4" aria-hidden />
+                  </button>
+                </form>
+              ) : (
+                <button type="button" className="vocab-folder-chip is-add" onClick={() => setNewFolder('')}>
+                  <FolderPlus className="h-4 w-4" aria-hidden />
+                  {t('vocab.folders.new')}
+                </button>
+              )}
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-end justify-between gap-4">
+              {folder ? (
+                <div className="min-w-0">
+                  {renamingFolder !== null ? (
+                    <form
+                      className="flex items-center gap-2"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        if (!renamingFolder.trim()) return;
+                        void vocab.renameFolder(folder.id, renamingFolder.trim()).catch(() => notify(t('vocab.errors.save'), 'error'));
+                        setRenamingFolder(null);
+                      }}
+                    >
+                      <input
+                        className="field-control !min-h-11 text-lg font-semibold"
+                        value={renamingFolder}
+                        onChange={(event) => setRenamingFolder(event.target.value)}
+                        maxLength={120}
+                        autoFocus
+                        aria-label={t('vocab.folders.name')}
+                      />
+                      <button type="submit" className="icon-btn" aria-label={t('vocab.save')}>
+                        <Check className="h-4 w-4" aria-hidden />
+                      </button>
+                    </form>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="font-display text-2xl font-semibold tracking-tight break-words text-ink">{folder.title}</h2>
+                      <button type="button" className="icon-btn icon-btn-sm" onClick={() => setRenamingFolder(folder.title)} aria-label={t('vocab.set.rename')} title={t('vocab.set.rename')}>
+                        <Pencil className="h-4 w-4" aria-hidden />
+                      </button>
+                      {confirmFolderDelete ? (
+                        <span className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            className="btn btn-sm !bg-danger !text-white"
+                            onClick={() => {
+                              void vocab.deleteFolder(folder.id).catch(() => notify(t('vocab.errors.save'), 'error'));
+                              openFolder(null);
+                            }}
+                          >
+                            {t('vocab.folders.confirmDelete')}
+                          </button>
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => setConfirmFolderDelete(false)}>
+                            {t('vocab.cancel')}
+                          </button>
+                        </span>
+                      ) : (
+                        <button type="button" className="icon-btn icon-btn-sm hover:!text-danger" onClick={() => setConfirmFolderDelete(true)} aria-label={t('vocab.folders.delete')} title={t('vocab.folders.delete')}>
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                        </button>
+                      )}
+                    </div>
+                  )}
+                  <p className="mt-1 text-sm text-muted">
+                    {t('vocab.set.cards', { count: folderCards.length })}
+                    {confirmFolderDelete ? ` · ${t('vocab.folders.deleteHint')}` : ''}
+                  </p>
+                </div>
+              ) : (
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">{t('vocab.sets')}</h2>
+              )}
               <div className="flex flex-wrap gap-2">
+                {folder && folderDue ? (
+                  <Link to={`/vocabulary/review?folder=${folder.id}`} className="btn btn-secondary">
+                    <Repeat className="h-4 w-4" aria-hidden />
+                    {t('vocab.folders.review', { count: folderDue })}
+                  </Link>
+                ) : null}
                 <button type="button" className="btn btn-secondary" onClick={() => setImporting(true)}>
                   <Upload className="h-4 w-4" aria-hidden />
                   {t('vocab.io.import')}
                 </button>
                 <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>
-                  <FolderPlus className="h-4 w-4" aria-hidden />
+                  <Plus className="h-4 w-4" aria-hidden />
                   {t('vocab.set.new')}
                 </button>
               </div>
@@ -150,13 +299,18 @@ export function VocabularyPage() {
                   </Link>
                 }
               />
+            ) : shownSets.length === 0 ? (
+              <div className="mt-6 rounded-card border border-dashed border-line px-6 py-10 text-center text-sm text-muted">
+                {t('vocab.folders.empty')}
+              </div>
             ) : (
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {vocab.sets.map((set) => {
+                {shownSets.map((set) => {
                   const cards = bySet.get(set.id) ?? [];
                   const counts = countStatuses(cards);
                   const setDue = reviewQueue(cards).length;
                   const pct = cards.length ? Math.round((counts.mastered / cards.length) * 100) : 0;
+                  const inFolder = !folder && set.folder_id ? vocab.folders.find((item) => item.id === set.folder_id) : null;
                   return (
                     <Link key={set.id} to={`/vocabulary/sets/${set.id}`} className="lux-card lift focus-ring flex flex-col rounded-card p-5">
                       <div className="flex items-start justify-between gap-3">
@@ -168,7 +322,15 @@ export function VocabularyPage() {
                           </span>
                         ) : null}
                       </div>
-                      <p className="mt-1 text-sm text-muted">{t('vocab.set.cards', { count: cards.length })}</p>
+                      <p className="mt-1 text-sm text-muted">
+                        {t('vocab.set.cards', { count: cards.length })}
+                        {inFolder ? (
+                          <span className="ml-2 inline-flex items-center gap-1 text-faint">
+                            <Folder className="h-3.5 w-3.5" aria-hidden />
+                            {inFolder.title}
+                          </span>
+                        ) : null}
+                      </p>
                       <div className="mt-auto pt-6">
                         <div className="meter">
                           <div className="meter-fill" style={{ width: `${pct}%` }} />
@@ -196,7 +358,7 @@ export function VocabularyPage() {
           askTitle
           onClose={() => setImporting(false)}
           onImport={async (rows, title) => {
-            const set = await vocab.createSet(title);
+            const set = await vocab.createSet(title, '', null, folder?.id ?? null);
             await vocab.addCards(set.id, rows);
             notify(t('vocab.io.imported', { count: rows.length }));
             navigate(`/vocabulary/sets/${set.id}`);
