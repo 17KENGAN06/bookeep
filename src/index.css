@@ -1379,6 +1379,23 @@
   user-select: text;
 }
 
+/* Touch (phones, tablets): the text layer is a block as big as the page, and a long press
+   on a gap between lines or words landed on it, so the browser selected the whole page.
+   On touch only the word spans take a press: a long press selects one word, as on any
+   page, and the handles still run across lines. The mouse keeps the layer selectable for
+   the drag logic in useTextLayerSelection. */
+@media (pointer: coarse) {
+  .reader-page .textLayer {
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  .reader-page .textLayer span {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+
 /* Empty block under the text that a press beside a line lands in (see useTextLayerSelection). */
 .reader-page .textLayer .pressStart {
   position: absolute;

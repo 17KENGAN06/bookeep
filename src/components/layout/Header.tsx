@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, Target, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -131,7 +132,10 @@ export function Header() {
         </div>
       </Container>
 
-      {open ? (
+      {/* Rendered into <body>: the header's backdrop blur makes it the box that a fixed
+          child is placed in, so inside it the sheet was cut to the header's height and
+          only the first link showed (tablets). */}
+      {open ? createPortal(
         <div
           ref={panelRef}
           id="mobile-nav"
@@ -189,7 +193,8 @@ export function Header() {
               <LanguageSwitcher variant="panel" />
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       ) : null}
     </header>
   );
