@@ -109,6 +109,8 @@ type ExplainResult = {
   level?: Cefr;
   /** Level the explanation was written at (one below `level`, capped at B1). */
   explanationLevel?: Cefr;
+  /** A new, very easy sentence using the words in the same meaning (for the vocabulary). */
+  example?: string;
 };
 
 function text(value: unknown, max: number) {
@@ -170,6 +172,8 @@ function explainRules(language: Language) {
     style.A2,
     style.A1,
     `Keep it as short as possible. Say only what the words mean in this place in the story, no examples. Do not reuse the selected word itself to explain it.`,
+    `Sound like a kind friend explaining over coffee, not a dictionary or a grammar book: everyday words only, never grammar terms (no "noun", "verb", "tense", "phrasal verb", "idiom", "preposition", "figurative", "informal" and the like).`,
+    `Then write "example": one NEW short sentence (A1–A2, under 12 words) that uses the selected words with the same meaning in an everyday situation. Not the sentence from the book.`,
   ]
     .filter(Boolean)
     .join('\n');
@@ -180,7 +184,7 @@ function systemPrompt(language: Language, target: Target | null) {
   return [
     `You help language learners read an adapted ${book} book (CEFR A2–B1). Readers may be below the book's level.`,
     'The reader selected a word or phrase. Use the passage around it to understand what it means in this exact place in the story.',
-    'Return JSON with three string fields: "level", "explanation" and "translation".',
+    'Return JSON with four string fields: "level", "explanation", "example" and "translation".',
     '',
     explainRules(language),
     '',
@@ -209,9 +213,10 @@ const RESPONSE_SCHEMA = {
   properties: {
     level: { type: 'string', enum: CEFR },
     explanation: { type: 'string' },
+    example: { type: 'string' },
     translation: { type: 'string' },
   },
-  required: ['level', 'explanation', 'translation'],
+  required: ['level', 'explanation', 'example', 'translation'],
 };
 
 function parseResult(raw: string | undefined): ExplainResult | null {
@@ -221,10 +226,11 @@ function parseResult(raw: string | undefined): ExplainResult | null {
     const explanation = typeof data.explanation === 'string' ? data.explanation.trim() : '';
     const translation = typeof data.translation === 'string' ? data.translation.trim() : '';
     if (!explanation && !translation) return null;
+    const example = typeof data.example === 'string' ? data.example.trim().slice(0, 300) : '';
     const level = CEFR.includes(data.level as Cefr) ? (data.level as Cefr) : undefined;
     return level
-      ? { explanation, translation, level, explanationLevel: explanationLevel(level) }
-      : { explanation, translation };
+      ? { explanation, translation, example, level, explanationLevel: explanationLevel(level) }
+      : { explanation, translation, example };
   } catch {
     return null;
   }
@@ -258,7 +264,7 @@ export async function explainHandler(req: Request, res: Response) {
     return;
   }
 
-  const key = JSON.stringify(['v2', language, target, title, selection.toLowerCase(), context]);
+  const key = JSON.stringify(['v3', language, target, title, selection.toLowerCase(), context]);
   const cached = cache.get(key);
   if (cached) {
     res.json({ ...cached, cached: true, translationLocked });

@@ -25,7 +25,8 @@
     "library": "Mes livres",
     "goals": "Objectifs de lecture",
     "login": "Se connecter",
-    "subscribe": "Abonnement"
+    "subscribe": "Abonnement",
+    "vocabulary": "Vocabulaire"
   },
   "home": {
     "eyebrow": "Adaptations · Anglais · A2–B1",
@@ -621,6 +622,325 @@
       "auth_required": "Connectez-vous d’abord.",
       "already_subscribed": "Votre abonnement est déjà actif.",
       "failed": "Impossible d’ouvrir le paiement. Réessayez."
+    }
+  },
+  "vocab": {
+    "title": "Vocabulaire",
+    "eyebrow": "Vos mots",
+    "lead": "Les mots et expressions enregistrés pendant la lecture. Apprenez-les par listes : jeux et répétition espacée.",
+    "sets": "Listes",
+    "cards": "Cartes",
+    "study": "Réviser",
+    "speak": "Écouter",
+    "star": "Marquer",
+    "starred": "Marquées",
+    "search": "Rechercher une carte",
+    "noMatches": "Aucun résultat.",
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "save": "Enregistrer",
+    "done": "Terminé",
+    "tip": "Astuce : pendant la lecture, sélectionnez un mot, touchez « Expliquer », puis « Au vocabulaire ». Il rejoint la liste du livre avec sa traduction et la phrase d'où il vient.",
+    "errors": {
+      "save": "Impossible d'enregistrer. Vérifiez la connexion et réessayez."
+    },
+    "notReady": {
+      "title": "Le vocabulaire est presque prêt",
+      "text": "La base de données de cette section n'est pas encore activée. Réessayez un peu plus tard."
+    },
+    "empty": {
+      "title": "Aucun mot pour l'instant",
+      "text": "Sélectionnez un mot dans un livre et ajoutez-le, ou créez une liste et ajoutez ou importez des mots vous-même.",
+      "cta": "Voir les livres"
+    },
+    "stats": {
+      "words": "Mots"
+    },
+    "status": {
+      "new": "Nouveaux",
+      "learning": "En cours",
+      "mastered": "Acquis"
+    },
+    "reader": {
+      "add": "Au vocabulaire",
+      "saved": "Ajouté",
+      "already": "Déjà dans le vocabulaire",
+      "retry": "Échec. Réessayer",
+      "locked": "Vocabulaire : avec l'abonnement",
+      "chooseSet": "Liste pour ce mot"
+    },
+    "set": {
+      "new": "Nouvelle liste",
+      "create": "Créer",
+      "name": "Nom de la liste",
+      "namePlaceholder": "Par exemple : Mots de voyage",
+      "rename": "Renommer",
+      "delete": "Supprimer la liste",
+      "confirmDelete": "Supprimer avec toutes les cartes",
+      "deleted": "Liste supprimée",
+      "book": "Livre",
+      "fromBook": "Mots enregistrés depuis ce livre",
+      "cards_one": "{{count}} carte",
+      "cards_other": "{{count}} cartes",
+      "due_one": "{{count}} à réviser",
+      "due_other": "{{count}} à réviser",
+      "masteredPct": "{{pct}} % acquis"
+    },
+    "card": {
+      "add": "Ajouter une carte",
+      "edit": "Modifier",
+      "delete": "Supprimer",
+      "term": "Mot ou expression (English)",
+      "definition": "Traduction ou sens",
+      "explanation": "Explication en anglais",
+      "enterHint": "Entrée ajoute la carte et garde le formulaire ouvert.",
+      "empty": "Cette liste n'a pas encore de cartes. Ajoutez-les une par une ou importez une liste.",
+      "example": "Exemple",
+      "fromBook": "Du livre"
+    },
+    "direction": {
+      "label": "Côté question",
+      "term": "English → sens",
+      "definition": "Sens → English"
+    },
+    "modes": {
+      "needCards_one": "Il faut au moins {{count}} carte",
+      "needCards_other": "Il faut au moins {{count}} cartes",
+      "review": {
+        "name": "Révision",
+        "text": "Répétition espacée : les mots reviennent juste avant que vous les oubliiez."
+      },
+      "flashcards": {
+        "name": "Cartes",
+        "text": "Retournez et triez ce que vous savez."
+      },
+      "learn": {
+        "name": "Apprendre",
+        "text": "Choisir, puis écrire, jusqu'à ce que chaque mot reste."
+      },
+      "test": {
+        "name": "Test",
+        "text": "QCM avec un score."
+      },
+      "write": {
+        "name": "Écrire",
+        "text": "Voir un côté, écrire l'autre."
+      },
+      "match": {
+        "name": "Associer",
+        "text": "Reliez mots et sens contre la montre."
+      },
+      "gap": {
+        "name": "Texte à trous",
+        "text": "La phrase du livre, sans le mot."
+      },
+      "listen": {
+        "name": "Écoute",
+        "text": "Écoutez le mot et écrivez-le."
+      },
+      "scramble": {
+        "name": "Lettres mêlées",
+        "text": "Reformez le mot à partir de ses lettres."
+      },
+      "truefalse": {
+        "name": "Vrai ou faux",
+        "text": "60 secondes de décisions rapides."
+      }
+    },
+    "game": {
+      "typeAnswer": "Tapez la réponse",
+      "typeEnglish": "Tapez le mot anglais",
+      "typeTranslation": "Tapez le sens",
+      "check": "Vérifier",
+      "dontKnow": "Je ne sais pas",
+      "next": "Suivant",
+      "override": "J'avais raison",
+      "skip": "Passer",
+      "correct": "Correct !",
+      "almost": "Presque : compté juste",
+      "wrong": "Pas tout à fait",
+      "correctAnswer": "Réponse :",
+      "finished": "Manche terminée",
+      "again": "Rejouer",
+      "toRepeat": "À revoir"
+    },
+    "flash": {
+      "flip": "Retourner la carte",
+      "tapToFlip": "Touchez pour retourner",
+      "know": "Je sais",
+      "stillLearning": "J'apprends encore",
+      "undo": "Retour",
+      "shuffle": "Mélanger",
+      "keys": "Espace retourne · → je sais · ← j'apprends",
+      "resultAll": "Vous les connaissez tous !",
+      "resultLearning": "Beau travail",
+      "resultDetail": "Je sais : {{known}} · J'apprends : {{learning}}",
+      "repeatLearning_one": "Revoir {{count}} carte",
+      "repeatLearning_other": "Revoir {{count}} cartes"
+    },
+    "learn": {
+      "choose": "Choisissez la bonne réponse",
+      "write": "Maintenant, tapez le mot anglais",
+      "progress": "{{done}} sur {{total}} acquis",
+      "done": "Tous les mots sont acquis !",
+      "doneDetail_one": "Vous avez travaillé {{count}} mot.",
+      "doneDetail_other": "Vous avez travaillé {{count}} mots."
+    },
+    "test": {
+      "length": "Nombre de questions",
+      "questions_one": "{{count}} question",
+      "questions_other": "{{count}} questions",
+      "all_one": "Toutes ({{count}})",
+      "all_other": "Toutes ({{count}})",
+      "scoreDetail": "{{right}} sur {{total}} justes",
+      "great": "Excellent !",
+      "good": "Bon résultat",
+      "keepGoing": "Continuez à vous entraîner"
+    },
+    "write": {
+      "allRight": "Tout est juste !",
+      "someLeft": "Presque",
+      "round": "Manche {{round}}",
+      "retryMissed_one": "Refaire {{count}} erreur",
+      "retryMissed_other": "Refaire {{count}} erreurs"
+    },
+    "match": {
+      "hint": "Touchez un mot, puis son sens",
+      "sec": "s",
+      "best": "Record : {{time}} s",
+      "done": "Tout est associé !",
+      "record": "Nouveau record !"
+    },
+    "review": {
+      "today": "À réviser aujourd'hui",
+      "waiting_one": "{{count}} mot attend",
+      "waiting_other": "{{count}} mots attendent",
+      "allDone": "Tout est à jour. Les nouveaux mots apparaîtront ici dès que vous les ajouterez.",
+      "start": "Commencer la révision",
+      "show": "Voir la réponse",
+      "recallHint": "Essayez d'abord de vous souvenir. Espace affiche la réponse.",
+      "gradeHint": "Vous le saviez bien ? Touches 1–4.",
+      "again": "À revoir",
+      "hard": "Difficile",
+      "good": "Bien",
+      "easy": "Facile",
+      "done": "Révision terminée pour l'instant",
+      "tally": "À revoir {{again}} · Difficile {{hard}} · Bien {{good}} · Facile {{easy}}",
+      "nothing": "Rien à réviser",
+      "nothingDetail": "Tous les mots sont prévus pour plus tard. Revenez demain."
+    },
+    "units": {
+      "min_one": "{{count}} min",
+      "min_other": "{{count}} min",
+      "hour_one": "{{count}} h",
+      "hour_other": "{{count}} h",
+      "day_one": "{{count}} jour",
+      "day_other": "{{count}} jours",
+      "month_one": "{{count}} mois",
+      "month_other": "{{count}} mois",
+      "year_one": "{{count}} an",
+      "year_other": "{{count}} ans"
+    },
+    "gap": {
+      "meaning": "Sens :",
+      "none": "Ce jeu utilise la phrase du livre d'où vient le mot. Ajoutez des mots depuis la liseuse pour y jouer.",
+      "partial": "{{count}} mots sur {{total}} ont une phrase tirée d'un livre."
+    },
+    "listen": {
+      "play": "Écouter le mot",
+      "slow": "Plus lent",
+      "hint": "Voir le sens",
+      "placeholder": "Tapez ce que vous entendez",
+      "unsupported": "Ce navigateur ne lit pas les mots à voix haute. Essayez Chrome, Safari ou Edge."
+    },
+    "scramble": {
+      "erase": "Effacer",
+      "hint": "Indice",
+      "none": "Aucun mot de 2 à 18 lettres dans cette liste."
+    },
+    "tf": {
+      "intro": "Un mot et un sens s'affichent. Est-ce la bonne paire ? Répondez au maximum en {{seconds}} secondes.",
+      "start": "Commencer",
+      "best": "Record : {{score}}",
+      "score": "Score : {{score}}",
+      "true": "Vrai",
+      "false": "Faux",
+      "keys": "← faux · → vrai",
+      "done": "Temps écoulé !",
+      "record": "Nouveau record !",
+      "detail": "{{right}} justes sur {{total}} réponses"
+    },
+    "io": {
+      "import": "Importer",
+      "export": "Exporter",
+      "importTitle": "Importer des cartes",
+      "exportTitle": "Exporter les cartes",
+      "pasteLabel": "Collez votre liste",
+      "pastePlaceholder": "mot\ttraduction\nautre mot\tautre traduction",
+      "openFile": "Ouvrir un fichier",
+      "fileHint": "CSV, TSV ou TXT",
+      "betweenTerm": "Entre le mot et le sens",
+      "betweenCards": "Entre les cartes",
+      "tab": "Tabulation",
+      "comma": "Virgule",
+      "semicolon": "Point-virgule",
+      "dash": "Tiret",
+      "newline": "Nouvelle ligne",
+      "custom": "Personnalisé",
+      "preview_one": "Aperçu : {{count}} carte",
+      "preview_other": "Aperçu : {{count}} cartes",
+      "previewEmpty": "Les cartes s'afficheront ici quand vous collerez du texte.",
+      "importCount_one": "Importer {{count}} carte",
+      "importCount_other": "Importer {{count}} cartes",
+      "imported_one": "{{count}} carte importée",
+      "imported_other": "{{count}} cartes importées",
+      "importedSet": "Liste importée",
+      "copy": "Copier",
+      "copied": "Copié",
+      "exportHint": "Collez ce texte dans la zone d'import d'une autre appli de cartes, ou téléchargez un fichier."
+    },
+    "locked": {
+      "eyebrow": "Avec l'abonnement",
+      "title": "Le vocabulaire fait partie de l'abonnement",
+      "text": "Enregistrez des mots en lisant, rangez-les dans des dossiers et apprenez-les avec des jeux et des révisions intelligentes.",
+      "perks": {
+        "save": "Enregistrez n'importe quel mot d'un livre d'une simple touche",
+        "games": "10 façons de s'entraîner : cartes, tests, associations, écoute…",
+        "review": "Les mots reviennent juste avant que vous les oubliiez"
+      },
+      "cta": "Voir l'abonnement"
+    },
+    "folders": {
+      "label": "Dossier",
+      "all": "Toutes les listes",
+      "new": "Nouveau dossier",
+      "name": "Nom du dossier",
+      "namePlaceholder": "Par exemple : Décembre",
+      "none": "Sans dossier",
+      "delete": "Supprimer le dossier",
+      "confirmDelete": "Supprimer le dossier",
+      "deleteHint": "les listes restent, simplement sans dossier",
+      "empty": "Aucune liste dans ce dossier. Créez-en une ici, ou ouvrez une liste et choisissez ce dossier.",
+      "review_one": "Réviser {{count}} mot",
+      "review_other": "Réviser {{count}} mots"
+    },
+    "select": {
+      "toggle": "Sélectionner",
+      "count_one": "{{count}} sélectionnée",
+      "count_other": "{{count}} sélectionnées",
+      "all": "Tout sélectionner",
+      "today_one": "Ajoutées aujourd'hui ({{count}})",
+      "today_other": "Ajoutées aujourd'hui ({{count}})",
+      "moveTo": "Déplacer vers…",
+      "newSet": "Nouvelle liste du jour",
+      "moved_one": "{{count}} carte déplacée vers « {{set}} »",
+      "moved_other": "{{count}} cartes déplacées vers « {{set}} »",
+      "confirmDelete_one": "Supprimer {{count}} carte",
+      "confirmDelete_other": "Supprimer {{count}} cartes"
+    },
+    "simplify": {
+      "action": "Expliquer simplement + exemple",
+      "failed": "Impossible d'obtenir une explication. Réessayez un peu plus tard."
     }
   }
 }

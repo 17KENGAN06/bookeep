@@ -25,7 +25,8 @@
     "library": "I miei libri",
     "goals": "Obiettivi di lettura",
     "login": "Accedi",
-    "subscribe": "Abbonamento"
+    "subscribe": "Abbonamento",
+    "vocabulary": "Vocabolario"
   },
   "home": {
     "eyebrow": "Adattamenti · Inglese · A2–B1",
@@ -621,6 +622,325 @@
       "auth_required": "Prima accedi.",
       "already_subscribed": "Il tuo abbonamento è già attivo.",
       "failed": "Impossibile aprire il pagamento. Riprova."
+    }
+  },
+  "vocab": {
+    "title": "Vocabolario",
+    "eyebrow": "Le tue parole",
+    "lead": "Parole ed espressioni salvate durante la lettura. Imparale per liste: giochi e ripetizione dilazionata.",
+    "sets": "Liste",
+    "cards": "Schede",
+    "study": "Studia",
+    "speak": "Ascolta",
+    "star": "Segna",
+    "starred": "Segnate",
+    "search": "Cerca schede",
+    "noMatches": "Nessun risultato.",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "done": "Fatto",
+    "tip": "Suggerimento: mentre leggi, seleziona una parola, tocca «Spiega», poi «Al vocabolario». Finisce nella lista del libro con la traduzione e la frase da cui viene.",
+    "errors": {
+      "save": "Salvataggio non riuscito. Controlla la connessione e riprova."
+    },
+    "notReady": {
+      "title": "Il vocabolario è quasi pronto",
+      "text": "Il database di questa sezione non è ancora attivo. Riprova un po' più tardi."
+    },
+    "empty": {
+      "title": "Ancora nessuna parola",
+      "text": "Seleziona una parola in un libro e aggiungila, oppure crea una lista e aggiungi o importa parole tu stesso.",
+      "cta": "Vai ai libri"
+    },
+    "stats": {
+      "words": "Parole"
+    },
+    "status": {
+      "new": "Nuove",
+      "learning": "In studio",
+      "mastered": "Imparate"
+    },
+    "reader": {
+      "add": "Al vocabolario",
+      "saved": "Aggiunta",
+      "already": "Già nel vocabolario",
+      "retry": "Non riuscito. Riprova",
+      "locked": "Vocabolario: con l'abbonamento",
+      "chooseSet": "Lista per questa parola"
+    },
+    "set": {
+      "new": "Nuova lista",
+      "create": "Crea",
+      "name": "Nome della lista",
+      "namePlaceholder": "Per esempio: Parole di viaggio",
+      "rename": "Rinomina",
+      "delete": "Elimina lista",
+      "confirmDelete": "Elimina con tutte le schede",
+      "deleted": "Lista eliminata",
+      "book": "Libro",
+      "fromBook": "Parole salvate da questo libro",
+      "cards_one": "{{count}} scheda",
+      "cards_other": "{{count}} schede",
+      "due_one": "{{count}} da ripassare",
+      "due_other": "{{count}} da ripassare",
+      "masteredPct": "{{pct}}% imparato"
+    },
+    "card": {
+      "add": "Aggiungi scheda",
+      "edit": "Modifica",
+      "delete": "Elimina",
+      "term": "Parola o espressione (English)",
+      "definition": "Traduzione o significato",
+      "explanation": "Spiegazione in inglese",
+      "enterHint": "Invio aggiunge la scheda e lascia il modulo aperto.",
+      "empty": "Questa lista non ha ancora schede. Aggiungile una alla volta o importa un elenco.",
+      "example": "Esempio",
+      "fromBook": "Dal libro"
+    },
+    "direction": {
+      "label": "Lato della domanda",
+      "term": "English → significato",
+      "definition": "Significato → English"
+    },
+    "modes": {
+      "needCards_one": "Serve almeno {{count}} scheda",
+      "needCards_other": "Servono almeno {{count}} schede",
+      "review": {
+        "name": "Ripasso",
+        "text": "Ripetizione dilazionata: le parole tornano appena prima che tu le dimentichi."
+      },
+      "flashcards": {
+        "name": "Schede",
+        "text": "Gira le schede e separa ciò che sai."
+      },
+      "learn": {
+        "name": "Impara",
+        "text": "Prima scegli, poi scrivi, finché ogni parola resta."
+      },
+      "test": {
+        "name": "Test",
+        "text": "Scelta multipla con punteggio."
+      },
+      "write": {
+        "name": "Scrivi",
+        "text": "Vedi un lato, scrivi l'altro."
+      },
+      "match": {
+        "name": "Abbina",
+        "text": "Abbina parole e significati contro il tempo."
+      },
+      "gap": {
+        "name": "Completa",
+        "text": "La frase del libro senza la parola."
+      },
+      "listen": {
+        "name": "Ascolto",
+        "text": "Ascolta la parola e scrivila."
+      },
+      "scramble": {
+        "name": "Anagramma",
+        "text": "Ricomponi la parola dalle sue lettere."
+      },
+      "truefalse": {
+        "name": "Vero o falso",
+        "text": "60 secondi di decisioni rapide."
+      }
+    },
+    "game": {
+      "typeAnswer": "Scrivi la risposta",
+      "typeEnglish": "Scrivi la parola inglese",
+      "typeTranslation": "Scrivi il significato",
+      "check": "Controlla",
+      "dontKnow": "Non lo so",
+      "next": "Avanti",
+      "override": "Avevo ragione",
+      "skip": "Salta",
+      "correct": "Giusto!",
+      "almost": "Quasi: contata giusta",
+      "wrong": "Non proprio",
+      "correctAnswer": "Risposta:",
+      "finished": "Turno completato",
+      "again": "Gioca ancora",
+      "toRepeat": "Da rivedere"
+    },
+    "flash": {
+      "flip": "Gira la scheda",
+      "tapToFlip": "Tocca per girare",
+      "know": "La so",
+      "stillLearning": "Sto imparando",
+      "undo": "Indietro",
+      "shuffle": "Mescola",
+      "keys": "Spazio gira · → la so · ← sto imparando",
+      "resultAll": "Le sai tutte!",
+      "resultLearning": "Ottimo lavoro",
+      "resultDetail": "So: {{known}} · Sto imparando: {{learning}}",
+      "repeatLearning_one": "Ripassa {{count}} scheda",
+      "repeatLearning_other": "Ripassa {{count}} schede"
+    },
+    "learn": {
+      "choose": "Scegli la risposta giusta",
+      "write": "Ora scrivi la parola inglese",
+      "progress": "{{done}} su {{total}} imparate",
+      "done": "Tutte le parole imparate!",
+      "doneDetail_one": "Hai studiato {{count}} parola.",
+      "doneDetail_other": "Hai studiato {{count}} parole."
+    },
+    "test": {
+      "length": "Numero di domande",
+      "questions_one": "{{count}} domanda",
+      "questions_other": "{{count}} domande",
+      "all_one": "Tutte ({{count}})",
+      "all_other": "Tutte ({{count}})",
+      "scoreDetail": "{{right}} giuste su {{total}}",
+      "great": "Eccellente!",
+      "good": "Buon risultato",
+      "keepGoing": "Continua ad allenarti"
+    },
+    "write": {
+      "allRight": "Tutto giusto!",
+      "someLeft": "Quasi",
+      "round": "Turno {{round}}",
+      "retryMissed_one": "Riprova {{count}} errore",
+      "retryMissed_other": "Riprova {{count}} errori"
+    },
+    "match": {
+      "hint": "Tocca una parola, poi il suo significato",
+      "sec": "s",
+      "best": "Record: {{time}} s",
+      "done": "Tutto abbinato!",
+      "record": "Nuovo record!"
+    },
+    "review": {
+      "today": "Da ripassare oggi",
+      "waiting_one": "{{count}} parola in attesa",
+      "waiting_other": "{{count}} parole in attesa",
+      "allDone": "Tutto in pari. Le nuove parole compariranno qui quando le aggiungi.",
+      "start": "Inizia il ripasso",
+      "show": "Mostra risposta",
+      "recallHint": "Prima prova a ricordare. Spazio mostra la risposta.",
+      "gradeHint": "Quanto bene la sapevi? Tasti 1–4.",
+      "again": "Di nuovo",
+      "hard": "Difficile",
+      "good": "Bene",
+      "easy": "Facile",
+      "done": "Ripasso finito per ora",
+      "tally": "Di nuovo {{again}} · Difficile {{hard}} · Bene {{good}} · Facile {{easy}}",
+      "nothing": "Niente da ripassare",
+      "nothingDetail": "Tutte le parole sono in programma più avanti. Torna domani."
+    },
+    "units": {
+      "min_one": "{{count}} min",
+      "min_other": "{{count}} min",
+      "hour_one": "{{count}} h",
+      "hour_other": "{{count}} h",
+      "day_one": "{{count}} giorno",
+      "day_other": "{{count}} giorni",
+      "month_one": "{{count}} mese",
+      "month_other": "{{count}} mesi",
+      "year_one": "{{count}} anno",
+      "year_other": "{{count}} anni"
+    },
+    "gap": {
+      "meaning": "Significato:",
+      "none": "Questo gioco usa la frase del libro da cui è stata salvata la parola. Aggiungi parole dal lettore per giocarci.",
+      "partial": "{{count}} parole su {{total}} hanno una frase da un libro."
+    },
+    "listen": {
+      "play": "Riproduci la parola",
+      "slow": "Più lento",
+      "hint": "Mostra il significato",
+      "placeholder": "Scrivi ciò che senti",
+      "unsupported": "Questo browser non legge le parole ad alta voce. Prova Chrome, Safari o Edge."
+    },
+    "scramble": {
+      "erase": "Cancella",
+      "hint": "Aiuto",
+      "none": "Nessuna parola da 2 a 18 lettere in questa lista."
+    },
+    "tf": {
+      "intro": "Compaiono una parola e un significato. È la coppia giusta? Rispondi a più domande possibile in {{seconds}} secondi.",
+      "start": "Inizia",
+      "best": "Record: {{score}}",
+      "score": "Punti: {{score}}",
+      "true": "Vero",
+      "false": "Falso",
+      "keys": "← falso · → vero",
+      "done": "Tempo scaduto!",
+      "record": "Nuovo record!",
+      "detail": "{{right}} giuste su {{total}} risposte"
+    },
+    "io": {
+      "import": "Importa",
+      "export": "Esporta",
+      "importTitle": "Importa schede",
+      "exportTitle": "Esporta schede",
+      "pasteLabel": "Incolla il tuo elenco",
+      "pastePlaceholder": "parola\ttraduzione\naltra parola\taltra traduzione",
+      "openFile": "Apri file",
+      "fileHint": "CSV, TSV o TXT",
+      "betweenTerm": "Tra parola e significato",
+      "betweenCards": "Tra le schede",
+      "tab": "Tab",
+      "comma": "Virgola",
+      "semicolon": "Punto e virgola",
+      "dash": "Trattino",
+      "newline": "Nuova riga",
+      "custom": "Personalizzato",
+      "preview_one": "Anteprima: {{count}} scheda",
+      "preview_other": "Anteprima: {{count}} schede",
+      "previewEmpty": "Le schede appariranno qui quando incolli il testo.",
+      "importCount_one": "Importa {{count}} scheda",
+      "importCount_other": "Importa {{count}} schede",
+      "imported_one": "{{count}} scheda importata",
+      "imported_other": "{{count}} schede importate",
+      "importedSet": "Lista importata",
+      "copy": "Copia",
+      "copied": "Copiato",
+      "exportHint": "Incolla questo testo nel campo di importazione di un'altra app di schede, o scarica un file."
+    },
+    "locked": {
+      "eyebrow": "Con l'abbonamento",
+      "title": "Il vocabolario fa parte dell'abbonamento",
+      "text": "Salva le parole mentre leggi, ordinale in cartelle e imparale con giochi e ripassi intelligenti.",
+      "perks": {
+        "save": "Salva qualsiasi parola di un libro con un tocco",
+        "games": "10 modi per esercitarti: schede, test, abbinamenti, ascolto e altro",
+        "review": "Le parole tornano appena prima che tu le dimentichi"
+      },
+      "cta": "Vedi l'abbonamento"
+    },
+    "folders": {
+      "label": "Cartella",
+      "all": "Tutte le liste",
+      "new": "Nuova cartella",
+      "name": "Nome della cartella",
+      "namePlaceholder": "Per esempio: Dicembre",
+      "none": "Nessuna cartella",
+      "delete": "Elimina cartella",
+      "confirmDelete": "Elimina cartella",
+      "deleteHint": "le liste restano, solo senza cartella",
+      "empty": "Nessuna lista in questa cartella. Creane una qui, oppure apri una lista e scegli questa cartella.",
+      "review_one": "Ripassa {{count}} parola",
+      "review_other": "Ripassa {{count}} parole"
+    },
+    "select": {
+      "toggle": "Seleziona",
+      "count_one": "{{count}} selezionata",
+      "count_other": "{{count}} selezionate",
+      "all": "Seleziona tutto",
+      "today_one": "Aggiunte oggi ({{count}})",
+      "today_other": "Aggiunte oggi ({{count}})",
+      "moveTo": "Sposta in…",
+      "newSet": "Nuova lista di oggi",
+      "moved_one": "{{count}} scheda spostata in «{{set}}»",
+      "moved_other": "{{count}} schede spostate in «{{set}}»",
+      "confirmDelete_one": "Elimina {{count}} scheda",
+      "confirmDelete_other": "Elimina {{count}} schede"
+    },
+    "simplify": {
+      "action": "Spiega in modo semplice + esempio",
+      "failed": "Spiegazione non disponibile. Riprova tra poco."
     }
   }
 }

@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { Languages, Lock, RotateCcw, Sparkles, X } from 'lucide-react';
+import { BookmarkCheck, BookmarkPlus, Languages, LoaderCircle, Lock, RotateCcw, Sparkles, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { TRANSLATE_TO_STORAGE_KEY } from '@/config/storage';
 import { supportedLanguages } from '@/i18n';
+import { vocabActions, useVocab } from '@/hooks/useVocab';
 import { explainSelection, ExplainError, type ExplainErrorCode, type ExplainResult } from '@/services/explain';
 import type { BookLanguage, CefrLevel, UiLanguage } from '@/types/book';
 import { contextAround } from '@/utils/selectionContext';
 import { cn } from '@/utils/cn';
+import { normalizeAnswer } from '@/utils/vocabAnswer';
 
 const MAX_SELECTION = 400;
 const CARD_WIDTH = 360;
@@ -18,6 +20,12 @@ type Picked = {
   text: string;
   context: string;
   rect: { top: number; bottom: number; left: number; right: number };
+  /**
+   * Parts of the first and last word a finger's selection left out. The selection itself is
+   * not changed on touch (handles and menu stay the browser's), so these are painted to show
+   * the whole words that are explained.
+   */
+  pad?: Range[];
 };
 
 type Answer =
@@ -30,6 +38,11 @@ type Translation =
   | { status: 'done'; lang: UiLanguage; text: string }
   | { status: 'error'; lang: UiLanguage; code: ExplainErrorCode };
 
+type Saved =
+  | { status: 'saving' }
+  | { status: 'saved'; setId: string; setTitle: string; already: boolean; cardId: string | null }
+  | { status: 'error' };
+
 type SelectionExplainerProps = {
   /** The reader stage; selections outside it are ignored. */
   stageRef: RefObject<HTMLElement | null>;
@@ -37,7 +50,9 @@ type SelectionExplainerProps = {
   pageText: string;
   /** Changes when the page or zoom changes: anything open is closed. */
   resetKey: string;
-  book: { language: BookLanguage; level: CefrLevel; title: string };
+  book: { id: string; language: BookLanguage; level: CefrLevel; title: string };
+  /** Page on screen, saved with a word added to the vocabulary. */
+  page?: number;
   /** Translation is part of the subscription; without it the card offers the plan instead. */
   canTranslate?: boolean;
 };
@@ -45,6 +60,13 @@ type SelectionExplainerProps = {
 const LANGUAGE_LABEL: Record<BookLanguage, string> = {
   en: 'Simple English',
 };
+
+/** The sentence of the passage that holds the words (for "fill the gap" practice). */
+function sentenceWith(context: string, text: string) {
+  const needle = text.toLowerCase();
+  const sentences = context.split(/(?<=[.!?…])\s+/);
+  return (sentences.find((sentence) => sentence.toLowerCase().includes(needle)) ?? context).trim();
+}
 
 const WORD_CHAR = /[\p{L}\p{N}\p{M}'’-]/u;
 
@@ -74,22 +96,78 @@ function wholeWords(range: Range) {
   return words;
 }
 
+/**
+ * The words of a range as one line of text. Range.toString() runs the text-layer pieces
+ * together, so a phrase broken over two lines came out as "endof" + "line": a line change
+ * (a <br> or a piece placed lower down) becomes a space, and a word hyphenated at the end
+ * of a line is joined back.
+ */
+function rangeText(range: Range) {
+  const root = range.commonAncestorContainer;
+  if (root.nodeType === Node.TEXT_NODE) return range.toString().replace(/\s+/g, ' ').trim();
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+  let out = '';
+  let prev: DOMRect | null = null;
+  for (let node: Node | null = walker.currentNode; node; node = walker.nextNode()) {
+    if (!range.intersectsNode(node)) continue;
+    if (node.nodeName === 'BR') {
+      if (out) out += '\n';
+      continue;
+    }
+    if (node.nodeType !== Node.TEXT_NODE) continue;
+    const text = node as Text;
+    let piece = text.data;
+    if (text === range.endContainer) piece = piece.slice(0, range.endOffset);
+    if (text === range.startContainer) piece = piece.slice(range.startOffset);
+    if (!piece) continue;
+    const box = text.parentElement?.getBoundingClientRect() ?? null;
+    if (prev && box && out && box.height > 0 && box.top > prev.top + prev.height * 0.6) out += '\n';
+    out += piece;
+    if (box && box.height > 0) prev = box;
+  }
+  return out
+    .replace(/(\p{L})-\s*\n\s*(\p{Ll})/gu, '$1$2')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** What the whole-word range adds before and after the selection (empty parts left out). */
+function padRanges(selected: Range, words: Range) {
+  const pads: Range[] = [];
+  if (words.compareBoundaryPoints(Range.START_TO_START, selected) < 0) {
+    const before = document.createRange();
+    before.setStart(words.startContainer, words.startOffset);
+    before.setEnd(selected.startContainer, selected.startOffset);
+    if (!before.collapsed && before.toString().trim()) pads.push(before);
+  }
+  if (words.compareBoundaryPoints(Range.END_TO_END, selected) > 0) {
+    const after = document.createRange();
+    after.setStart(selected.endContainer, selected.endOffset);
+    after.setEnd(words.endContainer, words.endOffset);
+    if (!after.collapsed && after.toString().trim()) pads.push(after);
+  }
+  return pads;
+}
+
 function readSelection(stage: HTMLElement | null, snap: boolean): Omit<Picked, 'context'> | null {
   const selection = window.getSelection();
   if (!stage || !selection || selection.isCollapsed || selection.rangeCount === 0) return null;
   if (!stage.contains(selection.getRangeAt(0).commonAncestorContainer)) return null;
 
-  const range = wholeWords(selection.getRangeAt(0));
-  if (snap && range !== selection.getRangeAt(0)) {
-    selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+  const selected = selection.getRangeAt(0);
+  const range = wholeWords(selected);
+  let pad: Range[] | undefined;
+  if (range !== selected) {
+    if (snap) selection.setBaseAndExtent(range.startContainer, range.startOffset, range.endContainer, range.endOffset);
+    else pad = padRanges(selected, range);
   }
 
-  const text = range.toString().replace(/\s+/g, ' ').trim();
+  const text = rangeText(range);
   if (!text || text.length > MAX_SELECTION || !/\p{L}/u.test(text)) return null;
 
   const box = range.getBoundingClientRect();
   if (box.width === 0 && box.height === 0) return null;
-  return { text, rect: { top: box.top, bottom: box.bottom, left: box.left, right: box.right } };
+  return { text, rect: { top: box.top, bottom: box.bottom, left: box.left, right: box.right }, pad };
 }
 
 function readTargetChoice(): UiLanguage | null {
@@ -147,7 +225,7 @@ function isCoarsePointer() {
   return window.matchMedia?.('(pointer: coarse)').matches ?? false;
 }
 
-export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTranslate = true }: SelectionExplainerProps) {
+export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, canTranslate = true }: SelectionExplainerProps) {
   const { t, i18n } = useTranslation();
   const uiLanguage = (i18n.resolvedLanguage ?? 'en') as UiLanguage;
   // The site's language unless the reader picked another one; never the book's own.
@@ -159,6 +237,9 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
   const translations = useRef(new Map<string, string>());
   const [translation, setTranslation] = useState<Translation | null>(null);
   const [showTranslation, setShowTranslation] = useState(false);
+  // Loads the account's vocabulary while reading, so saving a word is quick.
+  const vocab = useVocab();
+  const [saved, setSaved] = useState<Saved | null>(null);
   const translateAbortRef = useRef<AbortController | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
   const [open, setOpen] = useState<Picked | null>(null);
@@ -198,6 +279,7 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
     setAnswer(null);
     setTranslation(null);
     setShowTranslation(false);
+    setSaved(null);
   }, []);
 
   // Close everything when the page turns or the zoom changes: the rects are stale.
@@ -356,6 +438,7 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
     setPicked(null);
     setTranslation(null);
     setShowTranslation(false);
+    setSaved(null);
     ask(item, targetRef.current);
   };
   openItemRef.current = openItem;
@@ -368,6 +451,76 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
     if (!open) return;
     setShowTranslation(true);
     if (target) translate(open, target);
+  };
+
+  // The word goes into this book's set with its translation (fetched now if not yet shown),
+  // the short explanation and the sentence it came from.
+  const addToVocabulary = async () => {
+    if (!open || answer?.status !== 'done' || saved?.status === 'saving') return;
+    const item = open;
+    const result = answer.result;
+    setSaved({ status: 'saving' });
+    try {
+      let definition = '';
+      let definitionLang: string | null = null;
+      const lang = translation?.status === 'done' && translation.text ? translation.lang : target;
+      if (lang && canTranslate && !result.translationLocked) {
+        let text = translations.current.get(translationKey(lang, item)) ?? '';
+        if (!text) {
+          text = await request(item, lang, new AbortController().signal)
+            .then((fetched) => fetched.translation)
+            .catch(() => '');
+          if (text) translations.current.set(translationKey(lang, item), text);
+        }
+        if (text) {
+          definition = text;
+          definitionLang = lang;
+        }
+      }
+      await vocabActions.ensureLoaded();
+      const set = await vocabActions.targetSet({ id: book.id, title: book.title });
+      const key = normalizeAnswer(item.text);
+      const existing = vocabActions.currentCards().find((card) => card.set_id === set.id && normalizeAnswer(card.term) === key);
+      let cardId = existing?.id ?? null;
+      if (!existing) {
+        const [created] = await vocabActions.addCards(set.id, [
+          {
+            term: item.text,
+            definition: definition || result.explanation,
+            explanation: result.explanation,
+            example: result.example ?? '',
+            context: sentenceWith(item.context, item.text),
+            definition_lang: definitionLang ?? book.language,
+            book_id: book.id,
+            page: page ?? null,
+          },
+        ]);
+        cardId = created?.id ?? null;
+      }
+      if (openRef.current?.text === item.text) {
+        setSaved({ status: 'saved', setId: set.id, setTitle: set.title, already: Boolean(existing), cardId });
+      }
+    } catch {
+      if (openRef.current?.text === item.text) setSaved({ status: 'error' });
+    }
+  };
+
+  // Another set for the word just saved; later words from this book go there too.
+  const moveSaved = async (target: string) => {
+    if (saved?.status !== 'saved' || !saved.cardId || !target || target === saved.setId) return;
+    try {
+      let set = vocab.sets.find((item) => item.id === target);
+      if (target === '__new') {
+        const name = new Intl.DateTimeFormat(uiLanguage, { day: 'numeric', month: 'long' }).format(new Date());
+        set = await vocabActions.createSet(name);
+      }
+      if (!set) return;
+      await vocabActions.moveCards([saved.cardId], set.id);
+      vocabActions.rememberTarget(book.id, set.id);
+      setSaved({ ...saved, setId: set.id, setTitle: set.title });
+    } catch {
+      setSaved({ status: 'error' });
+    }
   };
 
   const changeTarget = (code: UiLanguage) => {
@@ -418,6 +571,26 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
     setCardPos({ top, left });
   }, [open, answer, zoomed]);
 
+  // The left-out ends of a finger's selection, painted like the selection. The rects are read
+  // on each render; scrolling re-renders through the chip's follow effect or the tick below.
+  const padSource = picked?.pad ?? open?.pad;
+  const [, setPadTick] = useState(0);
+  useEffect(() => {
+    if (!padSource?.length) return;
+    const bump = () => setPadTick((value) => value + 1);
+    window.addEventListener('scroll', bump, { passive: true, capture: true });
+    window.addEventListener('resize', bump);
+    return () => {
+      window.removeEventListener('scroll', bump, { capture: true });
+      window.removeEventListener('resize', bump);
+    };
+  }, [padSource]);
+  const padRects = (padSource ?? []).flatMap((range) =>
+    Array.from(range.getClientRects())
+      .filter((rect) => rect.width > 0 && rect.height > 0)
+      .map((rect) => toScreen({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right })),
+  );
+
   // No second chip for the words the open card already explains.
   const chip = picked && picked.text !== open?.text ? chipPosition(toScreen(picked.rect), screen) : null;
 
@@ -435,6 +608,14 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
       }
       data-zoomed={zoomed || undefined}
     >
+      {padRects.map((rect, i) => (
+        <span
+          key={i}
+          className="explain-pad"
+          aria-hidden
+          style={{ top: rect.top, left: rect.left, width: rect.right - rect.left, height: rect.bottom - rect.top }}
+        />
+      ))}
       {picked && chip ? (
         <button
           type="button"
@@ -463,8 +644,9 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
               <p className="explain-eyebrow">
                 {LANGUAGE_LABEL[book.language]}
                 {answer?.status === 'done' && answer.result.level && answer.result.explanationLevel ? (
-                  <span className="ml-1.5 opacity-70" title={`${answer.result.level} → ${answer.result.explanationLevel}`}>
-                    · {answer.result.level} → {answer.result.explanationLevel}
+                  // Low to high: the level the explanation is written at, then the words' own level.
+                  <span className="ml-1.5 opacity-70" title={`${answer.result.explanationLevel} ← ${answer.result.level}`}>
+                    · {answer.result.explanationLevel} ← {answer.result.level}
                   </span>
                 ) : null}
               </p>
@@ -520,15 +702,65 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, canTran
             ) : null}
           </div>
 
+          {answer?.status === 'done' ? (
+            <div className="mt-3 flex flex-wrap items-center gap-2" aria-live="polite">
+              {!canTranslate ? (
+                <Link to="/subscribe" className="explain-reveal" onClick={close}>
+                  <Lock className="h-3.5 w-3.5" aria-hidden />
+                  {t('vocab.reader.locked')}
+                </Link>
+              ) : saved?.status === 'saved' ? (
+                <>
+                  <Link to={`/vocabulary/sets/${saved.setId}`} className="explain-reveal explain-saved" onClick={close}>
+                    <BookmarkCheck className="h-3.5 w-3.5" aria-hidden />
+                    {saved.already ? t('vocab.reader.already') : t('vocab.reader.saved')}
+                  </Link>
+                  {saved.cardId ? (
+                    <select
+                      className="explain-set-select"
+                      value={saved.setId}
+                      onChange={(event) => void moveSaved(event.target.value)}
+                      aria-label={t('vocab.reader.chooseSet')}
+                      title={t('vocab.reader.chooseSet')}
+                    >
+                      {vocab.sets.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.title}
+                        </option>
+                      ))}
+                      <option value="__new">{t('vocab.select.newSet')}</option>
+                    </select>
+                  ) : (
+                    <span className="max-w-[9rem] truncate text-xs text-muted">{saved.setTitle}</span>
+                  )}
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="explain-reveal"
+                  onClick={() => void addToVocabulary()}
+                  disabled={saved?.status === 'saving'}
+                >
+                  {saved?.status === 'saving' ? (
+                    <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden />
+                  ) : (
+                    <BookmarkPlus className="h-3.5 w-3.5" aria-hidden />
+                  )}
+                  {saved?.status === 'error' ? t('vocab.reader.retry') : t('vocab.reader.add')}
+                </button>
+              )}
+            </div>
+          ) : null}
+
           {answer?.status === 'done' && (!canTranslate || answer.result.translationLocked) ? (
-            <Link to="/subscribe" className="explain-reveal mt-3" onClick={close}>
+            <Link to="/subscribe" className="explain-reveal mt-2" onClick={close}>
               <Lock className="h-3.5 w-3.5" aria-hidden />
               {t('reader.explain.translationLocked')}
             </Link>
           ) : null}
 
           {answer?.status === 'done' && canTranslate && !answer.result.translationLocked && !showTranslation ? (
-            <button type="button" className="explain-reveal mt-3" onClick={revealTranslation}>
+            <button type="button" className="explain-reveal mt-2" onClick={revealTranslation}>
               <Languages className="h-3.5 w-3.5" aria-hidden />
               {t('reader.explain.showTranslation')}
             </button>

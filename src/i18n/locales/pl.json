@@ -25,7 +25,8 @@
     "library": "Moje książki",
     "goals": "Cele czytania",
     "login": "Zaloguj się",
-    "subscribe": "Subskrypcja"
+    "subscribe": "Subskrypcja",
+    "vocabulary": "Słownik"
   },
   "home": {
     "eyebrow": "Adaptacje · Angielski · A2–B1",
@@ -625,6 +626,369 @@
       "auth_required": "Najpierw się zaloguj.",
       "already_subscribed": "Twoja subskrypcja jest już aktywna.",
       "failed": "Nie udało się otworzyć płatności. Spróbuj ponownie."
+    }
+  },
+  "vocab": {
+    "title": "Słownik",
+    "eyebrow": "Twoje słowa",
+    "lead": "Słowa i zwroty zapisane podczas czytania. Ucz się ich w zestawach: gry i powtórki w odstępach.",
+    "sets": "Zestawy",
+    "cards": "Fiszki",
+    "study": "Ucz się",
+    "speak": "Odsłuchaj",
+    "star": "Oznacz",
+    "starred": "Oznaczone",
+    "search": "Szukaj fiszek",
+    "noMatches": "Brak wyników.",
+    "close": "Zamknij",
+    "cancel": "Anuluj",
+    "save": "Zapisz",
+    "done": "Gotowe",
+    "tip": "Wskazówka: podczas czytania zaznacz słowo, kliknij „Wyjaśnij”, potem „Do słownika”. Trafi do zestawu tej książki z tłumaczeniem i zdaniem, w którym je znalazłeś.",
+    "errors": {
+      "save": "Nie udało się zapisać. Sprawdź połączenie i spróbuj ponownie."
+    },
+    "notReady": {
+      "title": "Słownik jest prawie gotowy",
+      "text": "Baza danych dla tej sekcji nie jest jeszcze włączona. Spróbuj trochę później."
+    },
+    "empty": {
+      "title": "Brak słów",
+      "text": "Zaznacz słowo w dowolnej książce i dodaj je do słownika albo utwórz zestaw i dodaj lub zaimportuj słowa samodzielnie.",
+      "cta": "Otwórz książki"
+    },
+    "stats": {
+      "words": "Słowa"
+    },
+    "status": {
+      "new": "Nowe",
+      "learning": "W nauce",
+      "mastered": "Opanowane"
+    },
+    "reader": {
+      "add": "Do słownika",
+      "saved": "Dodano",
+      "already": "Już w słowniku",
+      "retry": "Nie udało się. Ponów",
+      "locked": "Słownik — w subskrypcji",
+      "chooseSet": "Zestaw dla tego słowa"
+    },
+    "set": {
+      "new": "Nowy zestaw",
+      "create": "Utwórz",
+      "name": "Nazwa zestawu",
+      "namePlaceholder": "Na przykład: Słowa na podróż",
+      "rename": "Zmień nazwę",
+      "delete": "Usuń zestaw",
+      "confirmDelete": "Usuń razem z fiszkami",
+      "deleted": "Zestaw usunięty",
+      "book": "Książka",
+      "fromBook": "Słowa zapisane z tej książki",
+      "cards_one": "{{count}} fiszka",
+      "cards_few": "{{count}} fiszki",
+      "cards_many": "{{count}} fiszek",
+      "cards_other": "{{count}} fiszki",
+      "due_one": "{{count}} do powtórki",
+      "due_few": "{{count}} do powtórki",
+      "due_many": "{{count}} do powtórki",
+      "due_other": "{{count}} do powtórki",
+      "masteredPct": "Opanowano {{pct}}%"
+    },
+    "card": {
+      "add": "Dodaj fiszkę",
+      "edit": "Edytuj",
+      "delete": "Usuń",
+      "term": "Słowo lub zwrot (English)",
+      "definition": "Tłumaczenie lub znaczenie",
+      "explanation": "Wyjaśnienie po angielsku",
+      "enterHint": "Enter dodaje fiszkę, formularz zostaje otwarty.",
+      "empty": "W tym zestawie nie ma jeszcze fiszek. Dodaj je pojedynczo lub zaimportuj listę.",
+      "example": "Przykład",
+      "fromBook": "Z książki"
+    },
+    "direction": {
+      "label": "Strona pytania",
+      "term": "English → znaczenie",
+      "definition": "Znaczenie → English"
+    },
+    "modes": {
+      "needCards_one": "Potrzebna co najmniej {{count}} fiszka",
+      "needCards_few": "Potrzebne co najmniej {{count}} fiszki",
+      "needCards_many": "Potrzeba co najmniej {{count}} fiszek",
+      "needCards_other": "Potrzeba co najmniej {{count}} fiszki",
+      "review": {
+        "name": "Powtórka",
+        "text": "Powtórki w odstępach: słowo wraca tuż przed tym, jak je zapomnisz."
+      },
+      "flashcards": {
+        "name": "Fiszki",
+        "text": "Odwracaj i odkładaj to, co już znasz."
+      },
+      "learn": {
+        "name": "Nauka",
+        "text": "Najpierw wybór, potem wpisywanie, aż każde słowo zostanie w głowie."
+      },
+      "test": {
+        "name": "Test",
+        "text": "Wybór z opcji z wynikiem."
+      },
+      "write": {
+        "name": "Pisanie",
+        "text": "Widzisz jedną stronę, wpisujesz drugą."
+      },
+      "match": {
+        "name": "Dopasuj",
+        "text": "Łącz słowa i znaczenia na czas."
+      },
+      "gap": {
+        "name": "Luka",
+        "text": "Zdanie z książki z brakującym słowem."
+      },
+      "listen": {
+        "name": "Ze słuchu",
+        "text": "Słuchasz słowa i je wpisujesz."
+      },
+      "scramble": {
+        "name": "Ułóż słowo",
+        "text": "Ułóż słowo z pomieszanych liter."
+      },
+      "truefalse": {
+        "name": "Prawda czy fałsz",
+        "text": "60 sekund szybkich decyzji."
+      }
+    },
+    "game": {
+      "typeAnswer": "Wpisz odpowiedź",
+      "typeEnglish": "Wpisz słowo po angielsku",
+      "typeTranslation": "Wpisz znaczenie",
+      "check": "Sprawdź",
+      "dontKnow": "Nie wiem",
+      "next": "Dalej",
+      "override": "Miałem rację",
+      "skip": "Pomiń",
+      "correct": "Dobrze!",
+      "almost": "Prawie: zaliczone",
+      "wrong": "Nie całkiem",
+      "correctAnswer": "Odpowiedź:",
+      "finished": "Runda zakończona",
+      "again": "Jeszcze raz",
+      "toRepeat": "Warto powtórzyć"
+    },
+    "flash": {
+      "flip": "Odwróć fiszkę",
+      "tapToFlip": "Kliknij, aby odwrócić",
+      "know": "Znam",
+      "stillLearning": "Jeszcze się uczę",
+      "undo": "Wstecz",
+      "shuffle": "Wymieszaj",
+      "keys": "Spacja odwraca · → znam · ← uczę się",
+      "resultAll": "Znasz wszystkie!",
+      "resultLearning": "Dobra robota",
+      "resultDetail": "Znam: {{known}} · Uczę się: {{learning}}",
+      "repeatLearning_one": "Powtórz {{count}} fiszkę",
+      "repeatLearning_few": "Powtórz {{count}} fiszki",
+      "repeatLearning_many": "Powtórz {{count}} fiszek",
+      "repeatLearning_other": "Powtórz {{count}} fiszki"
+    },
+    "learn": {
+      "choose": "Wybierz poprawną odpowiedź",
+      "write": "Teraz wpisz słowo po angielsku",
+      "progress": "Opanowano {{done}} z {{total}}",
+      "done": "Wszystkie słowa opanowane!",
+      "doneDetail_one": "Przerobiono {{count}} słowo.",
+      "doneDetail_few": "Przerobiono {{count}} słowa.",
+      "doneDetail_many": "Przerobiono {{count}} słów.",
+      "doneDetail_other": "Przerobiono {{count}} słowa."
+    },
+    "test": {
+      "length": "Liczba pytań",
+      "questions_one": "{{count}} pytanie",
+      "questions_few": "{{count}} pytania",
+      "questions_many": "{{count}} pytań",
+      "questions_other": "{{count}} pytania",
+      "all_one": "Wszystkie {{count}}",
+      "all_few": "Wszystkie {{count}}",
+      "all_many": "Wszystkie {{count}}",
+      "all_other": "Wszystkie {{count}}",
+      "scoreDetail": "Poprawnie {{right}} z {{total}}",
+      "great": "Świetnie!",
+      "good": "Dobry wynik",
+      "keepGoing": "Ćwicz dalej"
+    },
+    "write": {
+      "allRight": "Wszystko dobrze!",
+      "someLeft": "Prawie",
+      "round": "Runda {{round}}",
+      "retryMissed_one": "Powtórz {{count}} błąd",
+      "retryMissed_few": "Powtórz {{count}} błędy",
+      "retryMissed_many": "Powtórz {{count}} błędów",
+      "retryMissed_other": "Powtórz {{count}} błędu"
+    },
+    "match": {
+      "hint": "Kliknij słowo, potem jego znaczenie",
+      "sec": "s",
+      "best": "Rekord: {{time}} s",
+      "done": "Wszystko dopasowane!",
+      "record": "Nowy rekord!"
+    },
+    "review": {
+      "today": "Do powtórki dziś",
+      "waiting_one": "Czeka {{count}} słowo",
+      "waiting_few": "Czekają {{count}} słowa",
+      "waiting_many": "Czeka {{count}} słów",
+      "waiting_other": "Czeka {{count}} słowa",
+      "allDone": "Wszystko powtórzone. Nowe słowa pojawią się tu, gdy je dodasz.",
+      "start": "Zacznij powtórkę",
+      "show": "Pokaż odpowiedź",
+      "recallHint": "Najpierw spróbuj sobie przypomnieć. Spacja pokazuje odpowiedź.",
+      "gradeHint": "Jak dobrze znałeś słowo? Klawisze 1–4.",
+      "again": "Jeszcze",
+      "hard": "Trudne",
+      "good": "Dobrze",
+      "easy": "Łatwe",
+      "done": "Na dziś koniec",
+      "tally": "Jeszcze {{again}} · Trudne {{hard}} · Dobrze {{good}} · Łatwe {{easy}}",
+      "nothing": "Nic do powtórki",
+      "nothingDetail": "Wszystkie słowa zaplanowane na później. Wróć jutro."
+    },
+    "units": {
+      "min_one": "{{count}} min",
+      "min_few": "{{count}} min",
+      "min_many": "{{count}} min",
+      "min_other": "{{count}} min",
+      "hour_one": "{{count}} godz.",
+      "hour_few": "{{count}} godz.",
+      "hour_many": "{{count}} godz.",
+      "hour_other": "{{count}} godz.",
+      "day_one": "{{count}} dzień",
+      "day_few": "{{count}} dni",
+      "day_many": "{{count}} dni",
+      "day_other": "{{count}} dnia",
+      "month_one": "{{count}} mies.",
+      "month_few": "{{count}} mies.",
+      "month_many": "{{count}} mies.",
+      "month_other": "{{count}} mies.",
+      "year_one": "{{count}} rok",
+      "year_few": "{{count}} lata",
+      "year_many": "{{count}} lat",
+      "year_other": "{{count}} roku"
+    },
+    "gap": {
+      "meaning": "Znaczenie:",
+      "none": "Ta gra używa zdania z książki, z której zapisano słowo. Dodawaj słowa z czytnika, aby w nią grać.",
+      "partial": "{{count}} z {{total}} słów ma zdanie z książki."
+    },
+    "listen": {
+      "play": "Odtwórz słowo",
+      "slow": "Wolniej",
+      "hint": "Pokaż znaczenie",
+      "placeholder": "Wpisz, co słyszysz",
+      "unsupported": "Ta przeglądarka nie czyta słów na głos. Spróbuj Chrome, Safari lub Edge."
+    },
+    "scramble": {
+      "erase": "Usuń",
+      "hint": "Podpowiedź",
+      "none": "W tym zestawie nie ma słów od 2 do 18 liter."
+    },
+    "tf": {
+      "intro": "Pojawia się słowo i znaczenie. Czy to dobra para? Odpowiedz na jak najwięcej w {{seconds}} sekund.",
+      "start": "Start",
+      "best": "Rekord: {{score}}",
+      "score": "Wynik: {{score}}",
+      "true": "Prawda",
+      "false": "Fałsz",
+      "keys": "← fałsz · → prawda",
+      "done": "Koniec czasu!",
+      "record": "Nowy rekord!",
+      "detail": "Poprawnie {{right}} z {{total}} odpowiedzi"
+    },
+    "io": {
+      "import": "Import",
+      "export": "Eksport",
+      "importTitle": "Import fiszek",
+      "exportTitle": "Eksport fiszek",
+      "pasteLabel": "Wklej listę",
+      "pastePlaceholder": "słowo\ttłumaczenie\ninne słowo\tinne tłumaczenie",
+      "openFile": "Otwórz plik",
+      "fileHint": "CSV, TSV lub TXT",
+      "betweenTerm": "Między słowem a znaczeniem",
+      "betweenCards": "Między fiszkami",
+      "tab": "Tabulator",
+      "comma": "Przecinek",
+      "semicolon": "Średnik",
+      "dash": "Myślnik",
+      "newline": "Nowa linia",
+      "custom": "Własny",
+      "preview_one": "Podgląd: {{count}} fiszka",
+      "preview_few": "Podgląd: {{count}} fiszki",
+      "preview_many": "Podgląd: {{count}} fiszek",
+      "preview_other": "Podgląd: {{count}} fiszki",
+      "previewEmpty": "Fiszki pojawią się tutaj po wklejeniu tekstu.",
+      "importCount_one": "Importuj {{count}} fiszkę",
+      "importCount_few": "Importuj {{count}} fiszki",
+      "importCount_many": "Importuj {{count}} fiszek",
+      "importCount_other": "Importuj {{count}} fiszki",
+      "imported_one": "Zaimportowano {{count}} fiszkę",
+      "imported_few": "Zaimportowano {{count}} fiszki",
+      "imported_many": "Zaimportowano {{count}} fiszek",
+      "imported_other": "Zaimportowano {{count}} fiszki",
+      "importedSet": "Zaimportowany zestaw",
+      "copy": "Kopiuj",
+      "copied": "Skopiowano",
+      "exportHint": "Wklej ten tekst w okno importu innej aplikacji z fiszkami albo pobierz plik."
+    },
+    "locked": {
+      "eyebrow": "W subskrypcji",
+      "title": "Słownik jest częścią subskrypcji",
+      "text": "Zapisuj słowa podczas czytania, układaj je w folderach i ucz się ich w grach z mądrymi powtórkami.",
+      "perks": {
+        "save": "Każde słowo lub zwrot z książki — do słownika jednym kliknięciem",
+        "games": "10 sposobów nauki: fiszki, testy, pary, ze słuchu i inne",
+        "review": "Słowa wracają tuż przed tym, jak byś je zapomniał"
+      },
+      "cta": "Zobacz subskrypcję"
+    },
+    "folders": {
+      "label": "Folder",
+      "all": "Wszystkie zestawy",
+      "new": "Nowy folder",
+      "name": "Nazwa folderu",
+      "namePlaceholder": "Na przykład: Grudzień",
+      "none": "Bez folderu",
+      "delete": "Usuń folder",
+      "confirmDelete": "Usuń folder",
+      "deleteHint": "zestawy zostaną, tylko bez folderu",
+      "empty": "W tym folderze nie ma jeszcze zestawów. Utwórz zestaw tutaj albo otwórz zestaw i wybierz ten folder.",
+      "review_one": "Powtórz {{count}} słowo",
+      "review_few": "Powtórz {{count}} słowa",
+      "review_many": "Powtórz {{count}} słów",
+      "review_other": "Powtórz {{count}} słowa"
+    },
+    "select": {
+      "toggle": "Zaznacz",
+      "count_one": "Zaznaczono {{count}}",
+      "count_few": "Zaznaczono {{count}}",
+      "count_many": "Zaznaczono {{count}}",
+      "count_other": "Zaznaczono {{count}}",
+      "all": "Zaznacz wszystkie",
+      "today_one": "Dodane dziś ({{count}})",
+      "today_few": "Dodane dziś ({{count}})",
+      "today_many": "Dodane dziś ({{count}})",
+      "today_other": "Dodane dziś ({{count}})",
+      "moveTo": "Przenieś do…",
+      "newSet": "Nowy zestaw na dziś",
+      "moved_one": "Przeniesiono {{count}} fiszkę do „{{set}}”",
+      "moved_few": "Przeniesiono {{count}} fiszki do „{{set}}”",
+      "moved_many": "Przeniesiono {{count}} fiszek do „{{set}}”",
+      "moved_other": "Przeniesiono {{count}} fiszki do „{{set}}”",
+      "confirmDelete_one": "Usuń {{count}} fiszkę",
+      "confirmDelete_few": "Usuń {{count}} fiszki",
+      "confirmDelete_many": "Usuń {{count}} fiszek",
+      "confirmDelete_other": "Usuń {{count}} fiszki"
+    },
+    "simplify": {
+      "action": "Wyjaśnij prosto + przykład",
+      "failed": "Nie udało się pobrać wyjaśnienia. Spróbuj za chwilę."
     }
   }
 }

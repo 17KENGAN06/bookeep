@@ -25,7 +25,8 @@
     "library": "Mis libros",
     "goals": "Metas de lectura",
     "login": "Iniciar sesión",
-    "subscribe": "Suscripción"
+    "subscribe": "Suscripción",
+    "vocabulary": "Vocabulario"
   },
   "home": {
     "eyebrow": "Adaptaciones · Inglés · A2–B1",
@@ -621,6 +622,325 @@
       "auth_required": "Primero inicia sesión.",
       "already_subscribed": "Tu suscripción ya está activa.",
       "failed": "No se pudo abrir el pago. Inténtalo de nuevo."
+    }
+  },
+  "vocab": {
+    "title": "Vocabulario",
+    "eyebrow": "Tus palabras",
+    "lead": "Palabras y frases que guardaste mientras leías. Apréndelas por listas: juegos y repaso espaciado.",
+    "sets": "Listas",
+    "cards": "Tarjetas",
+    "study": "Estudiar",
+    "speak": "Escuchar",
+    "star": "Marcar",
+    "starred": "Marcadas",
+    "search": "Buscar tarjetas",
+    "noMatches": "Sin resultados.",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "save": "Guardar",
+    "done": "Listo",
+    "tip": "Consejo: mientras lees, selecciona una palabra, toca «Explicar» y luego «Al vocabulario». Irá a la lista del libro con su traducción y la frase de donde salió.",
+    "errors": {
+      "save": "No se pudo guardar. Revisa la conexión e inténtalo de nuevo."
+    },
+    "notReady": {
+      "title": "El vocabulario está casi listo",
+      "text": "La base de datos de esta sección aún no está activada. Inténtalo un poco más tarde."
+    },
+    "empty": {
+      "title": "Aún no hay palabras",
+      "text": "Selecciona una palabra en cualquier libro y añádela, o crea una lista y añade o importa palabras tú mismo.",
+      "cta": "Ver los libros"
+    },
+    "stats": {
+      "words": "Palabras"
+    },
+    "status": {
+      "new": "Nuevas",
+      "learning": "Aprendiendo",
+      "mastered": "Aprendidas"
+    },
+    "reader": {
+      "add": "Al vocabulario",
+      "saved": "Añadida",
+      "already": "Ya en el vocabulario",
+      "retry": "No se pudo. Reintentar",
+      "locked": "Vocabulario: con suscripción",
+      "chooseSet": "Lista para esta palabra"
+    },
+    "set": {
+      "new": "Nueva lista",
+      "create": "Crear",
+      "name": "Nombre de la lista",
+      "namePlaceholder": "Por ejemplo: Palabras de viaje",
+      "rename": "Renombrar",
+      "delete": "Eliminar lista",
+      "confirmDelete": "Eliminar con todas las tarjetas",
+      "deleted": "Lista eliminada",
+      "book": "Libro",
+      "fromBook": "Palabras guardadas de este libro",
+      "cards_one": "{{count}} tarjeta",
+      "cards_other": "{{count}} tarjetas",
+      "due_one": "{{count}} por repasar",
+      "due_other": "{{count}} por repasar",
+      "masteredPct": "{{pct}} % aprendido"
+    },
+    "card": {
+      "add": "Añadir tarjeta",
+      "edit": "Editar",
+      "delete": "Eliminar",
+      "term": "Palabra o frase (English)",
+      "definition": "Traducción o significado",
+      "explanation": "Explicación en inglés",
+      "enterHint": "Enter añade la tarjeta y deja el formulario abierto.",
+      "empty": "Esta lista aún no tiene tarjetas. Añádelas una a una o importa una lista.",
+      "example": "Ejemplo",
+      "fromBook": "Del libro"
+    },
+    "direction": {
+      "label": "Lado de la pregunta",
+      "term": "English → significado",
+      "definition": "Significado → English"
+    },
+    "modes": {
+      "needCards_one": "Necesita al menos {{count}} tarjeta",
+      "needCards_other": "Necesita al menos {{count}} tarjetas",
+      "review": {
+        "name": "Repaso",
+        "text": "Repaso espaciado: las palabras vuelven justo antes de que las olvides."
+      },
+      "flashcards": {
+        "name": "Tarjetas",
+        "text": "Dales la vuelta y separa lo que ya sabes."
+      },
+      "learn": {
+        "name": "Aprender",
+        "text": "Primero elegir, luego escribir, hasta que cada palabra se quede."
+      },
+      "test": {
+        "name": "Test",
+        "text": "Opción múltiple con puntuación."
+      },
+      "write": {
+        "name": "Escribir",
+        "text": "Ves un lado y escribes el otro."
+      },
+      "match": {
+        "name": "Emparejar",
+        "text": "Une palabras y significados contrarreloj."
+      },
+      "gap": {
+        "name": "Completar",
+        "text": "La frase del libro sin la palabra."
+      },
+      "listen": {
+        "name": "Escuchar",
+        "text": "Oye la palabra y escríbela."
+      },
+      "scramble": {
+        "name": "Ordenar letras",
+        "text": "Forma la palabra con sus letras."
+      },
+      "truefalse": {
+        "name": "Verdadero o falso",
+        "text": "60 segundos de decisiones rápidas."
+      }
+    },
+    "game": {
+      "typeAnswer": "Escribe la respuesta",
+      "typeEnglish": "Escribe la palabra en inglés",
+      "typeTranslation": "Escribe el significado",
+      "check": "Comprobar",
+      "dontKnow": "No lo sé",
+      "next": "Siguiente",
+      "override": "Tenía razón",
+      "skip": "Saltar",
+      "correct": "¡Correcto!",
+      "almost": "Casi: cuenta como correcta",
+      "wrong": "No del todo",
+      "correctAnswer": "Respuesta:",
+      "finished": "Ronda completada",
+      "again": "Jugar otra vez",
+      "toRepeat": "Para repasar"
+    },
+    "flash": {
+      "flip": "Girar tarjeta",
+      "tapToFlip": "Toca para girar",
+      "know": "La sé",
+      "stillLearning": "Aún aprendo",
+      "undo": "Atrás",
+      "shuffle": "Mezclar",
+      "keys": "Espacio gira · → la sé · ← aún aprendo",
+      "resultAll": "¡Te las sabes todas!",
+      "resultLearning": "Buen trabajo",
+      "resultDetail": "La sé: {{known}} · Aún aprendo: {{learning}}",
+      "repeatLearning_one": "Repasar {{count}} tarjeta",
+      "repeatLearning_other": "Repasar {{count}} tarjetas"
+    },
+    "learn": {
+      "choose": "Elige la respuesta correcta",
+      "write": "Ahora escribe la palabra en inglés",
+      "progress": "{{done}} de {{total}} aprendidas",
+      "done": "¡Todas las palabras aprendidas!",
+      "doneDetail_one": "Has trabajado {{count}} palabra.",
+      "doneDetail_other": "Has trabajado {{count}} palabras."
+    },
+    "test": {
+      "length": "Número de preguntas",
+      "questions_one": "{{count}} pregunta",
+      "questions_other": "{{count}} preguntas",
+      "all_one": "Todas ({{count}})",
+      "all_other": "Todas ({{count}})",
+      "scoreDetail": "{{right}} de {{total}} correctas",
+      "great": "¡Excelente!",
+      "good": "Buen resultado",
+      "keepGoing": "Sigue practicando"
+    },
+    "write": {
+      "allRight": "¡Todo correcto!",
+      "someLeft": "Casi",
+      "round": "Ronda {{round}}",
+      "retryMissed_one": "Repetir {{count}} fallo",
+      "retryMissed_other": "Repetir {{count}} fallos"
+    },
+    "match": {
+      "hint": "Toca una palabra y luego su significado",
+      "sec": "s",
+      "best": "Récord: {{time}} s",
+      "done": "¡Todo emparejado!",
+      "record": "¡Nuevo récord!"
+    },
+    "review": {
+      "today": "Para repasar hoy",
+      "waiting_one": "{{count}} palabra espera",
+      "waiting_other": "{{count}} palabras esperan",
+      "allDone": "Todo al día. Las palabras nuevas aparecerán aquí cuando las añadas.",
+      "start": "Empezar repaso",
+      "show": "Mostrar respuesta",
+      "recallHint": "Primero intenta recordar. Espacio muestra la respuesta.",
+      "gradeHint": "¿Qué tan bien la sabías? Teclas 1–4.",
+      "again": "Otra vez",
+      "hard": "Difícil",
+      "good": "Bien",
+      "easy": "Fácil",
+      "done": "Repaso terminado por ahora",
+      "tally": "Otra vez {{again}} · Difícil {{hard}} · Bien {{good}} · Fácil {{easy}}",
+      "nothing": "Nada que repasar",
+      "nothingDetail": "Todas las palabras están programadas para más tarde. Vuelve mañana."
+    },
+    "units": {
+      "min_one": "{{count}} min",
+      "min_other": "{{count}} min",
+      "hour_one": "{{count}} h",
+      "hour_other": "{{count}} h",
+      "day_one": "{{count}} día",
+      "day_other": "{{count}} días",
+      "month_one": "{{count}} mes",
+      "month_other": "{{count}} meses",
+      "year_one": "{{count}} año",
+      "year_other": "{{count}} años"
+    },
+    "gap": {
+      "meaning": "Significado:",
+      "none": "Este juego usa la frase del libro de donde guardaste la palabra. Añade palabras desde el lector para jugarlo.",
+      "partial": "{{count}} de {{total}} palabras tienen una frase de un libro."
+    },
+    "listen": {
+      "play": "Reproducir la palabra",
+      "slow": "Más lento",
+      "hint": "Mostrar significado",
+      "placeholder": "Escribe lo que oyes",
+      "unsupported": "Este navegador no lee palabras en voz alta. Prueba Chrome, Safari o Edge."
+    },
+    "scramble": {
+      "erase": "Borrar",
+      "hint": "Pista",
+      "none": "No hay palabras de 2 a 18 letras en esta lista."
+    },
+    "tf": {
+      "intro": "Aparecen una palabra y un significado. ¿Es la pareja correcta? Responde todas las que puedas en {{seconds}} segundos.",
+      "start": "Empezar",
+      "best": "Récord: {{score}}",
+      "score": "Puntos: {{score}}",
+      "true": "Verdadero",
+      "false": "Falso",
+      "keys": "← falso · → verdadero",
+      "done": "¡Se acabó el tiempo!",
+      "record": "¡Nuevo récord!",
+      "detail": "{{right}} correctas de {{total}} respuestas"
+    },
+    "io": {
+      "import": "Importar",
+      "export": "Exportar",
+      "importTitle": "Importar tarjetas",
+      "exportTitle": "Exportar tarjetas",
+      "pasteLabel": "Pega tu lista",
+      "pastePlaceholder": "palabra\ttraducción\notra palabra\totra traducción",
+      "openFile": "Abrir archivo",
+      "fileHint": "CSV, TSV o TXT",
+      "betweenTerm": "Entre palabra y significado",
+      "betweenCards": "Entre tarjetas",
+      "tab": "Tabulador",
+      "comma": "Coma",
+      "semicolon": "Punto y coma",
+      "dash": "Guion",
+      "newline": "Nueva línea",
+      "custom": "Personalizado",
+      "preview_one": "Vista previa: {{count}} tarjeta",
+      "preview_other": "Vista previa: {{count}} tarjetas",
+      "previewEmpty": "Las tarjetas aparecerán aquí al pegar el texto.",
+      "importCount_one": "Importar {{count}} tarjeta",
+      "importCount_other": "Importar {{count}} tarjetas",
+      "imported_one": "{{count}} tarjeta importada",
+      "imported_other": "{{count}} tarjetas importadas",
+      "importedSet": "Lista importada",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "exportHint": "Pega este texto en el cuadro de importación de otra app de tarjetas o descarga un archivo."
+    },
+    "locked": {
+      "eyebrow": "Con la suscripción",
+      "title": "El vocabulario es parte de la suscripción",
+      "text": "Guarda palabras mientras lees, ordénalas en carpetas y apréndelas con juegos y repasos inteligentes.",
+      "perks": {
+        "save": "Guarda cualquier palabra de un libro con un toque",
+        "games": "10 formas de practicar: tarjetas, tests, parejas, escucha y más",
+        "review": "Las palabras vuelven justo antes de que las olvides"
+      },
+      "cta": "Ver la suscripción"
+    },
+    "folders": {
+      "label": "Carpeta",
+      "all": "Todas las listas",
+      "new": "Nueva carpeta",
+      "name": "Nombre de la carpeta",
+      "namePlaceholder": "Por ejemplo: Diciembre",
+      "none": "Sin carpeta",
+      "delete": "Eliminar carpeta",
+      "confirmDelete": "Eliminar carpeta",
+      "deleteHint": "las listas se quedan, solo sin carpeta",
+      "empty": "Aún no hay listas en esta carpeta. Crea una aquí, o abre una lista y elige esta carpeta.",
+      "review_one": "Repasar {{count}} palabra",
+      "review_other": "Repasar {{count}} palabras"
+    },
+    "select": {
+      "toggle": "Seleccionar",
+      "count_one": "{{count}} seleccionada",
+      "count_other": "{{count}} seleccionadas",
+      "all": "Seleccionar todo",
+      "today_one": "Añadidas hoy ({{count}})",
+      "today_other": "Añadidas hoy ({{count}})",
+      "moveTo": "Mover a…",
+      "newSet": "Nueva lista de hoy",
+      "moved_one": "{{count}} tarjeta movida a «{{set}}»",
+      "moved_other": "{{count}} tarjetas movidas a «{{set}}»",
+      "confirmDelete_one": "Eliminar {{count}} tarjeta",
+      "confirmDelete_other": "Eliminar {{count}} tarjetas"
+    },
+    "simplify": {
+      "action": "Explicar fácil + ejemplo",
+      "failed": "No se pudo obtener la explicación. Inténtalo en un rato."
     }
   }
 }

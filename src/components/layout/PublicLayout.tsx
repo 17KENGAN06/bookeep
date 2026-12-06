@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AmbientBackdrop } from '@/components/layout/AmbientBackdrop';
@@ -15,7 +16,10 @@ export function PublicLayout() {
       </a>
       <Header />
       <main id="main-content" className="relative z-10 flex-1" tabIndex={-1}>
-        <Outlet />
+        {/* Lazy pages (vocabulary) load under the header, which stays on screen. */}
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer />
     </div>
