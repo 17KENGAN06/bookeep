@@ -592,7 +592,11 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
   );
 
   // No second chip for the words the open card already explains.
-  const chip = picked && picked.text !== open?.text ? chipPosition(toScreen(picked.rect), screen) : null;
+  const showChip = Boolean(picked) && picked?.text !== open?.text;
+  // Touch screens: the system's own selection menu (copy, translate…) sits right next to the
+  // words, above or below them, so the chip docks at the bottom of the screen instead.
+  const docked = showChip && isCoarsePointer();
+  const chip = showChip && !docked && picked ? chipPosition(toScreen(picked.rect), screen) : null;
 
   return (
     <div
@@ -628,6 +632,24 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
           <Sparkles className="h-3.5 w-3.5" aria-hidden />
           {t('reader.explain.action')}
         </button>
+      ) : null}
+      {picked && docked ? (
+        <div className="explain-dock">
+          <button
+            type="button"
+            className="explain-dock-btn"
+            onPointerDown={(event) => event.preventDefault()}
+            onClick={explain}
+          >
+            <span className="explain-dock-icon" aria-hidden>
+              <Sparkles className="h-4 w-4" />
+            </span>
+            <span className="explain-dock-label">{t('reader.explain.action')}</span>
+            <span className="explain-dock-quote" lang={book.language}>
+              {picked.text.replace(/\s+/g, ' ')}
+            </span>
+          </button>
+        </div>
       ) : null}
 
       {open ? (
