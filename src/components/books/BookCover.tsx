@@ -6,7 +6,14 @@ import { getLocalizedTitle } from '@/utils/bookCopy';
 import { cn } from '@/utils/cn';
 
 // Covers are 1024x1536. Cards never show them wider than ~240 CSS px, so 480 covers 2x screens.
-const COVER_WIDTH = { full: 800, card: 480 } as const;
+// Supabase resizes them and answers in WebP; the browser picks the smallest copy it needs.
+const COVER_WIDTHS = { full: [400, 800], card: [240, 480] } as const;
+const COVER_SIZES = {
+  full: '(max-width: 640px) 80vw, 400px',
+  card: '(max-width: 640px) 45vw, 240px',
+} as const;
+
+type CoverSource = { src: string; srcSet?: string; sizes?: string };
 
 // Placeholder bindings for books that have no cover image yet.
 const palettes = [
@@ -22,14 +29,17 @@ function paletteFor(slug: string) {
   return palettes[total % palettes.length] ?? palettes[0];
 }
 
-function coverSources(book: Book, variant: 'full' | 'card') {
+function coverSources(book: Book, variant: 'full' | 'card'): CoverSource[] {
   // Portrait cover first; the landscape thumbnail is only a fallback and is then shown whole.
   const list = [book.cover_path, book.thumbnail_path];
   const originals = list.filter((value, index): value is string => Boolean(value) && list.indexOf(value) === index);
   // Originals stay as the fallback in case the image service refuses a file.
   return originals.flatMap((url) => {
-    const resized = getResizedImageUrl(url, COVER_WIDTH[variant]);
-    return resized ? [resized, url] : [url];
+    const widths = COVER_WIDTHS[variant];
+    const largest = getResizedImageUrl(url, widths[widths.length - 1]);
+    if (!largest) return [{ src: url }];
+    const srcSet = widths.map((width) => `${getResizedImageUrl(url, width)} ${width}w`).join(', ');
+    return [{ src: largest, srcSet, sizes: COVER_SIZES[variant] }, { src: url }];
   });
 }
 
@@ -53,7 +63,7 @@ export function BookCover({ book, className, labeled = true, variant = 'full', c
   if (sources.length > 0) {
     return (
       <div className={cn('relative h-full w-full overflow-hidden bg-elevated', className)}>
-        <CoverImage key={sources.join('|')} sources={sources} lazy={variant === 'card' && !priority} priority={priority} />
+        <CoverImage key={sources.map((source) => source.src).join('|')} sources={sources} lazy={variant === 'card' && !priority} priority={priority} />
       </div>
     );
   }
@@ -89,16 +99,19 @@ export function BookCover({ book, className, labeled = true, variant = 'full', c
   );
 }
 
-function CoverImage({ sources, lazy, priority }: { sources: string[]; lazy: boolean; priority: boolean }) {
+function CoverImage({ sources, lazy, priority }: { sources: CoverSource[]; lazy: boolean; priority: boolean }) {
   const [index, setIndex] = useState(0);
   const [landscape, setLandscape] = useState(false);
-  const src = sources[index];
+  const source = sources[index];
 
-  if (!src) return null;
+  if (!source) return null;
+  const { src, srcSet, sizes } = source;
 
   const image = (
     <img
       src={src}
+      srcSet={srcSet}
+      sizes={sizes}
       alt=""
       decoding="async"
       loading={lazy ? 'lazy' : 'eager'}
@@ -116,7 +129,7 @@ function CoverImage({ sources, lazy, priority }: { sources: string[]; lazy: bool
   if (landscape) {
     return (
       <>
-        <img src={src} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl" />
+        <img src={src} srcSet={srcSet} sizes={sizes} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-125 object-cover opacity-60 blur-2xl" />
         {image}
       </>
     );

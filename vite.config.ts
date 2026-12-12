@@ -29,11 +29,19 @@ function pdfWorkerPlugin(): Plugin {
   };
 }
 
-// Starts the runtime config request alongside the bundle instead of after it.
-function apiConfigPreloadPlugin(apiUrl: string): Plugin {
+// With the Supabase URL in the build, open its connections while the bundle loads: books are
+// fetched with CORS, covers are plain <img>, so both kinds. Without it, start the runtime
+// config request alongside the bundle instead of after it.
+function earlyConnectionsPlugin(apiUrl: string, supabaseUrl: string): Plugin {
   return {
-    name: 'bookeep-api-config-preload',
+    name: 'bookeep-early-connections',
     transformIndexHtml() {
+      if (supabaseUrl) {
+        return [
+          { tag: 'link', attrs: { rel: 'preconnect', href: supabaseUrl, crossorigin: 'anonymous' }, injectTo: 'head' },
+          { tag: 'link', attrs: { rel: 'preconnect', href: supabaseUrl }, injectTo: 'head' },
+        ];
+      }
       if (!apiUrl) return [];
       return [
         {
@@ -70,9 +78,11 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   const siteUrl = (env.VITE_SITE_URL ?? '').trim().replace(/\/$/, '');
   const apiUrl = (env.VITE_API_URL ?? '').trim().replace(/\/$/, '');
+  const supabaseUrl = (env.VITE_SUPABASE_URL ?? '').trim().replace(/\/$/, '');
+  const hasSupabase = Boolean(supabaseUrl && !supabaseUrl.includes('your-project'));
 
   return {
-    plugins: [react(), tailwindcss(), pdfWorkerPlugin(), seoPlugin(siteUrl, apiUrl), apiConfigPreloadPlugin(apiUrl)],
+    plugins: [react(), tailwindcss(), pdfWorkerPlugin(), seoPlugin(siteUrl, apiUrl), earlyConnectionsPlugin(apiUrl, hasSupabase ? supabaseUrl : '')],
     resolve: {
       alias: [
         { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
