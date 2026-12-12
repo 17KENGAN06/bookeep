@@ -23,18 +23,16 @@ function isRateLimited(error: unknown) {
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { signIn, signInWithGoogle, signInWithGoogleToken, sendEmailLink, verifyEmailCode, user, isLoading, isConfigured } =
+  const { signInWithGoogle, signInWithGoogleToken, sendEmailLink, verifyEmailCode, user, isLoading, isConfigured } =
     useAuth();
   const [params] = useSearchParams();
   const next = safeNextPath(params.get('next'));
   const forReading = params.get('reason') === 'read';
   const keep = `?next=${encodeURIComponent(next)}${forReading ? '&reason=read' : ''}`;
   const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  // Google leads; the email form opens on request, and the password field inside it on request too.
+  // Google leads; the email form (link + code, no password) opens on request.
   const [emailOpen, setEmailOpen] = useState(false);
-  const [withPassword, setWithPassword] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -78,19 +76,7 @@ export function LoginPage() {
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
-    if (!withPassword) {
-      await sendLink(email);
-      return;
-    }
-    setError(null);
-    setSubmitting(true);
-    try {
-      await signIn(email, password);
-    } catch {
-      setError(t('auth.loginError'));
-    } finally {
-      setSubmitting(false);
-    }
+    await sendLink(email);
   }
 
   async function onCode(event: FormEvent) {
@@ -232,46 +218,12 @@ export function LoginPage() {
                     onChange={(event) => setEmail(event.target.value)}
                   />
                 </Field>
-                <div
-                  className={cn(
-                    'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
-                    withPassword ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
-                  )}
-                  aria-hidden={!withPassword}
-                >
-                  <div className="overflow-hidden">
-                    <Field label={t('auth.password')}>
-                      <input
-                        type="password"
-                        autoComplete="current-password"
-                        required={withPassword}
-                        disabled={!withPassword}
-                        tabIndex={withPassword ? 0 : -1}
-                        className={fieldControlClass}
-                        value={password}
-                        onChange={(event) => setPassword(event.target.value)}
-                      />
-                    </Field>
-                  </div>
-                </div>
                 {errorBox}
                 <Button type="submit" className="w-full !min-h-[3.25rem]" isLoading={submitting}>
-                  {withPassword ? t('auth.loginSubmit') : t('auth.emailLinkSubmit')}
+                  {t('auth.emailLinkSubmit')}
                 </Button>
-                {withPassword ? null : <p className="text-xs text-muted">{t('auth.emailLinkHint')}</p>}
+                <p className="text-xs text-muted">{t('auth.emailLinkHint')}</p>
               </form>
-              <button
-                type="button"
-                aria-expanded={withPassword}
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
-                onClick={() => {
-                  setWithPassword((value) => !value);
-                  setError(null);
-                }}
-              >
-                {withPassword ? t('auth.passwordHide') : t('auth.passwordToggle')}
-                <ChevronDown className={cn('h-4 w-4 transition-transform', withPassword && 'rotate-180')} aria-hidden />
-              </button>
             </div>
           )}
           <p className="text-sm text-muted">

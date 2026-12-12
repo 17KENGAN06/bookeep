@@ -1,6 +1,8 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { AuthDivider } from '@/components/auth/GoogleButton';
+import { GoogleIdentityButton } from '@/components/auth/GoogleIdentityButton';
 import { BrandLockup } from '@/components/brand/BrandLockup';
 import { Button } from '@/components/common/Button';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -9,10 +11,11 @@ import { AmbientBackdrop } from '@/components/layout/AmbientBackdrop';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
 import { ThemeToggle } from '@/components/layout/ThemeToggle';
 import { useAuth } from '@/hooks/useAuth';
+import { setAuthNext } from '@/utils/auth';
 
 export function AdminLoginPage() {
   const { t } = useTranslation();
-  const { signIn, signOut, user, isLoading, isConfigured, isAdmin, adminReady } = useAuth();
+  const { signIn, signInWithGoogle, signInWithGoogleToken, signOut, user, isLoading, isConfigured, isAdmin, adminReady } = useAuth();
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -38,6 +41,29 @@ export function AdminLoginPage() {
       setError(t('admin.login.error'));
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  async function onGoogleToken(credential: string) {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await signInWithGoogleToken(credential);
+    } catch {
+      setError(t('auth.googleError'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function onGoogleRedirect() {
+    setError(null);
+    // The OAuth redirect comes back through /auth/callback, which sends the admin on here.
+    setAuthNext(from.startsWith('/admin') ? from : '/admin');
+    try {
+      await signInWithGoogle();
+    } catch {
+      setError(t('auth.googleError'));
     }
   }
 
@@ -76,32 +102,41 @@ export function AdminLoginPage() {
             </Button>
           </div>
         ) : (
-          <form className="mt-6 space-y-4" onSubmit={(event) => void onSubmit(event)}>
-            <Field label={t('admin.login.email')}>
-              <input
-                type="email"
-                autoComplete="username"
-                required
-                className={fieldControlClass}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </Field>
-            <Field label={t('admin.login.password')}>
-              <input
-                type="password"
-                autoComplete="current-password"
-                required
-                className={fieldControlClass}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </Field>
-            {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
-            <Button type="submit" className="w-full" isLoading={submitting}>
-              {t('admin.login.submit')}
-            </Button>
-          </form>
+          <div className="mt-6 space-y-5">
+            <GoogleIdentityButton
+              onCredential={(credential) => void onGoogleToken(credential)}
+              onRedirect={() => void onGoogleRedirect()}
+              onError={() => setError(t('auth.googleError'))}
+              busy={submitting}
+            />
+            <AuthDivider />
+            <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
+              <Field label={t('admin.login.email')}>
+                <input
+                  type="email"
+                  autoComplete="username"
+                  required
+                  className={fieldControlClass}
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </Field>
+              <Field label={t('admin.login.password')}>
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  className={fieldControlClass}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </Field>
+              {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
+              <Button type="submit" className="w-full" isLoading={submitting}>
+                {t('admin.login.submit')}
+              </Button>
+            </form>
+          </div>
         )}
       </div>
     </div>
