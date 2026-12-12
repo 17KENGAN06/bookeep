@@ -469,6 +469,56 @@
       "badgePaid": "Subscribed",
       "registered": "Since {{date}}",
       "adminAlways": "Full access as an admin"
+    },
+    "users": {
+      "title": "Users",
+      "lead": "Who signed up and what they do on the site. Premium given here works like a paid subscription; a tester keeps full access with no end date.",
+      "stats": {
+        "total": "All users",
+        "newToday": "New today",
+        "newWeek": "New, 7 days",
+        "newMonth": "New, 30 days",
+        "activeWeek": "Active, 7 days",
+        "premium": "With Premium"
+      },
+      "filterLabel": "Show",
+      "filters": {
+        "all": "All",
+        "new": "New",
+        "active": "Active",
+        "premium": "Premium"
+      },
+      "needsMigration": "Activity and Premium buttons appear after migration 014 is run in Supabase (SQL Editor).",
+      "never": "never",
+      "badgeNew": "New",
+      "badgePremiumUntil": "Premium until {{date}}",
+      "badgePremiumForever": "Premium, no end date",
+      "sourceManual": "given by hand",
+      "sourceStripe": "Stripe",
+      "lastSignIn": "last sign-in {{when}}",
+      "lastRead": "read {{when}}",
+      "books_one": "{{count}} book started",
+      "books_other": "{{count}} books started",
+      "pages": "{{week}} pages in 7 days ({{total}} total)",
+      "words_one": "{{count}} word saved",
+      "words_other": "{{count}} words saved",
+      "explains_one": "{{count}} explanation",
+      "explains_other": "{{count}} explanations",
+      "notReading": "has not read anything yet",
+      "premiumLabel": "Premium:",
+      "give": {
+        "week": "+7 days",
+        "month": "+30 days",
+        "year": "+1 year",
+        "forever": "No end date"
+      },
+      "revoke": "Take away",
+      "revokeConfirm": "Take Premium away from {{email}}?",
+      "premiumUntil": "{{email}} has Premium until {{date}}",
+      "premiumForever": "{{email}} has Premium with no end date",
+      "premiumRevoked": "{{email}} no longer has Premium",
+      "premiumError": "Could not change Premium. Check that migration 014 has been run.",
+      "stripeManaged": "Pays through Stripe: change it in Stripe"
     }
   },
   "auth": {

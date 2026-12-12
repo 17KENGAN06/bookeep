@@ -471,6 +471,62 @@
       "badgePaid": "Підписка",
       "registered": "З {{date}}",
       "adminAlways": "Повний доступ як в адміністратора"
+    },
+    "users": {
+      "title": "Користувачі",
+      "lead": "Хто зареєструвався і що робить на сайті. Premium, виданий тут, працює як оплачена підписка; тестер отримує повний доступ без терміну.",
+      "stats": {
+        "total": "Усього",
+        "newToday": "Нових за добу",
+        "newWeek": "Нових за 7 днів",
+        "newMonth": "Нових за 30 днів",
+        "activeWeek": "Активних за 7 днів",
+        "premium": "З Premium"
+      },
+      "filterLabel": "Показати",
+      "filters": {
+        "all": "Усі",
+        "new": "Нові",
+        "active": "Активні",
+        "premium": "Premium"
+      },
+      "needsMigration": "Активність і кнопки Premium з’являться після міграції 014 у Supabase (SQL Editor).",
+      "never": "ніколи",
+      "badgeNew": "Новий",
+      "badgePremiumUntil": "Premium до {{date}}",
+      "badgePremiumForever": "Premium без терміну",
+      "sourceManual": "видано вручну",
+      "sourceStripe": "Stripe",
+      "lastSignIn": "вхід {{when}}",
+      "lastRead": "читав {{when}}",
+      "books_one": "почав {{count}} книгу",
+      "books_few": "почав {{count}} книги",
+      "books_many": "почав {{count}} книг",
+      "books_other": "почав {{count}} книги",
+      "pages": "{{week}} стор. за 7 днів (усього {{total}})",
+      "words_one": "{{count}} слово в словнику",
+      "words_few": "{{count}} слова в словнику",
+      "words_many": "{{count}} слів у словнику",
+      "words_other": "{{count}} слова в словнику",
+      "explains_one": "{{count}} пояснення",
+      "explains_few": "{{count}} пояснення",
+      "explains_many": "{{count}} пояснень",
+      "explains_other": "{{count}} пояснення",
+      "notReading": "ще нічого не читав",
+      "premiumLabel": "Premium:",
+      "give": {
+        "week": "+7 днів",
+        "month": "+30 днів",
+        "year": "+1 рік",
+        "forever": "Без терміну"
+      },
+      "revoke": "Забрати",
+      "revokeConfirm": "Забрати Premium у {{email}}?",
+      "premiumUntil": "{{email}}: Premium до {{date}}",
+      "premiumForever": "{{email}}: Premium без терміну",
+      "premiumRevoked": "{{email}} більше без Premium",
+      "premiumError": "Не вдалося змінити Premium. Перевір, що міграцію 014 виконано.",
+      "stripeManaged": "Платить через Stripe: змінювати у Stripe"
     }
   },
   "auth": {
