@@ -2,6 +2,8 @@ const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL ?? '';
 const SUPABASE_ANON_KEY =
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? import.meta.env.VITE_SUPABASE_ANON_KEY ?? '';
 const API_URL = import.meta.env.VITE_API_URL ?? '';
+// Public OAuth client id (the one Supabase's Google provider uses): the "Continue as …" button.
+const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID ?? '';
 
 const CONFIG_CACHE_KEY = 'bookeep_runtime_config';
 
@@ -14,6 +16,7 @@ export const env = {
   supabaseUrl: SUPABASE_URL.trim(),
   supabaseAnonKey: SUPABASE_ANON_KEY.trim(),
   apiUrl: API_URL.trim().replace(/\/$/, ''),
+  googleClientId: GOOGLE_CLIENT_ID.trim(),
 };
 
 export function isSupabaseConfigured() {

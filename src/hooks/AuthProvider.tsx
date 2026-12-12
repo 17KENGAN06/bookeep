@@ -155,6 +155,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (error) throw error;
   }, []);
 
+  const signInWithGoogleToken = useCallback(async (credential: string) => {
+    const supabase = getSupabaseClient();
+    if (!supabase) throw new Error('Supabase is not configured');
+
+    const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: credential });
+    if (error) throw error;
+  }, []);
+
   const signInWithGoogle = useCallback(async () => {
     const supabase = getSupabaseClient();
     if (!supabase) throw new Error('Supabase is not configured');
@@ -189,11 +197,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signInWithGoogle,
+      signInWithGoogleToken,
       sendEmailLink,
       verifyEmailCode,
       signOut,
     }),
-    [adminReady, isAdmin, isLoading, sendEmailLink, session, signIn, signInWithGoogle, signOut, signUp, user, verifyEmailCode],
+    [adminReady, isAdmin, isLoading, sendEmailLink, session, signIn, signInWithGoogle, signInWithGoogleToken, signOut, signUp, user, verifyEmailCode],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

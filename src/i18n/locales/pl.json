@@ -475,7 +475,7 @@
   },
   "auth": {
     "loginTitle": "Zaloguj się",
-    "loginLead": "Zaloguj się przez Google lub e-mail, aby czytać książki i wracać tam, gdzie skończyłeś.",
+    "loginLead": "Google jednym krokiem albo e-mail z linkiem i kodem do logowania.",
     "loginSubmit": "Zaloguj się",
     "loginError": "Logowanie nie powiodło się. Sprawdź e-mail i hasło.",
     "registerTitle": "Załóż konto",
@@ -516,7 +516,9 @@
     "emailLinkError": "Nie udało się wysłać wiadomości. Sprawdź adres i spróbuj ponownie.",
     "emailRateLimit": "Wiadomość właśnie wysłano. Nową można zamówić za minutę.",
     "passwordToggle": "Zaloguj się hasłem",
-    "passwordHide": "Zaloguj się bez hasła"
+    "passwordHide": "Zaloguj się bez hasła",
+    "continueWithEmail": "Kontynuuj przez e-mail",
+    "loginHeading": "Witaj ponownie"
   },
   "library": {
     "title": "Moje książki",

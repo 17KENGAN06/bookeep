@@ -523,7 +523,7 @@
   },
   "auth": {
     "loginTitle": "Sign in",
-    "loginLead": "Log in with Google or email to read books and pick up where you left off.",
+    "loginLead": "Google in one step, or email with a sign-in link and code.",
     "loginSubmit": "Sign in",
     "loginError": "Sign in failed. Check the email and password.",
     "registerTitle": "Create an account",
@@ -564,7 +564,9 @@
     "emailLinkError": "Could not send the email. Check the address and try again.",
     "emailRateLimit": "An email was just sent. You can ask for a new one in a minute.",
     "passwordToggle": "Sign in with a password",
-    "passwordHide": "Sign in without a password"
+    "passwordHide": "Sign in without a password",
+    "continueWithEmail": "Continue with email",
+    "loginHeading": "Welcome back"
   },
   "library": {
     "title": "My books",

@@ -531,7 +531,7 @@
   },
   "auth": {
     "loginTitle": "Вхід",
-    "loginLead": "Увійдіть через Google або email, щоб читати книги й продовжувати з того місця, де зупинилися.",
+    "loginLead": "Google за один крок — або email із посиланням і кодом для входу.",
     "loginSubmit": "Увійти",
     "loginError": "Не вдалося увійти. Перевірте email і пароль.",
     "registerTitle": "Реєстрація",
@@ -572,7 +572,9 @@
     "emailLinkError": "Не вдалося надіслати лист. Перевірте адресу і спробуйте ще раз.",
     "emailRateLimit": "Лист щойно надіслано. Новий можна запросити за хвилину.",
     "passwordToggle": "Увійти з паролем",
-    "passwordHide": "Увійти без пароля"
+    "passwordHide": "Увійти без пароля",
+    "continueWithEmail": "Продовжити з email",
+    "loginHeading": "З поверненням"
   },
   "library": {
     "title": "Мої книги",

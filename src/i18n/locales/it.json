@@ -473,7 +473,7 @@
   },
   "auth": {
     "loginTitle": "Accedi",
-    "loginLead": "Accedi con Google o con l’e-mail per leggere i libri e riprendere da dove avevi lasciato.",
+    "loginLead": "Google in un passaggio, oppure un’e-mail con link e codice di accesso.",
     "loginSubmit": "Accedi",
     "loginError": "Accesso non riuscito. Controlla e-mail e password.",
     "registerTitle": "Crea un account",
@@ -514,7 +514,9 @@
     "emailLinkError": "Impossibile inviare l’e-mail. Controlla l’indirizzo e riprova.",
     "emailRateLimit": "Un’e-mail è appena stata inviata. Puoi richiederne una nuova tra un minuto.",
     "passwordToggle": "Accedi con la password",
-    "passwordHide": "Accedi senza password"
+    "passwordHide": "Accedi senza password",
+    "continueWithEmail": "Continua con l’e-mail",
+    "loginHeading": "Bentornato"
   },
   "library": {
     "title": "I miei libri",

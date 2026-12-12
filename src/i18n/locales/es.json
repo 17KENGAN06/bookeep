@@ -473,7 +473,7 @@
   },
   "auth": {
     "loginTitle": "Iniciar sesión",
-    "loginLead": "Inicia sesión con Google o con tu correo para leer libros y seguir donde lo dejaste.",
+    "loginLead": "Google en un paso, o un correo con enlace y código para entrar.",
     "loginSubmit": "Iniciar sesión",
     "loginError": "No se pudo iniciar sesión. Revisa el correo y la contraseña.",
     "registerTitle": "Crear una cuenta",
@@ -514,7 +514,9 @@
     "emailLinkError": "No se pudo enviar el correo. Revisa la dirección e inténtalo de nuevo.",
     "emailRateLimit": "Acabamos de enviar un correo. Podrás pedir otro en un minuto.",
     "passwordToggle": "Entrar con contraseña",
-    "passwordHide": "Entrar sin contraseña"
+    "passwordHide": "Entrar sin contraseña",
+    "continueWithEmail": "Continuar con correo",
+    "loginHeading": "Hola de nuevo"
   },
   "library": {
     "title": "Mis libros",

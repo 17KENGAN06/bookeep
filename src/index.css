@@ -1475,6 +1475,17 @@
 
 /* Touch screens: the "Explain" button docks at the bottom, clear of the system's
    selection menu; on phones it sits above the page buttons bar. */
+/* Login: the email form unfolding under "Continue with email". */
+.auth-email-open {
+  animation: explain-up 220ms var(--ease-lux) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-email-open {
+    animation: none;
+  }
+}
+
 .explain-dock {
   position: fixed;
   inset-inline: 0;

@@ -473,7 +473,7 @@
   },
   "auth": {
     "loginTitle": "Kirjaudu",
-    "loginLead": "Kirjaudu Googlella tai sähköpostilla lukeaksesi kirjoja ja jatkaaksesi siitä, mihin jäit.",
+    "loginLead": "Google yhdellä askeleella tai sähköposti, jossa on kirjautumislinkki ja koodi.",
     "loginSubmit": "Kirjaudu",
     "loginError": "Kirjautuminen epäonnistui. Tarkista sähköposti ja salasana.",
     "registerTitle": "Luo tili",
@@ -514,7 +514,9 @@
     "emailLinkError": "Viestiä ei voitu lähettää. Tarkista osoite ja yritä uudelleen.",
     "emailRateLimit": "Viesti lähetettiin juuri. Uuden voi pyytää minuutin kuluttua.",
     "passwordToggle": "Kirjaudu salasanalla",
-    "passwordHide": "Kirjaudu ilman salasanaa"
+    "passwordHide": "Kirjaudu ilman salasanaa",
+    "continueWithEmail": "Jatka sähköpostilla",
+    "loginHeading": "Tervetuloa takaisin"
   },
   "library": {
     "title": "Omat kirjat",

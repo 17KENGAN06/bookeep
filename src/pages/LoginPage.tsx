@@ -1,10 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Navigate, useSearchParams } from 'react-router-dom';
-import { ChevronDown, MailCheck } from 'lucide-react';
+import { ChevronDown, Mail, MailCheck } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AuthShell } from '@/components/auth/AuthShell';
 import { AuthReadNotice } from '@/components/auth/AuthReadNotice';
-import { AuthDivider, GoogleButton } from '@/components/auth/GoogleButton';
+import { AuthDivider } from '@/components/auth/GoogleButton';
+import { GoogleIdentityButton } from '@/components/auth/GoogleIdentityButton';
 import { Button } from '@/components/common/Button';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { Field, fieldControlClass } from '@/components/common/Field';
@@ -22,7 +23,8 @@ function isRateLimited(error: unknown) {
 
 export function LoginPage() {
   const { t } = useTranslation();
-  const { signIn, signInWithGoogle, sendEmailLink, verifyEmailCode, user, isLoading, isConfigured } = useAuth();
+  const { signIn, signInWithGoogle, signInWithGoogleToken, sendEmailLink, verifyEmailCode, user, isLoading, isConfigured } =
+    useAuth();
   const [params] = useSearchParams();
   const next = safeNextPath(params.get('next'));
   const forReading = params.get('reason') === 'read';
@@ -30,7 +32,8 @@ export function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
-  // Email link is the main way in; the password form only slides out on request.
+  // Google leads; the email form opens on request, and the password field inside it on request too.
+  const [emailOpen, setEmailOpen] = useState(false);
   const [withPassword, setWithPassword] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
@@ -104,6 +107,18 @@ export function LoginPage() {
     }
   }
 
+  async function onGoogleToken(credential: string) {
+    setError(null);
+    setSubmitting(true);
+    try {
+      await signInWithGoogleToken(credential);
+    } catch {
+      setError(t('auth.googleError'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
   async function onGoogle() {
     setError(null);
     setAuthNext(next);
@@ -121,7 +136,7 @@ export function LoginPage() {
   ) : null;
 
   return (
-    <AuthShell title={t('auth.loginTitle')} lead={t('auth.loginLead')}>
+    <AuthShell title={t('auth.loginHeading')} lead={t('auth.loginLead')}>
       <DocumentTitle title={t('auth.loginTitle')} noindex />
       {forReading ? <AuthReadNotice /> : null}
       {!isConfigured ? (
@@ -179,59 +194,86 @@ export function LoginPage() {
         </div>
       ) : (
         <div className="mt-8 space-y-5">
-          <GoogleButton onClick={() => void onGoogle()} disabled={submitting} />
+          <GoogleIdentityButton
+            onCredential={(credential) => void onGoogleToken(credential)}
+            onRedirect={() => void onGoogle()}
+            onError={() => setError(t('auth.googleError'))}
+            busy={submitting}
+          />
           <AuthDivider />
-          <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
-            <Field label={t('auth.email')}>
-              <input
-                type="email"
-                autoComplete="email"
-                required
-                className={fieldControlClass}
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </Field>
-            <div
-              className={cn(
-                'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
-                withPassword ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
-              )}
-              aria-hidden={!withPassword}
-            >
-              <div className="overflow-hidden">
-                <Field label={t('auth.password')}>
+          {!emailOpen ? (
+            <>
+              {errorBox}
+              <button
+                type="button"
+                aria-expanded={false}
+                className="mx-auto flex items-center justify-center gap-2 rounded-full px-4 py-2 text-[0.9375rem] font-medium text-muted transition-colors hover:text-ink focus-visible:text-ink"
+                onClick={() => {
+                  setEmailOpen(true);
+                  setError(null);
+                }}
+              >
+                <Mail className="h-4 w-4" aria-hidden />
+                {t('auth.continueWithEmail')}
+                <ChevronDown className="h-4 w-4 opacity-60" aria-hidden />
+              </button>
+            </>
+          ) : (
+            <div className="auth-email-open space-y-5">
+              <form className="space-y-4" onSubmit={(event) => void onSubmit(event)}>
+                <Field label={t('auth.email')}>
                   <input
-                    type="password"
-                    autoComplete="current-password"
-                    required={withPassword}
-                    disabled={!withPassword}
-                    tabIndex={withPassword ? 0 : -1}
+                    type="email"
+                    autoComplete="email"
+                    autoFocus
+                    required
                     className={fieldControlClass}
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                   />
                 </Field>
-              </div>
+                <div
+                  className={cn(
+                    'grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none',
+                    withPassword ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0',
+                  )}
+                  aria-hidden={!withPassword}
+                >
+                  <div className="overflow-hidden">
+                    <Field label={t('auth.password')}>
+                      <input
+                        type="password"
+                        autoComplete="current-password"
+                        required={withPassword}
+                        disabled={!withPassword}
+                        tabIndex={withPassword ? 0 : -1}
+                        className={fieldControlClass}
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                      />
+                    </Field>
+                  </div>
+                </div>
+                {errorBox}
+                <Button type="submit" className="w-full !min-h-[3.25rem]" isLoading={submitting}>
+                  {withPassword ? t('auth.loginSubmit') : t('auth.emailLinkSubmit')}
+                </Button>
+                {withPassword ? null : <p className="text-xs text-muted">{t('auth.emailLinkHint')}</p>}
+              </form>
+              <button
+                type="button"
+                aria-expanded={withPassword}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
+                onClick={() => {
+                  setWithPassword((value) => !value);
+                  setError(null);
+                }}
+              >
+                {withPassword ? t('auth.passwordHide') : t('auth.passwordToggle')}
+                <ChevronDown className={cn('h-4 w-4 transition-transform', withPassword && 'rotate-180')} aria-hidden />
+              </button>
             </div>
-            {errorBox}
-            <Button type="submit" className="w-full !min-h-[3.25rem]" isLoading={submitting}>
-              {withPassword ? t('auth.loginSubmit') : t('auth.emailLinkSubmit')}
-            </Button>
-            {withPassword ? null : <p className="text-xs text-muted">{t('auth.emailLinkHint')}</p>}
-          </form>
-          <button
-            type="button"
-            aria-expanded={withPassword}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted transition-colors hover:text-ink"
-            onClick={() => {
-              setWithPassword((value) => !value);
-              setError(null);
-            }}
-          >
-            {withPassword ? t('auth.passwordHide') : t('auth.passwordToggle')}
-            <ChevronDown className={cn('h-4 w-4 transition-transform', withPassword && 'rotate-180')} aria-hidden />
-          </button>
+          )}
           <p className="text-sm text-muted">
             {t('auth.noAccount')}{' '}
             <Link to={`/register${keep}`} className="text-link">

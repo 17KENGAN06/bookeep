@@ -473,7 +473,7 @@
   },
   "auth": {
     "loginTitle": "Anmelden",
-    "loginLead": "Melde dich mit Google oder E-Mail an, um Bücher zu lesen und dort weiterzumachen, wo du aufgehört hast.",
+    "loginLead": "Google in einem Schritt oder E-Mail mit Anmeldelink und Code.",
     "loginSubmit": "Anmelden",
     "loginError": "Anmeldung fehlgeschlagen. Prüfe E-Mail und Passwort.",
     "registerTitle": "Konto erstellen",
@@ -514,7 +514,9 @@
     "emailLinkError": "Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse und versuche es erneut.",
     "emailRateLimit": "Gerade wurde eine E-Mail gesendet. Eine neue kannst du in einer Minute anfordern.",
     "passwordToggle": "Mit Passwort anmelden",
-    "passwordHide": "Ohne Passwort anmelden"
+    "passwordHide": "Ohne Passwort anmelden",
+    "continueWithEmail": "Weiter mit E-Mail",
+    "loginHeading": "Willkommen zurück"
   },
   "library": {
     "title": "Meine Bücher",
