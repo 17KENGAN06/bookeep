@@ -500,7 +500,21 @@
       "demo": "Eine kostenlose Leseprobe jedes Buches",
       "progress": "Lesefortschritt im Konto gespeichert",
       "trial": "Premium-Test: jedes Buch vollständig, dazu Übersetzung"
-    }
+    },
+    "emailLinkSubmit": "Anmeldelink per E-Mail",
+    "emailLinkHint": "Wir senden dir einen Link und einen Code. Kein Passwort nötig, ein neues Konto wird automatisch erstellt.",
+    "emailSentTitle": "Schau in dein Postfach",
+    "emailSentBody": "Wir haben einen Anmeldelink an {{email}} gesendet. Öffne ihn auf diesem Gerät oder gib den Code aus der E-Mail ein.",
+    "codeLabel": "Code aus der E-Mail",
+    "codeSubmit": "Anmelden",
+    "codeError": "Der Code ist falsch oder abgelaufen. Fordere eine neue E-Mail an.",
+    "resend": "Erneut senden",
+    "resendIn": "Erneut senden in {{seconds}} s",
+    "changeEmail": "Andere E-Mail",
+    "emailLinkError": "Die E-Mail konnte nicht gesendet werden. Prüfe die Adresse und versuche es erneut.",
+    "emailRateLimit": "Gerade wurde eine E-Mail gesendet. Eine neue kannst du in einer Minute anfordern.",
+    "passwordToggle": "Mit Passwort anmelden",
+    "passwordHide": "Ohne Passwort anmelden"
   },
   "library": {
     "title": "Meine Bücher",

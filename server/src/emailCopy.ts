@@ -95,6 +95,19 @@ const META: Record<MailLocale, { linkFallback: string; tagline: string; eyebrow:
   es: { linkFallback: "Si el botón no funciona, abre este enlace:", tagline: "Libros adaptados en inglés.", eyebrow: "Cuenta" },
 };
 
+// Sign-in emails also carry the one-time code: the link only works in the browser that asked for it.
+const CODE_HINT: Record<MailLocale, string> = {
+  en: "Or enter this code on the sign-in page:",
+  fi: "Tai syötä tämä koodi kirjautumissivulla:",
+  uk: "Або введіть цей код на сторінці входу:",
+  ru: "Или введите этот код на странице входа:",
+  pl: "Albo wpisz ten kod na stronie logowania:",
+  de: "Oder gib diesen Code auf der Anmeldeseite ein:",
+  fr: "Ou saisissez ce code sur la page de connexion :",
+  it: "Oppure inserisci questo codice nella pagina di accesso:",
+  es: "O escribe este código en la página para entrar:",
+};
+
 export type AuthMail = { subject: string; text: string; html: string };
 
 /** Builds one auth email. `link` opens the confirmation; `code` is shown for reauthentication. */
@@ -110,6 +123,7 @@ export function authMail(kind: AuthMailKind, locale: MailLocale, link: string, c
     '',
     kind === 'reauthentication' ? (code ?? '') : link,
     '',
+    ...(kind !== 'reauthentication' && code ? [CODE_HINT[locale], code, ''] : []),
     copy.ignore,
     '',
     `Bookeep · ${meta.tagline}`,
@@ -121,7 +135,13 @@ export function authMail(kind: AuthMailKind, locale: MailLocale, link: string, c
       ? `<p style="margin:24px 0 4px;font-family:'Courier New',monospace;font-size:34px;letter-spacing:10px;font-weight:700;color:${c.accent};">${escapeHtml(code ?? '')}</p>`
       : `${emailButton(link, copy.button)}
               <p style="margin:18px 0 6px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.6;color:${c.faint};">${escapeHtml(meta.linkFallback)}</p>
-              <p style="margin:0;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;word-break:break-all;"><a href="${escapeHtml(link)}" target="_blank" style="color:${c.accentStrong};text-decoration:underline;">${escapeHtml(link)}</a></p>`;
+              <p style="margin:0;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:12px;line-height:1.5;word-break:break-all;"><a href="${escapeHtml(link)}" target="_blank" style="color:${c.accentStrong};text-decoration:underline;">${escapeHtml(link)}</a></p>${
+                code
+                  ? `
+              <p style="margin:22px 0 4px;font-family:Manrope,Helvetica,Arial,sans-serif;font-size:13px;line-height:1.6;color:${c.faint};">${escapeHtml(CODE_HINT[locale])}</p>
+              <p style="margin:0;font-family:'Courier New',monospace;font-size:30px;letter-spacing:8px;font-weight:700;color:${c.accent};">${escapeHtml(code)}</p>`
+                  : ''
+              }`;
 
   const html = renderEmail({
     lang: locale,

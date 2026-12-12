@@ -500,7 +500,21 @@
       "demo": "Un’anteprima gratuita di ogni libro",
       "progress": "Progressi di lettura salvati nell’account",
       "trial": "Prova Premium: ogni libro completo, più la traduzione"
-    }
+    },
+    "emailLinkSubmit": "Ricevi un link di accesso",
+    "emailLinkHint": "Ti inviamo un link e un codice. Non serve la password, l’account viene creato da solo.",
+    "emailSentTitle": "Controlla la posta",
+    "emailSentBody": "Abbiamo inviato un link di accesso a {{email}}. Aprilo su questo dispositivo o inserisci il codice dell’e-mail.",
+    "codeLabel": "Codice dall’e-mail",
+    "codeSubmit": "Accedi",
+    "codeError": "Il codice è sbagliato o scaduto. Richiedi una nuova e-mail.",
+    "resend": "Invia di nuovo",
+    "resendIn": "Invia di nuovo tra {{seconds}} s",
+    "changeEmail": "Un’altra e-mail",
+    "emailLinkError": "Impossibile inviare l’e-mail. Controlla l’indirizzo e riprova.",
+    "emailRateLimit": "Un’e-mail è appena stata inviata. Puoi richiederne una nuova tra un minuto.",
+    "passwordToggle": "Accedi con la password",
+    "passwordHide": "Accedi senza password"
   },
   "library": {
     "title": "I miei libri",

@@ -128,6 +128,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return { needsConfirmation: !data.session };
   }, []);
 
+  const sendEmailLink = useCallback(async (email: string) => {
+    const supabase = getSupabaseClient();
+    if (!supabase) throw new Error('Supabase is not configured');
+
+    const { error } = await supabase.auth.signInWithOtp({
+      email: email.trim().toLowerCase(),
+      options: {
+        emailRedirectTo: authRedirectTo(),
+        shouldCreateUser: true,
+        data: { locale: i18n.resolvedLanguage ?? i18n.language ?? 'en' },
+      },
+    });
+    if (error) throw error;
+  }, []);
+
+  const verifyEmailCode = useCallback(async (email: string, code: string) => {
+    const supabase = getSupabaseClient();
+    if (!supabase) throw new Error('Supabase is not configured');
+
+    const { error } = await supabase.auth.verifyOtp({
+      email: email.trim().toLowerCase(),
+      token: code.replace(/\s+/g, ''),
+      type: 'email',
+    });
+    if (error) throw error;
+  }, []);
+
   const signInWithGoogle = useCallback(async () => {
     const supabase = getSupabaseClient();
     if (!supabase) throw new Error('Supabase is not configured');
@@ -162,9 +189,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signIn,
       signUp,
       signInWithGoogle,
+      sendEmailLink,
+      verifyEmailCode,
       signOut,
     }),
-    [adminReady, isAdmin, isLoading, session, signIn, signInWithGoogle, signOut, signUp, user],
+    [adminReady, isAdmin, isLoading, sendEmailLink, session, signIn, signInWithGoogle, signOut, signUp, user, verifyEmailCode],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

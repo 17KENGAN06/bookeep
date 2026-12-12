@@ -109,7 +109,10 @@ export async function authEmailHookHandler(req: Request, res: Response) {
   } else if (kind === 'reauthentication') {
     jobs.push({ to: user.email, link: '', code: data.token });
   } else if (data.token_hash) {
-    jobs.push({ to: user.email, link: verifyLink(data.token_hash, kind, data.redirect_to) });
+    // Sign-in by email (magiclink, or signup for a new address) also shows the code,
+    // so a link opened in another browser or on another device is not a dead end.
+    const code = kind === 'magiclink' || kind === 'signup' ? data.token : undefined;
+    jobs.push({ to: user.email, link: verifyLink(data.token_hash, kind, data.redirect_to), code });
   }
 
   try {

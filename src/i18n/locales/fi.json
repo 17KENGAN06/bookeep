@@ -500,7 +500,21 @@
       "demo": "Ilmainen näyte jokaisesta kirjasta",
       "progress": "Lukuedistyminen tallentuu tiliisi",
       "trial": "Premium-kokeilu: kaikki kirjat kokonaan ja käännös"
-    }
+    },
+    "emailLinkSubmit": "Lähetä kirjautumislinkki",
+    "emailLinkHint": "Lähetämme linkin ja koodin. Salasanaa ei tarvita, ja uusi tili luodaan automaattisesti.",
+    "emailSentTitle": "Tarkista sähköpostisi",
+    "emailSentBody": "Lähetimme kirjautumislinkin osoitteeseen {{email}}. Avaa se tällä laitteella tai syötä viestin koodi.",
+    "codeLabel": "Koodi viestistä",
+    "codeSubmit": "Kirjaudu",
+    "codeError": "Koodi on väärä tai vanhentunut. Pyydä uusi viesti.",
+    "resend": "Lähetä uudelleen",
+    "resendIn": "Lähetä uudelleen {{seconds}} s kuluttua",
+    "changeEmail": "Käytä toista sähköpostia",
+    "emailLinkError": "Viestiä ei voitu lähettää. Tarkista osoite ja yritä uudelleen.",
+    "emailRateLimit": "Viesti lähetettiin juuri. Uuden voi pyytää minuutin kuluttua.",
+    "passwordToggle": "Kirjaudu salasanalla",
+    "passwordHide": "Kirjaudu ilman salasanaa"
   },
   "library": {
     "title": "Omat kirjat",

@@ -500,7 +500,21 @@
       "demo": "Un extrait gratuit de chaque livre",
       "progress": "Progression de lecture enregistrée dans votre compte",
       "trial": "Essai Premium : chaque livre en entier, plus la traduction"
-    }
+    },
+    "emailLinkSubmit": "Recevoir un lien de connexion",
+    "emailLinkHint": "Nous envoyons un lien et un code. Pas besoin de mot de passe, un compte est créé automatiquement.",
+    "emailSentTitle": "Consultez vos e-mails",
+    "emailSentBody": "Nous avons envoyé un lien de connexion à {{email}}. Ouvrez-le sur cet appareil ou saisissez le code de l’e-mail.",
+    "codeLabel": "Code reçu par e-mail",
+    "codeSubmit": "Se connecter",
+    "codeError": "Le code est incorrect ou a expiré. Demandez un nouvel e-mail.",
+    "resend": "Renvoyer",
+    "resendIn": "Renvoyer dans {{seconds}} s",
+    "changeEmail": "Autre adresse e-mail",
+    "emailLinkError": "Impossible d’envoyer l’e-mail. Vérifiez l’adresse et réessayez.",
+    "emailRateLimit": "Un e-mail vient d’être envoyé. Vous pourrez en demander un nouveau dans une minute.",
+    "passwordToggle": "Se connecter avec un mot de passe",
+    "passwordHide": "Se connecter sans mot de passe"
   },
   "library": {
     "title": "Mes livres",

@@ -502,7 +502,21 @@
       "demo": "Darmowy fragment każdej książki",
       "progress": "Postęp czytania zapisany na koncie",
       "trial": "Okres próbny Premium: każda książka w całości plus tłumaczenie"
-    }
+    },
+    "emailLinkSubmit": "Wyślij link do logowania",
+    "emailLinkHint": "Wyślemy link i kod. Hasło nie jest potrzebne, nowe konto utworzy się samo.",
+    "emailSentTitle": "Sprawdź pocztę",
+    "emailSentBody": "Wysłaliśmy link do logowania na {{email}}. Otwórz go na tym urządzeniu albo wpisz kod z wiadomości.",
+    "codeLabel": "Kod z wiadomości",
+    "codeSubmit": "Zaloguj się",
+    "codeError": "Kod jest błędny lub wygasł. Poproś o nową wiadomość.",
+    "resend": "Wyślij ponownie",
+    "resendIn": "Wyślij ponownie za {{seconds}} s",
+    "changeEmail": "Inny e-mail",
+    "emailLinkError": "Nie udało się wysłać wiadomości. Sprawdź adres i spróbuj ponownie.",
+    "emailRateLimit": "Wiadomość właśnie wysłano. Nową można zamówić za minutę.",
+    "passwordToggle": "Zaloguj się hasłem",
+    "passwordHide": "Zaloguj się bez hasła"
   },
   "library": {
     "title": "Moje książki",

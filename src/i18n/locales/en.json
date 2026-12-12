@@ -550,7 +550,21 @@
       "demo": "A free sample of every book",
       "progress": "Reading progress saved to your account",
       "trial": "Premium trial: every book in full, plus translation"
-    }
+    },
+    "emailLinkSubmit": "Email me a sign-in link",
+    "emailLinkHint": "We will send a link and a code. No password needed; a new account is created automatically.",
+    "emailSentTitle": "Check your email",
+    "emailSentBody": "We sent a sign-in link to {{email}}. Open it on this device, or enter the code from the email.",
+    "codeLabel": "Code from the email",
+    "codeSubmit": "Sign in",
+    "codeError": "The code is wrong or has expired. Ask for a new email.",
+    "resend": "Send again",
+    "resendIn": "Send again in {{seconds}} s",
+    "changeEmail": "Use another email",
+    "emailLinkError": "Could not send the email. Check the address and try again.",
+    "emailRateLimit": "An email was just sent. You can ask for a new one in a minute.",
+    "passwordToggle": "Sign in with a password",
+    "passwordHide": "Sign in without a password"
   },
   "library": {
     "title": "My books",
