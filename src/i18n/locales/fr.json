@@ -428,7 +428,8 @@
       "uploading": "Envoi…",
       "ready": "Fichier prêt à être envoyé",
       "coverInvalid": "La couverture doit être en JPG, PNG ou WebP",
-      "pdfInvalid": "Seuls les fichiers PDF sont autorisés"
+      "pdfInvalid": "Seuls les fichiers PDF sont autorisés",
+      "download": "Télécharger"
     },
     "delete": {
       "title": "Supprimer ce livre ?",

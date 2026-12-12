@@ -428,7 +428,8 @@
       "uploading": "Lähetetään…",
       "ready": "Tiedosto valmis lähetettäväksi",
       "coverInvalid": "Kannen on oltava JPG, PNG tai WebP",
-      "pdfInvalid": "Vain PDF-tiedostot kelpaavat"
+      "pdfInvalid": "Vain PDF-tiedostot kelpaavat",
+      "download": "Lataa"
     },
     "delete": {
       "title": "Poistetaanko tämä kirja?",

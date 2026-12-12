@@ -430,7 +430,8 @@
       "uploading": "Przesyłanie…",
       "ready": "Plik gotowy do przesłania",
       "coverInvalid": "Okładka musi być w formacie JPG, PNG lub WebP",
-      "pdfInvalid": "Dozwolone są tylko pliki PDF"
+      "pdfInvalid": "Dozwolone są tylko pliki PDF",
+      "download": "Pobierz"
     },
     "delete": {
       "title": "Usunąć tę książkę?",

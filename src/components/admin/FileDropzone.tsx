@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Download } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/utils/cn';
 
@@ -12,6 +13,9 @@ type FileDropzoneProps = {
   previewFit?: 'contain' | 'cover';
   error?: string | null;
   uploading?: boolean;
+  /** The stored file's original, offered as a download (named downloadName). */
+  downloadUrl?: string | null;
+  downloadName?: string;
   onFile: (file: File | null) => void;
   onValidate: (file: File) => string | null;
 };
@@ -26,6 +30,8 @@ export function FileDropzone({
   previewFit,
   error,
   uploading,
+  downloadUrl,
+  downloadName,
   onFile,
   onValidate,
 }: FileDropzoneProps) {
@@ -66,7 +72,19 @@ export function FileDropzone({
         shownError ? 'border-danger' : '',
       )}
     >
-      <p className="text-sm font-semibold text-ink">{label}</p>
+      <div className="flex items-start justify-between gap-3">
+        <p className="text-sm font-semibold text-ink">{label}</p>
+        {downloadUrl ? (
+          <a
+            href={withDownload(downloadUrl, downloadName)}
+            download={downloadName}
+            className="-mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            {t('admin.upload.download')}
+          </a>
+        ) : null}
+      </div>
       {hint || isImage ? (
         <p className={cn('mt-1 text-xs leading-relaxed text-muted', isImage && 'min-h-10')}>{hint ?? '\u00a0'}</p>
       ) : null}
@@ -127,4 +145,12 @@ export function FileDropzone({
       {file && !shownError ? <p className="mt-2 text-center text-xs text-muted">{t('admin.upload.ready')}</p> : null}
     </div>
   );
+}
+
+// Supabase Storage sends the file as an attachment with this name when ?download= is set;
+// the download attribute alone is ignored for another origin.
+function withDownload(url: string, name?: string) {
+  if (!url.includes('/storage/v1/object/')) return url;
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}download=${encodeURIComponent(name ?? '')}`;
 }

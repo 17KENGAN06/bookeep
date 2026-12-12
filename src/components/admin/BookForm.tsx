@@ -120,6 +120,8 @@ export function BookForm({ book, isSaving, onSubmit }: BookFormProps) {
           currentName={book?.cover_path ? t('admin.form.fileKept') : null}
           previewUrl={book?.cover_path}
           previewFit="contain"
+          downloadUrl={book?.cover_path}
+          downloadName={book ? `${book.slug}-cover.${extensionOf(book.cover_path)}` : undefined}
           onFile={setCover}
           onValidate={(file) => (isCoverFile(file) ? null : t('admin.upload.coverInvalid'))}
         />
@@ -131,6 +133,8 @@ export function BookForm({ book, isSaving, onSubmit }: BookFormProps) {
           currentName={book?.thumbnail_path ? t('admin.form.fileKept') : null}
           previewUrl={book?.thumbnail_path}
           previewFit="cover"
+          downloadUrl={book?.thumbnail_path}
+          downloadName={book ? `${book.slug}-card.${extensionOf(book.thumbnail_path)}` : undefined}
           onFile={setThumbnail}
           onValidate={(file) => (isCoverFile(file) ? null : t('admin.upload.coverInvalid'))}
         />
@@ -250,4 +254,9 @@ export function BookForm({ book, isSaving, onSubmit }: BookFormProps) {
       </Button>
     </form>
   );
+}
+
+function extensionOf(url: string | null | undefined) {
+  const match = url?.split('?')[0]?.match(/\.([a-z0-9]{2,5})$/i);
+  return match?.[1]?.toLowerCase() ?? 'jpg';
 }

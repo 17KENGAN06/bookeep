@@ -428,7 +428,8 @@
       "uploading": "Uploading…",
       "ready": "File ready to upload",
       "coverInvalid": "Cover must be JPG, PNG or WebP",
-      "pdfInvalid": "Only PDF files are allowed"
+      "pdfInvalid": "Only PDF files are allowed",
+      "download": "Download"
     },
     "delete": {
       "title": "Delete this book?",

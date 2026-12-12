@@ -430,7 +430,8 @@
       "uploading": "Загрузка…",
       "ready": "Файл готов к загрузке",
       "coverInvalid": "Обложка должна быть JPG, PNG или WebP",
-      "pdfInvalid": "Разрешены только PDF-файлы"
+      "pdfInvalid": "Разрешены только PDF-файлы",
+      "download": "Скачать"
     },
     "delete": {
       "title": "Удалить эту книгу?",

@@ -428,7 +428,8 @@
       "uploading": "Wird hochgeladen…",
       "ready": "Datei bereit zum Hochladen",
       "coverInvalid": "Das Cover muss JPG, PNG oder WebP sein",
-      "pdfInvalid": "Nur PDF-Dateien sind erlaubt"
+      "pdfInvalid": "Nur PDF-Dateien sind erlaubt",
+      "download": "Herunterladen"
     },
     "delete": {
       "title": "Dieses Buch löschen?",

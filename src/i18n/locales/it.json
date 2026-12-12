@@ -428,7 +428,8 @@
       "uploading": "Caricamento…",
       "ready": "File pronto per il caricamento",
       "coverInvalid": "La copertina deve essere JPG, PNG o WebP",
-      "pdfInvalid": "Sono ammessi solo file PDF"
+      "pdfInvalid": "Sono ammessi solo file PDF",
+      "download": "Scarica"
     },
     "delete": {
       "title": "Eliminare questo libro?",
