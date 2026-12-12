@@ -43,7 +43,7 @@ export async function loadRuntimeConfig() {
 async function fetchRuntimeConfig() {
   try {
     const response = await fetch(`${env.apiUrl}/api/config`, {
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(10000),
     });
     if (!response.ok) return null;
     const config = (await response.json()) as RuntimeConfig;

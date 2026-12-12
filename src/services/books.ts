@@ -1,5 +1,5 @@
 import { mockBooks } from '@/data/mockBooks';
-import { isSupabaseConfigured } from '@/config/env';
+import { isSupabaseConfigured, loadRuntimeConfig } from '@/config/env';
 import {
   COVER_BUCKET,
   DEMO_BUCKET,
@@ -110,9 +110,16 @@ export async function fetchPublishedBooks(): Promise<Book[]> {
   if (booksRequest) return booksRequest;
 
   booksRequest = (async () => {
-    booksCache = isSupabaseConfigured()
-      ? await fetchPublishedFromSupabase()
-      : await fetchPublishedFromMocks();
+    // The config request may have failed on load (e.g. a slow API): try it once more.
+    if (!isSupabaseConfigured()) await loadRuntimeConfig();
+    if (isSupabaseConfigured()) {
+      booksCache = await fetchPublishedFromSupabase();
+    } else if (import.meta.env.DEV) {
+      booksCache = await fetchPublishedFromMocks();
+    } else {
+      // Never show sample books on the live site: the page offers a retry instead.
+      throw new Error('Supabase is not configured');
+    }
     return booksCache;
   })();
 
@@ -145,6 +152,7 @@ export async function fetchBookBySlug(slug: string): Promise<Book | null> {
     return data ? mapBook(data as Book) : null;
   }
 
+  // Loads the config if needed, or throws on the live site.
   const books = await fetchPublishedBooks();
   return books.find((book) => book.slug === slug) ?? null;
 }
