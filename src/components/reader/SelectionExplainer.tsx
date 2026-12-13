@@ -573,14 +573,30 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
       return;
     }
     const card = cardRef.current;
-    const height = card?.offsetHeight ?? 220;
-    const width = Math.min(CARD_WIDTH, window.innerWidth - 32);
-    const center = (open.rect.left + open.rect.right) / 2;
-    const left = Math.min(Math.max(16, center - width / 2), window.innerWidth - width - 16);
-    const below = open.rect.bottom + GAP;
-    const top =
-      below + height <= window.innerHeight - 16 ? below : Math.max(16, open.rect.top - GAP - height);
-    setCardPos({ top, left });
+    const rect = open.rect;
+    // The card grows when the translation or the vocabulary row opens: placed again on each
+    // change of size, so it never runs past the bottom of the screen.
+    const place = () => {
+      const height = card?.offsetHeight ?? 220;
+      const width = Math.min(CARD_WIDTH, window.innerWidth - 32);
+      const center = (rect.left + rect.right) / 2;
+      const left = Math.min(Math.max(16, center - width / 2), window.innerWidth - width - 16);
+      const below = rect.bottom + GAP;
+      const above = rect.top - GAP - height;
+      const room = window.innerHeight - 16;
+      const top =
+        below + height <= room ? below : above >= 16 ? above : Math.max(16, room - height);
+      setCardPos((current) => (current?.top === top && current.left === left ? current : { top, left }));
+    };
+    place();
+    if (!card || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(place);
+    observer.observe(card);
+    window.addEventListener('resize', place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', place);
+    };
   }, [open, answer, zoomed]);
 
   // The left-out ends of a finger's selection, painted like the selection. The rects are read
