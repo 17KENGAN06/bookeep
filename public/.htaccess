@@ -7,6 +7,14 @@ Options -MultiViews
   AddType image/svg+xml .svg
 </IfModule>
 
+# Pages are asked for fresh on every visit, so a new release shows up at once (the scripts they
+# load have the build's hash in their names, so those can stay cached).
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
