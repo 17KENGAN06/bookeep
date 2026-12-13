@@ -685,7 +685,12 @@
       "already": "Ya en el vocabulario",
       "retry": "No se pudo. Reintentar",
       "locked": "Vocabulario: con suscripción",
-      "chooseSet": "Lista para esta palabra"
+      "chooseSet": "Lista para esta palabra",
+      "failed": {
+        "setup": "El vocabulario aún no está activado en el servidor. Ya lo estamos arreglando.",
+        "access": "Tu suscripción aún no aparece en el vocabulario. Recarga la página y vuelve a intentarlo.",
+        "other": "Revisa tu conexión y vuelve a intentarlo."
+      }
     },
     "set": {
       "new": "Nueva lista",

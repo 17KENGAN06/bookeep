@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { TRANSLATE_TO_STORAGE_KEY } from '@/config/storage';
 import { supportedLanguages } from '@/i18n';
 import { vocabActions, useVocab } from '@/hooks/useVocab';
+import { VocabNotReadyError } from '@/services/vocab';
 import { explainSelection, ExplainError, type ExplainErrorCode, type ExplainResult } from '@/services/explain';
 import type { BookLanguage, CefrLevel, UiLanguage } from '@/types/book';
 import { contextAround } from '@/utils/selectionContext';
@@ -38,10 +39,20 @@ type Translation =
   | { status: 'done'; lang: UiLanguage; text: string }
   | { status: 'error'; lang: UiLanguage; code: ExplainErrorCode };
 
+type SaveFailure = 'setup' | 'access' | 'other';
+
+/** Why saving a word failed, in words the reader can act on. */
+function saveFailure(error: unknown): SaveFailure {
+  if (error instanceof VocabNotReadyError || vocabActions.loadStatus() === 'not_ready') return 'setup';
+  const { code, message } = (error ?? {}) as { code?: string; message?: string };
+  if (code === '42501' || /row-level security|permission denied/i.test(message ?? '')) return 'access';
+  return 'other';
+}
+
 type Saved =
   | { status: 'saving' }
   | { status: 'saved'; setId: string; setTitle: string; already: boolean; cardId: string | null }
-  | { status: 'error' };
+  | { status: 'error'; reason?: SaveFailure };
 
 type SelectionExplainerProps = {
   /** The reader stage; selections outside it are ignored. */
@@ -500,8 +511,9 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
       if (openRef.current?.text === item.text) {
         setSaved({ status: 'saved', setId: set.id, setTitle: set.title, already: Boolean(existing), cardId });
       }
-    } catch {
-      if (openRef.current?.text === item.text) setSaved({ status: 'error' });
+    } catch (error) {
+      console.error('[vocab] add failed', error);
+      if (openRef.current?.text === item.text) setSaved({ status: 'error', reason: saveFailure(error) });
     }
   };
 
@@ -772,6 +784,11 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
                 </button>
               )}
             </div>
+          ) : null}
+          {saved?.status === 'error' && saved.reason ? (
+            <p className="mt-1.5 text-xs leading-snug text-muted" role="status">
+              {t(`vocab.reader.failed.${saved.reason}`)}
+            </p>
           ) : null}
 
           {answer?.status === 'done' && (!canTranslate || answer.result.translationLocked) ? (

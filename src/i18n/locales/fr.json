@@ -685,7 +685,12 @@
       "already": "Déjà dans le vocabulaire",
       "retry": "Échec. Réessayer",
       "locked": "Vocabulaire : avec l'abonnement",
-      "chooseSet": "Liste pour ce mot"
+      "chooseSet": "Liste pour ce mot",
+      "failed": {
+        "setup": "Le vocabulaire n'est pas encore activé sur le serveur. Nous nous en occupons.",
+        "access": "Votre abonnement n'est pas encore visible pour le vocabulaire. Rechargez la page et réessayez.",
+        "other": "Vérifiez votre connexion et réessayez."
+      }
     },
     "set": {
       "new": "Nouvelle liste",

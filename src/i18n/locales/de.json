@@ -685,7 +685,12 @@
       "already": "Schon in Vokabeln",
       "retry": "Fehlgeschlagen. Nochmal",
       "locked": "Vokabeln: im Abo",
-      "chooseSet": "Set für dieses Wort"
+      "chooseSet": "Set für dieses Wort",
+      "failed": {
+        "setup": "Der Wortschatz ist auf dem Server noch nicht eingerichtet. Wir kümmern uns darum.",
+        "access": "Dein Abo ist für den Wortschatz noch nicht sichtbar. Lade die Seite neu und versuch es noch einmal.",
+        "other": "Prüfe deine Verbindung und versuch es noch einmal."
+      }
     },
     "set": {
       "new": "Neues Set",

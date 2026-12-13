@@ -685,7 +685,12 @@
       "already": "Jo sanastossa",
       "retry": "Ei onnistunut. Uudelleen",
       "locked": "Sanasto: tilauksella",
-      "chooseSet": "Sarja tälle sanalle"
+      "chooseSet": "Sarja tälle sanalle",
+      "failed": {
+        "setup": "Sanastoa ei ole vielä otettu käyttöön palvelimella. Korjaamme asiaa.",
+        "access": "Tilauksesi ei vielä näy sanastossa. Lataa sivu uudelleen ja yritä taas.",
+        "other": "Tarkista yhteys ja yritä uudelleen."
+      }
     },
     "set": {
       "new": "Uusi sarja",

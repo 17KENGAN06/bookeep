@@ -689,7 +689,12 @@
       "already": "Już w słowniku",
       "retry": "Nie udało się. Ponów",
       "locked": "Słownik — w subskrypcji",
-      "chooseSet": "Zestaw dla tego słowa"
+      "chooseSet": "Zestaw dla tego słowa",
+      "failed": {
+        "setup": "Słownik nie jest jeszcze skonfigurowany na serwerze. Już to naprawiamy.",
+        "access": "Słownik nie widzi jeszcze subskrypcji. Odśwież stronę i spróbuj ponownie.",
+        "other": "Sprawdź połączenie i spróbuj ponownie."
+      }
     },
     "set": {
       "new": "Nowy zestaw",

@@ -70,6 +70,10 @@ function touchSet(setId: string) {
 }
 
 export const vocabActions = {
+  loadStatus() {
+    return state.status;
+  },
+
   reload: () => resync(),
 
   /** Cards as stored right now (not as of the last render). */

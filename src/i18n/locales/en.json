@@ -735,7 +735,12 @@
       "already": "Already in vocabulary",
       "retry": "Couldn't add. Try again",
       "locked": "Vocabulary: with subscription",
-      "chooseSet": "Set for this word"
+      "chooseSet": "Set for this word",
+      "failed": {
+        "setup": "Your vocabulary isn't set up on the server yet. We're on it.",
+        "access": "Your subscription isn't showing for the vocabulary yet. Reload the page and try again.",
+        "other": "Check your connection and try again."
+      }
     },
     "set": {
       "new": "New set",
