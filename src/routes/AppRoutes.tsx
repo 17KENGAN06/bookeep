@@ -2,8 +2,6 @@ import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AboutPage } from '@/pages/AboutPage';
-import { ArticlePage } from '@/pages/ArticlePage';
-import { ArticlesPage } from '@/pages/ArticlesPage';
 import { AuthCallbackPage } from '@/pages/AuthCallbackPage';
 import { BookDetailsPage } from '@/pages/BookDetailsPage';
 import { BooksPage } from '@/pages/BooksPage';
@@ -26,6 +24,8 @@ const AdminBookFormPage = lazyPage(() => import('@/pages/admin/AdminBookFormPage
 const AdminDashboardPage = lazyPage(() => import('@/pages/admin/AdminDashboardPage').then((module) => module.AdminDashboardPage));
 const AdminLoginPage = lazyPage(() => import('@/pages/admin/AdminLoginPage').then((module) => module.AdminLoginPage));
 const ReaderPage = lazyPage(loadReaderPage);
+const ArticlesPage = lazyPage(() => import('@/pages/ArticlesPage').then((module) => module.ArticlesPage));
+const ArticlePage = lazyPage(() => import('@/pages/ArticlePage').then((module) => module.ArticlePage));
 const VocabularyPage = lazyPage(() => import('@/pages/VocabularyPage').then((module) => module.VocabularyPage));
 const VocabSetPage = lazyPage(() => import('@/pages/VocabSetPage').then((module) => module.VocabSetPage));
 const VocabStudyPage = lazyPage(() => import('@/pages/VocabStudyPage').then((module) => module.VocabStudyPage));

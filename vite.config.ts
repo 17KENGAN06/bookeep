@@ -67,9 +67,9 @@ function seoPlugin(origin: string, apiUrl: string): Plugin {
       if (!origin) return;
       const books = await loadBooks(apiUrl);
       const builtIndex = readFileSync(resolve(outDir, 'index.html'), 'utf8');
-      writePrerenderedPages(outDir, builtIndex, origin, books);
+      const pages = writePrerenderedPages(outDir, builtIndex, origin, books);
       writeFileSync(resolve(outDir, 'sitemap.xml'), sitemapXml(origin, books, new Date().toISOString().slice(0, 10)));
-      console.log(`[seo] prerendered ${books.length} book pages, sitemap and robots.txt written`);
+      console.log(`[seo] prerendered ${pages} pages (${books.length} books, all languages), sitemap and robots.txt written`);
     },
   };
 }

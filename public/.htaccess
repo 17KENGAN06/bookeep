@@ -10,7 +10,19 @@ Options -MultiViews
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # Home in another site language (/?lang=ru): its prerendered copy (built by scripts/seo.ts).
+  RewriteCond %{DOCUMENT_ROOT}/prerender/fi/index.html -f
+  RewriteCond %{QUERY_STRING} (^|&)lang=(fi|uk|ru|pl|de|fr|it|es)(&|$)
+  RewriteRule ^$ /prerender/%2/index.html [L]
+
   RewriteRule ^index\.html$ - [L]
+
+  # The same pages in another site language (?lang=ru). Every English copy has one per language.
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{DOCUMENT_ROOT}/prerender/$1.html -f
+  RewriteCond %{QUERY_STRING} (^|&)lang=(fi|uk|ru|pl|de|fr|it|es)(&|$)
+  RewriteRule ^(.+?)/?$ /prerender/%2/$1.html [L]
 
   # Public pages and books have a prerendered copy with their own title, description and
   # link-preview tags (built by scripts/seo.ts). The app takes over once it loads.
