@@ -2,11 +2,22 @@ import { LoaderCircle } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { buttonClassName } from '@/components/common/Button';
 
-export function GoogleButton({ onClick, disabled }: { onClick: () => void; disabled?: boolean }) {
+type GoogleButtonProps = {
+  onClick: () => void;
+  disabled?: boolean;
+  /** White pill, like Google's own button (login pages); default is the site's secondary button. */
+  variant?: 'site' | 'light';
+};
+
+export function GoogleButton({ onClick, disabled, variant = 'site' }: GoogleButtonProps) {
   const { t } = useTranslation();
+  const className =
+    variant === 'light'
+      ? 'flex min-h-11 w-full items-center justify-center gap-2.5 rounded-full border border-[#dadce0] bg-white px-4 text-[0.9375rem] font-medium text-[#1f1f1f] transition-colors hover:bg-[#f7f8f8] disabled:cursor-wait disabled:opacity-70'
+      : buttonClassName('secondary', 'w-full');
 
   return (
-    <button type="button" className={buttonClassName('secondary', 'w-full')} disabled={disabled} onClick={onClick}>
+    <button type="button" className={className} disabled={disabled} onClick={onClick}>
       <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden>
         <path
           fill="#4285F4"
