@@ -1578,12 +1578,54 @@
   box-shadow: 0 1px 2px rgba(6, 4, 12, 0.3), 0 24px 48px -20px rgba(6, 4, 12, 0.6);
 }
 
-.explain-card--pop {
-  width: min(22.5rem, calc(100vw - 2rem));
-  max-height: calc(100dvh - 2rem);
+.explain-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 49;
+  background: rgba(12, 9, 20, 0.55);
+  backdrop-filter: blur(6px) saturate(1.1);
+  -webkit-backdrop-filter: blur(6px) saturate(1.1);
+  animation: explain-fade 220ms var(--ease-lux) both;
+}
+
+/* Desktop: a calm card in the middle of the screen, whatever the words' place on the page. */
+.explain-card--modal {
+  top: 50%;
+  left: 50%;
+  width: min(32rem, calc(100vw - 3rem));
+  max-height: min(85dvh, 46rem);
   overflow-y: auto;
-  border-radius: var(--radius-card);
-  animation: explain-in 200ms var(--ease-lux) both;
+  overscroll-behavior: contain;
+  padding: 1.75rem 1.875rem 1.5rem;
+  border-radius: calc(var(--radius-card) + 0.25rem);
+  border-color: var(--app-line-strong);
+  box-shadow: 0 2px 4px rgba(6, 4, 12, 0.3), 0 40px 80px -24px rgba(6, 4, 12, 0.75);
+  transform: translate(-50%, -50%);
+  animation: explain-modal-in 260ms var(--ease-lux) both;
+}
+
+.explain-card--modal .explain-phrase {
+  padding-top: 0.35rem;
+  font-size: 1.625rem;
+  line-height: 1.2;
+}
+
+.explain-card--modal .explain-text {
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+@keyframes explain-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes explain-modal-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-50% + 10px)) scale(0.97);
+  }
 }
 
 .explain-card--sheet {
@@ -1851,6 +1893,7 @@
   .dialog-in,
   .page-enter,
   .explain-chip,
+  .explain-backdrop,
   .explain-card {
     animation: none !important;
   }

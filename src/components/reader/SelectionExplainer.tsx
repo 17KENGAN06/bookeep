@@ -13,8 +13,6 @@ import { cn } from '@/utils/cn';
 import { normalizeAnswer } from '@/utils/vocabAnswer';
 
 const MAX_SELECTION = 400;
-const CARD_WIDTH = 360;
-const GAP = 10;
 const TOUCH_SETTLE_MS = 650;
 
 type Picked = {
@@ -257,7 +255,6 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
   const [answer, setAnswer] = useState<Answer | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [cardPos, setCardPos] = useState<{ top: number; left: number; maxHeight: number } | null>(null);
   const [isSheet, setIsSheet] = useState(false);
   const view = useVisualViewport();
   const zoomed = view.scale > 1.01;
@@ -559,73 +556,12 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
     };
   }, [open, close]);
 
-  // Desktop: a popover beside the selection. Narrow screens: a sheet above the bottom bar.
+  // Desktop: a modal in the middle of the screen. Narrow screens: a sheet above the bottom bar.
   useLayoutEffect(() => {
-    if (!open) {
-      setCardPos(null);
-      return;
-    }
+    if (!open) return;
     // Zoomed in, the words move under the finger: the sheet at the bottom stays put.
-    const sheet = zoomed || window.innerWidth < 640;
-    setIsSheet(sheet);
-    if (sheet) {
-      setCardPos(null);
-      return;
-    }
-    const card = cardRef.current;
-    const rect = open.rect;
-    // The card grows when the translation or the vocabulary row opens, so it is placed again on
-    // every change of its content. It never runs past the screen: below the words if it fits,
-    // else above them, else on the roomier side with its own scroll.
-    const place = () => {
-      const height = card ? card.scrollHeight + card.offsetHeight - card.clientHeight : 220;
-      const width = Math.min(CARD_WIDTH, window.innerWidth - 32);
-      const center = (rect.left + rect.right) / 2;
-      const left = Math.min(Math.max(16, center - width / 2), window.innerWidth - width - 16);
-      const bottomEdge = window.innerHeight - 16;
-      const below = rect.bottom + GAP;
-      const roomBelow = bottomEdge - below;
-      const roomAbove = rect.top - GAP - 16;
-      let top: number;
-      let maxHeight: number;
-      if (height <= roomBelow) {
-        top = below;
-        maxHeight = roomBelow;
-      } else if (height <= roomAbove) {
-        top = rect.top - GAP - height;
-        maxHeight = roomAbove;
-      } else if (Math.max(roomBelow, roomAbove) >= 200) {
-        top = roomBelow >= roomAbove ? below : 16;
-        maxHeight = Math.max(roomBelow, roomAbove);
-      } else {
-        top = Math.max(16, bottomEdge - height);
-        maxHeight = bottomEdge - top;
-      }
-      setCardPos((current) =>
-        current?.top === top && current.left === left && current.maxHeight === maxHeight
-          ? current
-          : { top, left, maxHeight },
-      );
-    };
-    place();
-    if (!card) return;
-    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-    resize?.observe(card);
-    for (const child of Array.from(card.children)) resize?.observe(child);
-    const mutations = new MutationObserver(() => {
-      for (const child of Array.from(card.children)) resize?.observe(child);
-      place();
-    });
-    mutations.observe(card, { childList: true, subtree: true, characterData: true });
-    card.addEventListener('transitionend', place);
-    window.addEventListener('resize', place);
-    return () => {
-      resize?.disconnect();
-      mutations.disconnect();
-      card.removeEventListener('transitionend', place);
-      window.removeEventListener('resize', place);
-    };
-  }, [open, answer, zoomed]);
+    setIsSheet(zoomed || window.innerWidth < 640);
+  }, [open, zoomed]);
 
   // The left-out ends of a finger's selection, painted like the selection. The rects are read
   // on each render; scrolling re-renders through the chip's follow effect or the tick below.
@@ -649,10 +585,9 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
 
   // No second chip for the words the open card already explains.
   const showChip = Boolean(picked) && picked?.text !== open?.text;
-  // Touch screens: the system's own selection menu (copy, translate…) sits right next to the
-  // words, above or below them, so the chip docks at the bottom of the screen instead.
-  const docked = showChip && isCoarsePointer();
-  const chip = showChip && !docked && picked ? chipPosition(toScreen(picked.rect), screen) : null;
+  // The button waits at the bottom of the screen, away from the words: on touch screens the
+  // system's own selection menu sits next to them, and with a mouse it keeps the page calm.
+  const docked = showChip;
 
   return (
     <div
@@ -676,19 +611,6 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
           style={{ top: rect.top, left: rect.left, width: rect.right - rect.left, height: rect.bottom - rect.top }}
         />
       ))}
-      {picked && chip ? (
-        <button
-          type="button"
-          className="explain-chip"
-          style={{ top: chip.top, left: chip.left }}
-          // Keeps the selection alive on desktop: a mousedown on a button would clear it.
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={explain}
-        >
-          <Sparkles className="h-3.5 w-3.5" aria-hidden />
-          {t('reader.explain.action')}
-        </button>
-      ) : null}
       {picked && docked ? (
         <div className="explain-dock">
           <button
@@ -708,14 +630,14 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
         </div>
       ) : null}
 
+      {open && !isSheet ? <div className="explain-backdrop" aria-hidden /> : null}
       {open ? (
         <div
           ref={cardRef}
           role="dialog"
-          aria-modal="false"
+          aria-modal={!isSheet}
           aria-label={t('reader.explain.title')}
-          className={cn('explain-card', isSheet ? 'explain-card--sheet' : 'explain-card--pop')}
-          style={!isSheet && cardPos ? { top: cardPos.top, left: cardPos.left, maxHeight: cardPos.maxHeight } : undefined}
+          className={cn('explain-card', isSheet ? 'explain-card--sheet' : 'explain-card--modal')}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -895,18 +817,4 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
       ) : null}
     </div>
   );
-}
-
-/** Above the selection with a mouse; below it on touch, where the system menu sits above. */
-function chipPosition(rect: Picked['rect'], screen: { width: number; height: number }) {
-  const chipHeight = 36;
-  const chipWidth = 132;
-  const center = (rect.left + rect.right) / 2;
-  const left = Math.min(Math.max(12, center - chipWidth / 2), screen.width - chipWidth - 12);
-  // Phones keep the page buttons in a bar at the bottom: the chip stays above it.
-  const floor = screen.height - chipHeight - (screen.width < 768 ? 104 : 12);
-  const roomBelow = rect.bottom + GAP <= floor;
-  const preferBelow = (isCoarsePointer() && roomBelow) || rect.top - chipHeight - GAP < 72;
-  const top = preferBelow ? Math.min(rect.bottom + GAP, floor) : rect.top - chipHeight - GAP;
-  return { top: Math.max(12, top), left };
 }
