@@ -35,6 +35,17 @@ const SCRIPT_URL = 'https://accounts.google.com/gsi/client';
 // Google's iframe is ~40px high; if it never shows up, the plain redirect button stands in.
 const RENDER_TIMEOUT_MS = 6000;
 
+/**
+ * iPhone and iPad (every browser there is Safari underneath) block Google's cookies inside the
+ * button's iframe: it never shows the account and asks to sign in again in a popup. The normal
+ * redirect to Google works there and shows the account chooser, so those devices use it.
+ */
+function isAppleTouchDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent;
+  return /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
 type Props = {
   /** ID token from Google's button: signs in without leaving the page. */
   onCredential: (credential: string) => void;
@@ -53,7 +64,7 @@ export function GoogleIdentityButton({ onCredential, onRedirect, onError, busy =
   const containerRef = useRef<HTMLDivElement>(null);
   const credentialRef = useRef(onCredential);
   const errorRef = useRef(onError);
-  const [failed, setFailed] = useState(!env.googleClientId);
+  const [failed, setFailed] = useState(() => !env.googleClientId || isAppleTouchDevice());
   const [ready, setReady] = useState(false);
   const locale = i18n.resolvedLanguage ?? 'en';
 
@@ -63,7 +74,7 @@ export function GoogleIdentityButton({ onCredential, onRedirect, onError, busy =
   }, [onCredential, onError]);
 
   useEffect(() => {
-    if (!env.googleClientId) return;
+    if (failed) return;
     let cancelled = false;
     const container = containerRef.current;
 
@@ -128,7 +139,7 @@ export function GoogleIdentityButton({ onCredential, onRedirect, onError, busy =
     };
   }, [locale]);
 
-  if (failed) return <GoogleButton onClick={onRedirect} disabled={busy} />;
+  if (failed) return <GoogleButton onClick={onRedirect} disabled={busy} variant="light" />;
 
   return (
     <div className="relative">
