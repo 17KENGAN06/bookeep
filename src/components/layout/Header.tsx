@@ -15,6 +15,7 @@ import { scrollToPageTop } from '@/utils/scroll';
 const links = [
   { to: '/', key: 'nav.home' },
   { to: '/books', key: 'nav.books' },
+  { to: '/articles', key: 'nav.articles' },
   { to: '/library', key: 'nav.library' },
   { to: '/vocabulary', key: 'nav.vocabulary' },
   { to: '/subscribe', key: 'nav.subscribe' },

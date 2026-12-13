@@ -46,6 +46,9 @@ export function Footer() {
                 <Link to="/books" className={linkClass}>
                   {t('nav.books')}
                 </Link>
+                <Link to="/articles" className={linkClass}>
+                  {t('nav.articles')}
+                </Link>
                 <Link to="/library" className={linkClass}>
                   {t('nav.library')}
                 </Link>

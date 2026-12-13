@@ -144,8 +144,8 @@ export function blocksToHtml(blocks: Block[]): string {
 export function wordCount(blocks: Block[]) {
   const text = blocks
     .map((block) => {
-      if (block.type === 'h2' || block.type === 'h3') return block.text;
-      if (block.type === 'ul' || block.type === 'ol') return block.items.map(inlineToText).join(' ');
+      if ('text' in block) return block.text;
+      if ('items' in block) return block.items.map(inlineToText).join(' ');
       return inlineToText(block.children);
     })
     .join(' ');

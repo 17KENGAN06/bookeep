@@ -19,6 +19,7 @@
     "primary": "Navigation principale",
     "home": "Accueil",
     "books": "Livres",
+    "articles": "Articles",
     "about": "À propos",
     "contact": "Contact",
     "privacy": "Confidentialité",
@@ -959,5 +960,21 @@
       "action": "Expliquer simplement + exemple",
       "failed": "Impossible d'obtenir une explication. Réessayez un peu plus tard."
     }
+  },
+  "articles": {
+    "eyebrow": "Articles",
+    "title": "Sur la lecture",
+    "lead": "Des articles courts et pratiques pour apprendre l’anglais en lisant : choisir son niveau, lire sans s’arrêter à chaque mot et garder l’habitude.",
+    "readMore": "Lire l’article",
+    "minutes": "{{count}} min de lecture",
+    "inEnglish": "Cet article n’est pas encore traduit, il est donc affiché en anglais.",
+    "back": "Tous les articles",
+    "more": "Autres articles",
+    "contents": "Sur cette page",
+    "ctaTitle": "Essayez avec un vrai livre",
+    "ctaText": "Chaque livre du catalogue a un extrait gratuit. Choisissez votre niveau et lisez les premières pages.",
+    "ctaButton": "Ouvrir le catalogue",
+    "notFound": "Article introuvable",
+    "notFoundText": "Cet article n’existe pas ou a été déplacé."
   }
 }

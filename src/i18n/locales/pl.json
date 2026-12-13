@@ -19,6 +19,7 @@
     "primary": "Główna nawigacja",
     "home": "Start",
     "books": "Książki",
+    "articles": "Artykuły",
     "about": "O nas",
     "contact": "Kontakt",
     "privacy": "Prywatność",
@@ -1007,5 +1008,21 @@
       "action": "Wyjaśnij prosto + przykład",
       "failed": "Nie udało się pobrać wyjaśnienia. Spróbuj za chwilę."
     }
+  },
+  "articles": {
+    "eyebrow": "Artykuły",
+    "title": "O czytaniu",
+    "lead": "Krótkie, praktyczne artykuły o nauce angielskiego przez czytanie: jak wybrać poziom, jak czytać bez zatrzymywania się na każdym słowie i jak utrzymać nawyk.",
+    "readMore": "Przeczytaj artykuł",
+    "minutes": "{{count}} min czytania",
+    "inEnglish": "Ten artykuł nie jest jeszcze przetłumaczony, dlatego jest po angielsku.",
+    "back": "Wszystkie artykuły",
+    "more": "Więcej artykułów",
+    "contents": "Na tej stronie",
+    "ctaTitle": "Sprawdź na prawdziwej książce",
+    "ctaText": "Każda książka w katalogu ma darmowy fragment. Wybierz swój poziom i przeczytaj pierwsze strony.",
+    "ctaButton": "Otwórz katalog",
+    "notFound": "Nie znaleziono artykułu",
+    "notFoundText": "Ten artykuł nie istnieje lub został przeniesiony."
   }
 }

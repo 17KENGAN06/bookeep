@@ -3,6 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
 import { getSiteUrl } from '@/config/site';
 import {
+  articleAlternates,
+  articleJsonLd,
+  articlePath,
+  articleSeoTitle,
   bookJsonLd,
   bookSeoText,
   hreflangAlternates,
@@ -16,6 +20,7 @@ import {
   SITE_NAME,
   toSeoLanguage,
   truncateMeta,
+  type SeoArticle,
   type SeoBook,
 } from '@/seo/shared';
 
@@ -26,6 +31,10 @@ type DocumentTitleProps = {
   noindex?: boolean;
   /** On a book page: gives it the book title template and Book structured data. */
   book?: SeoBook;
+  /** On an article page: canonical in the article's language, hreflang for its translations, Article data. */
+  article?: SeoArticle;
+  /** Extra structured data for this page (for example a list of articles). */
+  jsonLd?: object | null;
 };
 
 function setMeta(attr: 'name' | 'property', key: string, content: string | null) {
@@ -92,23 +101,29 @@ function setPageJsonLd(pathname: string, data: object | null) {
   document.head.appendChild(el);
 }
 
-export function DocumentTitle({ title, description, image, noindex = false, book }: DocumentTitleProps) {
+export function DocumentTitle({ title, description, image, noindex = false, book, article, jsonLd }: DocumentTitleProps) {
   const { i18n } = useTranslation();
   const { pathname } = useLocation();
   const language = toSeoLanguage(i18n.resolvedLanguage);
   const bookKey = book ? JSON.stringify(book) : '';
+  const articleKey = article ? JSON.stringify(article) : '';
+  const jsonLdKey = jsonLd ? JSON.stringify(jsonLd) : '';
 
   useEffect(() => {
     const origin = getSiteUrl();
     const copy = SEO_COPY[language];
     const pageKey = noindex ? null : pageKeyForPath(pathname);
     const seoBook = bookKey ? (JSON.parse(bookKey) as SeoBook) : null;
+    const seoArticle = articleKey && !noindex ? (JSON.parse(articleKey) as SeoArticle) : null;
 
     let pageTitle: string;
     let pageDescription: string;
     if (pageKey) {
       pageTitle = copy.pages[pageKey].title;
       pageDescription = copy.pages[pageKey].description;
+    } else if (seoArticle) {
+      pageTitle = articleSeoTitle(seoArticle);
+      pageDescription = truncateMeta(seoArticle.description);
     } else if (seoBook && !noindex) {
       const text = bookSeoText(seoBook, language);
       pageTitle = text.title;
@@ -118,7 +133,11 @@ export function DocumentTitle({ title, description, image, noindex = false, book
       pageDescription = truncateMeta(description?.trim() || copy.pages.home.description);
     }
 
-    const canonical = noindex ? `${origin}${pathname}` : localizedUrl(origin, pathname, language);
+    const canonical = noindex
+      ? `${origin}${pathname}`
+      : seoArticle
+        ? localizedUrl(origin, articlePath(seoArticle.slug), seoArticle.language)
+        : localizedUrl(origin, pathname, language);
     const ownImage = image?.startsWith('http') ? image : null;
     const shareImage = ownImage ?? `${origin}${OG_IMAGE_PATH}`;
 
@@ -129,9 +148,11 @@ export function DocumentTitle({ title, description, image, noindex = false, book
     setMeta('name', 'keywords', copy.keywords);
     setMeta('name', 'robots', noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large');
     setCanonical(canonical);
-    setAlternates(noindex ? [] : hreflangAlternates(origin, pathname));
+    setAlternates(noindex ? [] : seoArticle ? articleAlternates(origin, seoArticle) : hreflangAlternates(origin, pathname));
 
-    setMeta('property', 'og:type', seoBook ? 'book' : 'website');
+    setMeta('property', 'og:type', seoArticle ? 'article' : seoBook ? 'book' : 'website');
+    setMeta('property', 'article:published_time', seoArticle ? seoArticle.published : null);
+    setMeta('property', 'article:modified_time', seoArticle ? seoArticle.updated : null);
     setMeta('property', 'og:site_name', SITE_NAME);
     setMeta('property', 'og:title', pageTitle);
     setMeta('property', 'og:description', pageDescription);
@@ -140,15 +161,24 @@ export function DocumentTitle({ title, description, image, noindex = false, book
     setMeta('property', 'og:image:alt', pageTitle);
     setMeta('property', 'og:image:width', ownImage ? null : String(OG_IMAGE_SIZE.width));
     setMeta('property', 'og:image:height', ownImage ? null : String(OG_IMAGE_SIZE.height));
-    setOgLocales(language);
+    setOgLocales(seoArticle ? seoArticle.language : language);
 
     setMeta('name', 'twitter:card', 'summary_large_image');
     setMeta('name', 'twitter:title', pageTitle);
     setMeta('name', 'twitter:description', pageDescription);
     setMeta('name', 'twitter:image', shareImage);
 
-    setPageJsonLd(pathname, seoBook && !noindex ? bookJsonLd(origin, seoBook, language) : null);
-  }, [bookKey, description, image, language, noindex, pathname, title]);
+    const pageJsonLd = noindex
+      ? null
+      : seoArticle
+        ? articleJsonLd(origin, seoArticle, language)
+        : seoBook
+          ? bookJsonLd(origin, seoBook, language)
+          : jsonLdKey
+            ? (JSON.parse(jsonLdKey) as object)
+            : null;
+    setPageJsonLd(pathname, pageJsonLd);
+  }, [articleKey, bookKey, description, image, jsonLdKey, language, noindex, pathname, title]);
 
   return null;
 }

@@ -19,6 +19,7 @@
     "primary": "Primary navigation",
     "home": "Home",
     "books": "Books",
+    "articles": "Articles",
     "about": "About",
     "contact": "Contact",
     "privacy": "Privacy",
@@ -1009,5 +1010,21 @@
       "action": "Explain simply + example",
       "failed": "Couldn't get an explanation. Try again a little later."
     }
+  },
+  "articles": {
+    "eyebrow": "Articles",
+    "title": "Reading notes",
+    "lead": "Short, practical articles on learning English by reading: how to choose a level, how to read without stopping on every word and how to keep the habit.",
+    "readMore": "Read the article",
+    "minutes": "{{count}} min read",
+    "inEnglish": "This article is not translated yet, so it is shown in English.",
+    "back": "All articles",
+    "more": "More articles",
+    "contents": "On this page",
+    "ctaTitle": "Try it on a real book",
+    "ctaText": "Every book in the catalog has a free preview. Pick your level and read the first pages.",
+    "ctaButton": "Open the catalog",
+    "notFound": "Article not found",
+    "notFoundText": "This article does not exist or has moved."
   }
 }

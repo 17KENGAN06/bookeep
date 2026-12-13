@@ -19,6 +19,7 @@
     "primary": "Hauptnavigation",
     "home": "Start",
     "books": "Bücher",
+    "articles": "Artikel",
     "about": "Über uns",
     "contact": "Kontakt",
     "privacy": "Datenschutz",
@@ -959,5 +960,21 @@
       "action": "Einfach erklären + Beispiel",
       "failed": "Keine Erklärung erhalten. Versuche es gleich noch einmal."
     }
+  },
+  "articles": {
+    "eyebrow": "Artikel",
+    "title": "Übers Lesen",
+    "lead": "Kurze, praktische Artikel zum Englischlernen durch Lesen: wie du dein Niveau wählst, ohne Halt bei jedem Wort liest und dranbleibst.",
+    "readMore": "Artikel lesen",
+    "minutes": "{{count}} Min. Lesezeit",
+    "inEnglish": "Dieser Artikel ist noch nicht übersetzt und wird deshalb auf Englisch angezeigt.",
+    "back": "Alle Artikel",
+    "more": "Weitere Artikel",
+    "contents": "Auf dieser Seite",
+    "ctaTitle": "Probier es mit einem echten Buch",
+    "ctaText": "Jedes Buch im Katalog hat eine kostenlose Leseprobe. Wähle dein Niveau und lies die ersten Seiten.",
+    "ctaButton": "Katalog öffnen",
+    "notFound": "Artikel nicht gefunden",
+    "notFoundText": "Diesen Artikel gibt es nicht oder er wurde verschoben."
   }
 }

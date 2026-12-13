@@ -27,12 +27,13 @@ export const OG_LOCALES: Record<SeoLanguage, string> = {
   es: 'es_ES',
 };
 
-export type SeoPageKey = 'home' | 'books' | 'about' | 'contact' | 'privacy' | 'subscribe';
+export type SeoPageKey = 'home' | 'books' | 'articles' | 'about' | 'contact' | 'privacy' | 'subscribe';
 
 /** Public, indexable pages with their own copy. Order is the sitemap order. */
 export const SEO_PAGES: { path: string; key: SeoPageKey; changefreq: string; priority: string }[] = [
   { path: '/', key: 'home', changefreq: 'weekly', priority: '1.0' },
   { path: '/books', key: 'books', changefreq: 'daily', priority: '0.9' },
+  { path: '/articles', key: 'articles', changefreq: 'weekly', priority: '0.8' },
   { path: '/about', key: 'about', changefreq: 'monthly', priority: '0.7' },
   { path: '/subscribe', key: 'subscribe', changefreq: 'monthly', priority: '0.6' },
   { path: '/contact', key: 'contact', changefreq: 'yearly', priority: '0.5' },
@@ -51,6 +52,8 @@ type SeoCopy = {
   bookDescription: (title: string, language: string, level: string) => string;
   /** Breadcrumb label for the catalog. */
   catalog: string;
+  /** Breadcrumb label for the articles list. */
+  articlesLabel: string;
 };
 
 export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
@@ -86,6 +89,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Full access to every adapted English book on Bookeep. Read whole books online at A2–B1 level, with reading goals and progress.',
       },
+      articles: {
+        title: 'Articles on learning English by reading · Bookeep',
+        description:
+          'Practical notes on reading in English at A2–B1: choosing a level, building a habit and learning from adapted books.',
+      },
     },
     keywords:
       'adapted books, graded readers, English books for learners, learn English by reading, A2, B1, read online, Bookeep',
@@ -94,6 +102,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: an adapted ${language} edition for ${level} learners. Read a free preview online on Bookeep.`,
     catalog: 'Books',
+    articlesLabel: 'Articles',
   },
   fi: {
     pages: {
@@ -127,6 +136,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Kaikki Bookeepin mukautetut englanninkieliset kirjat. Lue kokonaisia kirjoja verkossa A2–B1-tasolla lukutavoitteiden ja edistymisen kanssa.',
       },
+      articles: {
+        title: 'Artikkeleita englannin oppimisesta lukemalla · Bookeep',
+        description:
+          'Käytännön vinkkejä englanniksi lukemiseen A2–B1-tasolla: tason valinta, lukutottumus ja oppiminen mukautetuista kirjoista.',
+      },
     },
     keywords:
       'mukautetut kirjat, englanninkieliset kirjat, englannin kielen oppiminen, helppolukuiset kirjat, A2, B1, lue verkossa, Bookeep',
@@ -135,6 +149,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: mukautettu ${language} laitos ${level}-tason lukijoille. Lue ilmainen näyte verkossa Bookeepissa.`,
     catalog: 'Kirjat',
+    articlesLabel: 'Artikkelit',
   },
   uk: {
     pages: {
@@ -168,6 +183,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Повний доступ до всіх адаптованих книг англійською на Bookeep. Читайте книги повністю онлайн на рівні A2–B1 з цілями читання.',
       },
+      articles: {
+        title: 'Статті про вивчення англійської через читання · Bookeep',
+        description:
+          'Практичні поради про читання англійською на рівні A2–B1: як обрати рівень, виробити звичку та вчитися з адаптованих книг.',
+      },
     },
     keywords:
       'адаптовані книги, книги англійською для початківців, англійська мова, читання англійською, A2, B1, читати онлайн, Bookeep',
@@ -176,6 +196,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: адаптоване видання ${language} для рівня ${level}. Безкоштовний уривок онлайн на Bookeep.`,
     catalog: 'Книги',
+    articlesLabel: 'Статті',
   },
   ru: {
     pages: {
@@ -209,6 +230,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Полный доступ ко всем адаптированным книгам на английском в Bookeep. Читайте книги целиком онлайн на уровне A2–B1 с целями чтения.',
       },
+      articles: {
+        title: 'Статьи об изучении английского через чтение · Bookeep',
+        description:
+          'Практические советы о чтении на английском на уровне A2–B1: как выбрать уровень, выработать привычку и учиться по адаптированным книгам.',
+      },
     },
     keywords:
       'адаптированные книги, книги на английском для начинающих, английский язык, чтение на английском, A2, B1, читать онлайн, Bookeep',
@@ -217,6 +243,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: адаптированное издание на ${language} для уровня ${level}. Бесплатный отрывок онлайн на Bookeep.`,
     catalog: 'Книги',
+    articlesLabel: 'Статьи',
   },
   pl: {
     pages: {
@@ -250,6 +277,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Pełny dostęp do wszystkich adaptowanych książek po angielsku w Bookeep. Czytaj całe książki online na poziomie A2–B1 z celami czytelniczymi.',
       },
+      articles: {
+        title: 'Artykuły o nauce angielskiego przez czytanie · Bookeep',
+        description:
+          'Praktyczne wskazówki o czytaniu po angielsku na poziomie A2–B1: wybór poziomu, nawyk czytania i nauka z adaptowanych książek.',
+      },
     },
     keywords:
       'adaptowane książki, książki po angielsku dla początkujących, nauka angielskiego, czytanie po angielsku, A2, B1, czytaj online, Bookeep',
@@ -258,6 +290,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: adaptowane wydanie ${language} dla poziomu ${level}. Darmowy fragment online w Bookeep.`,
     catalog: 'Książki',
+    articlesLabel: 'Artykuły',
   },
   de: {
     pages: {
@@ -291,6 +324,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Voller Zugang zu allen vereinfachten Büchern auf Englisch bei Bookeep. Ganze Bücher online lesen auf Niveau A2–B1, mit Lesezielen.',
       },
+      articles: {
+        title: 'Artikel: Englisch lernen durch Lesen · Bookeep',
+        description:
+          'Praktische Tipps zum Lesen auf Englisch auf Niveau A2–B1: das passende Niveau wählen, eine Lesegewohnheit aufbauen, mit vereinfachten Büchern lernen.',
+      },
     },
     keywords:
       'vereinfachte Bücher, Lektüre für Sprachlernende, Englisch lesen, Englisch lernen, englische Bücher, A2, B1, online lesen, Bookeep',
@@ -299,6 +337,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: vereinfachte Ausgabe auf ${language} für Niveau ${level}. Kostenlose Leseprobe online bei Bookeep.`,
     catalog: 'Bücher',
+    articlesLabel: 'Artikel',
   },
   fr: {
     pages: {
@@ -332,6 +371,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Accès complet à tous les livres adaptés en anglais sur Bookeep. Lisez des livres entiers en ligne au niveau A2–B1, avec des objectifs de lecture.',
       },
+      articles: {
+        title: 'Articles : apprendre l’anglais en lisant · Bookeep',
+        description:
+          'Conseils pratiques pour lire en anglais au niveau A2–B1 : choisir son niveau, prendre l’habitude de lire et apprendre avec des livres adaptés.',
+      },
     },
     keywords:
       'livres adaptés, lectures graduées, livres en anglais pour débutants, apprendre l’anglais, lire en anglais, A2, B1, lire en ligne, Bookeep',
@@ -340,6 +384,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title} : édition adaptée en ${language} pour le niveau ${level}. Extrait gratuit en ligne sur Bookeep.`,
     catalog: 'Livres',
+    articlesLabel: 'Articles',
   },
   it: {
     pages: {
@@ -373,6 +418,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Accesso completo a tutti i libri adattati in inglese su Bookeep. Leggi libri interi online al livello A2–B1, con obiettivi di lettura.',
       },
+      articles: {
+        title: 'Articoli: imparare l’inglese leggendo · Bookeep',
+        description:
+          'Consigli pratici per leggere in inglese al livello A2–B1: scegliere il livello, creare l’abitudine alla lettura e imparare con i libri adattati.',
+      },
     },
     keywords:
       'libri adattati, letture graduate, libri in inglese per principianti, imparare l’inglese, leggere in inglese, A2, B1, leggere online, Bookeep',
@@ -381,6 +431,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: edizione adattata in ${language} per il livello ${level}. Anteprima gratuita online su Bookeep.`,
     catalog: 'Libri',
+    articlesLabel: 'Articoli',
   },
   es: {
     pages: {
@@ -414,6 +465,11 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
         description:
           'Acceso completo a todos los libros adaptados en inglés de Bookeep. Lee libros completos online en nivel A2–B1, con objetivos de lectura.',
       },
+      articles: {
+        title: 'Artículos: aprender inglés leyendo · Bookeep',
+        description:
+          'Consejos prácticos para leer en inglés en nivel A2–B1: elegir el nivel, crear el hábito de lectura y aprender con libros adaptados.',
+      },
     },
     keywords:
       'libros adaptados, lecturas graduadas, libros en inglés para principiantes, aprender inglés, leer en inglés, A2, B1, leer online, Bookeep',
@@ -422,6 +478,7 @@ export const SEO_COPY: Record<SeoLanguage, SeoCopy> = {
     bookDescription: (title, language, level) =>
       `${title}: edición adaptada en ${language} para el nivel ${level}. Fragmento gratuito online en Bookeep.`,
     catalog: 'Libros',
+    articlesLabel: 'Artículos',
   },
 };
 
@@ -561,5 +618,94 @@ export function bookJsonLd(origin: string, book: SeoBook, language: SeoLanguage)
         ],
       },
     ],
+  };
+}
+
+/** An article as the head, structured data and sitemap need it (see src/content/articles). */
+export type SeoArticle = {
+  slug: string;
+  title: string;
+  description: string;
+  published: string;
+  updated: string;
+  /** The language the text is in. */
+  language: SeoLanguage;
+  /** Every language the article is written in. */
+  languages: SeoLanguage[];
+  words: number;
+};
+
+export function articlePath(slug: string) {
+  return `/articles/${slug}`;
+}
+
+/** hreflang links for an article: only the languages it is written in, English as x-default. */
+export function articleAlternates(origin: string, article: Pick<SeoArticle, 'slug' | 'languages'>) {
+  const path = articlePath(article.slug);
+  return [
+    ...article.languages.map((language) => ({ hreflang: language, href: localizedUrl(origin, path, language) })),
+    { hreflang: 'x-default', href: localizedUrl(origin, path, DEFAULT_SEO_LANGUAGE) },
+  ];
+}
+
+export function articleSeoTitle(article: Pick<SeoArticle, 'title'>) {
+  return `${article.title} · ${SITE_NAME}`;
+}
+
+export function articleJsonLd(origin: string, article: SeoArticle, siteLanguage: SeoLanguage) {
+  const url = localizedUrl(origin, articlePath(article.slug), article.language);
+  const listUrl = localizedUrl(origin, '/articles', siteLanguage);
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Article',
+        '@id': `${url}#article`,
+        headline: article.title,
+        description: article.description,
+        url,
+        mainEntityOfPage: url,
+        inLanguage: article.language,
+        datePublished: article.published,
+        dateModified: article.updated,
+        wordCount: article.words,
+        image: `${origin}${OG_IMAGE_PATH}`,
+        author: { '@id': `${origin}/#organization` },
+        publisher: { '@id': `${origin}/#organization` },
+        isPartOf: { '@id': `${origin}/#website` },
+        about: ['English language learning', 'Graded readers', 'Extensive reading'],
+      },
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: SITE_NAME, item: `${origin}/` },
+          { '@type': 'ListItem', position: 2, name: SEO_COPY[siteLanguage].articlesLabel, item: listUrl },
+          { '@type': 'ListItem', position: 3, name: article.title, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function articlesListJsonLd(origin: string, articles: SeoArticle[], language: SeoLanguage) {
+  const page = SEO_COPY[language].pages.articles;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: page.title,
+    description: page.description,
+    url: localizedUrl(origin, '/articles', language),
+    inLanguage: language,
+    isPartOf: { '@id': `${origin}/#website` },
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: articles.length,
+      itemListElement: articles.map((article, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        url: localizedUrl(origin, articlePath(article.slug), article.language),
+        name: article.title,
+      })),
+    },
   };
 }

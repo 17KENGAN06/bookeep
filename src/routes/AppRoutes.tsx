@@ -2,6 +2,8 @@ import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { AboutPage } from '@/pages/AboutPage';
+import { ArticlePage } from '@/pages/ArticlePage';
+import { ArticlesPage } from '@/pages/ArticlesPage';
 import { AuthCallbackPage } from '@/pages/AuthCallbackPage';
 import { BookDetailsPage } from '@/pages/BookDetailsPage';
 import { BooksPage } from '@/pages/BooksPage';
@@ -53,6 +55,8 @@ export function AppRoutes() {
           <Route path="/" element={<HomePage />} />
           <Route path="/books" element={<BooksPage />} />
           <Route path="/books/:slug" element={<BookDetailsPage />} />
+          <Route path="/articles" element={<ArticlesPage />} />
+          <Route path="/articles/:slug" element={<ArticlePage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/privacy" element={<PrivacyPage />} />

@@ -19,6 +19,7 @@
     "primary": "Päävalikko",
     "home": "Etusivu",
     "books": "Kirjat",
+    "articles": "Artikkelit",
     "about": "Tietoa",
     "contact": "Yhteystiedot",
     "privacy": "Tietosuoja",
@@ -959,5 +960,21 @@
       "action": "Selitä helposti + esimerkki",
       "failed": "Selitystä ei saatu. Yritä hetken päästä uudelleen."
     }
+  },
+  "articles": {
+    "eyebrow": "Artikkelit",
+    "title": "Lukemisesta",
+    "lead": "Lyhyitä, käytännöllisiä artikkeleita englannin oppimisesta lukemalla: miten valita taso, miten lukea pysähtymättä joka sanaan ja miten pitää tapa yllä.",
+    "readMore": "Lue artikkeli",
+    "minutes": "{{count}} min lukuaika",
+    "inEnglish": "Tätä artikkelia ei ole vielä käännetty, joten se näytetään englanniksi.",
+    "back": "Kaikki artikkelit",
+    "more": "Lisää artikkeleita",
+    "contents": "Tällä sivulla",
+    "ctaTitle": "Kokeile oikealla kirjalla",
+    "ctaText": "Jokaisesta luettelon kirjasta on ilmainen näyte. Valitse tasosi ja lue ensimmäiset sivut.",
+    "ctaButton": "Avaa luettelo",
+    "notFound": "Artikkelia ei löytynyt",
+    "notFoundText": "Artikkelia ei ole olemassa tai se on siirretty."
   }
 }

@@ -19,6 +19,7 @@
     "primary": "Navigazione principale",
     "home": "Home",
     "books": "Libri",
+    "articles": "Articoli",
     "about": "Chi siamo",
     "contact": "Contatti",
     "privacy": "Privacy",
@@ -959,5 +960,21 @@
       "action": "Spiega in modo semplice + esempio",
       "failed": "Spiegazione non disponibile. Riprova tra poco."
     }
+  },
+  "articles": {
+    "eyebrow": "Articoli",
+    "title": "Sulla lettura",
+    "lead": "Articoli brevi e pratici per imparare l’inglese leggendo: come scegliere il livello, come leggere senza fermarsi a ogni parola e come mantenere l’abitudine.",
+    "readMore": "Leggi l’articolo",
+    "minutes": "{{count}} min di lettura",
+    "inEnglish": "Questo articolo non è ancora tradotto, quindi è mostrato in inglese.",
+    "back": "Tutti gli articoli",
+    "more": "Altri articoli",
+    "contents": "In questa pagina",
+    "ctaTitle": "Provalo con un libro vero",
+    "ctaText": "Ogni libro del catalogo ha un’anteprima gratuita. Scegli il tuo livello e leggi le prime pagine.",
+    "ctaButton": "Apri il catalogo",
+    "notFound": "Articolo non trovato",
+    "notFoundText": "Questo articolo non esiste o è stato spostato."
   }
 }
