@@ -257,7 +257,7 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
   const [answer, setAnswer] = useState<Answer | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const [cardPos, setCardPos] = useState<{ top: number; left: number } | null>(null);
+  const [cardPos, setCardPos] = useState<{ top: number; left: number; maxHeight: number } | null>(null);
   const [isSheet, setIsSheet] = useState(false);
   const view = useVisualViewport();
   const zoomed = view.scale > 1.01;
@@ -574,27 +574,55 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
     }
     const card = cardRef.current;
     const rect = open.rect;
-    // The card grows when the translation or the vocabulary row opens: placed again on each
-    // change of size, so it never runs past the bottom of the screen.
+    // The card grows when the translation or the vocabulary row opens, so it is placed again on
+    // every change of its content. It never runs past the screen: below the words if it fits,
+    // else above them, else on the roomier side with its own scroll.
     const place = () => {
-      const height = card?.offsetHeight ?? 220;
+      const height = card ? card.scrollHeight + card.offsetHeight - card.clientHeight : 220;
       const width = Math.min(CARD_WIDTH, window.innerWidth - 32);
       const center = (rect.left + rect.right) / 2;
       const left = Math.min(Math.max(16, center - width / 2), window.innerWidth - width - 16);
+      const bottomEdge = window.innerHeight - 16;
       const below = rect.bottom + GAP;
-      const above = rect.top - GAP - height;
-      const room = window.innerHeight - 16;
-      const top =
-        below + height <= room ? below : above >= 16 ? above : Math.max(16, room - height);
-      setCardPos((current) => (current?.top === top && current.left === left ? current : { top, left }));
+      const roomBelow = bottomEdge - below;
+      const roomAbove = rect.top - GAP - 16;
+      let top: number;
+      let maxHeight: number;
+      if (height <= roomBelow) {
+        top = below;
+        maxHeight = roomBelow;
+      } else if (height <= roomAbove) {
+        top = rect.top - GAP - height;
+        maxHeight = roomAbove;
+      } else if (Math.max(roomBelow, roomAbove) >= 200) {
+        top = roomBelow >= roomAbove ? below : 16;
+        maxHeight = Math.max(roomBelow, roomAbove);
+      } else {
+        top = Math.max(16, bottomEdge - height);
+        maxHeight = bottomEdge - top;
+      }
+      setCardPos((current) =>
+        current?.top === top && current.left === left && current.maxHeight === maxHeight
+          ? current
+          : { top, left, maxHeight },
+      );
     };
     place();
-    if (!card || typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(place);
-    observer.observe(card);
+    if (!card) return;
+    const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
+    resize?.observe(card);
+    for (const child of Array.from(card.children)) resize?.observe(child);
+    const mutations = new MutationObserver(() => {
+      for (const child of Array.from(card.children)) resize?.observe(child);
+      place();
+    });
+    mutations.observe(card, { childList: true, subtree: true, characterData: true });
+    card.addEventListener('transitionend', place);
     window.addEventListener('resize', place);
     return () => {
-      observer.disconnect();
+      resize?.disconnect();
+      mutations.disconnect();
+      card.removeEventListener('transitionend', place);
       window.removeEventListener('resize', place);
     };
   }, [open, answer, zoomed]);
@@ -687,7 +715,7 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
           aria-modal="false"
           aria-label={t('reader.explain.title')}
           className={cn('explain-card', isSheet ? 'explain-card--sheet' : 'explain-card--pop')}
-          style={!isSheet && cardPos ? { top: cardPos.top, left: cardPos.left } : undefined}
+          style={!isSheet && cardPos ? { top: cardPos.top, left: cardPos.left, maxHeight: cardPos.maxHeight } : undefined}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
