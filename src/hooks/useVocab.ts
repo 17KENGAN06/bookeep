@@ -1,8 +1,10 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { fetchPublishedBooks } from '@/services/books';
 import { VocabNotReadyError, vocabBackend } from '@/services/vocab';
 import type { NewVocabCard, VocabCard, VocabFolder, VocabSet } from '@/types/vocab';
 import { schedule, type Grade } from '@/utils/srs';
+import { rememberBookLanguages, rememberCardLanguages } from '@/utils/vocabLanguage';
 
 /**
  * One shared copy of the account's vocabulary for the reader and the vocabulary pages.
@@ -38,7 +40,12 @@ async function load(owner: string, force = false) {
   setState({ owner, status: 'loading', ...(state.owner !== owner ? { folders: [], sets: [], cards: [] } : {}) });
   loading = vocabBackend()
     .load()
-    .then(({ folders, sets, cards }) => {
+    .then(async ({ folders, sets, cards }) => {
+      // Which language each saved word is in (English or Finnish book), for read-aloud.
+      await fetchPublishedBooks()
+        .then(rememberBookLanguages)
+        .catch(() => undefined);
+      rememberCardLanguages(cards);
       if (state.owner === owner) setState({ status: 'ready', folders, sets, cards });
     })
     .catch((error: unknown) => {
@@ -141,6 +148,7 @@ export const vocabActions = {
     const clean = cards.filter((card) => card.term.trim());
     if (!clean.length) return [];
     const created = await vocabBackend().createCards(setId, clean);
+    rememberCardLanguages(created);
     setState({ cards: [...state.cards, ...created], sets: touchSet(setId) });
     return created;
   },

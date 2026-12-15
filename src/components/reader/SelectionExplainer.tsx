@@ -68,6 +68,7 @@ type SelectionExplainerProps = {
 
 const LANGUAGE_LABEL: Record<BookLanguage, string> = {
   en: 'Simple English',
+  fi: 'Selkosuomi',
 };
 
 /** The sentence of the passage that holds the words (for "fill the gap" practice). */

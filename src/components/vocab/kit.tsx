@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import type { BookLanguage } from '@/types/book';
+import { termLanguage } from '@/utils/vocabLanguage';
 import { Check, RotateCcw, Volume2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { VocabCard } from '@/types/vocab';
 import { checkAnswer, type Verdict } from '@/utils/vocabAnswer';
 import { cn } from '@/utils/cn';
 
-/** Which side is shown as the question: the English word, or its translation. */
+/** Which side is shown as the question: the word, or its translation. */
 export type Direction = 'term' | 'definition';
 
 export type GameProps = {
@@ -54,17 +56,22 @@ export function optionsFor(card: VocabCard, cards: VocabCard[], pool: VocabCard[
   return shuffle([right, ...wrong]);
 }
 
-let cachedVoice: SpeechSynthesisVoice | null | undefined;
+const cachedVoices: Partial<Record<BookLanguage, SpeechSynthesisVoice | null>> = {};
 
-function englishVoice() {
-  if (cachedVoice !== undefined && cachedVoice) return cachedVoice;
+const VOICE_LANG: Record<BookLanguage, string> = { en: 'en-US', fi: 'fi-FI' };
+
+function voiceFor(language: BookLanguage) {
+  const cached = cachedVoices[language];
+  if (cached) return cached;
   const voices = window.speechSynthesis?.getVoices() ?? [];
-  cachedVoice =
-    voices.find((voice) => voice.lang === 'en-US' && /natural|google|samantha|aria|jenny/i.test(voice.name)) ??
-    voices.find((voice) => voice.lang === 'en-US') ??
-    voices.find((voice) => voice.lang.startsWith('en')) ??
+  const exact = VOICE_LANG[language];
+  const voice =
+    voices.find((item) => item.lang === exact && /natural|google|samantha|aria|jenny|satu|noora|selma/i.test(item.name)) ??
+    voices.find((item) => item.lang === exact) ??
+    voices.find((item) => item.lang.startsWith(language)) ??
     null;
-  return cachedVoice;
+  cachedVoices[language] = voice;
+  return voice;
 }
 
 export function canSpeak() {
@@ -75,10 +82,11 @@ export function speak(text: string, rate = 0.95) {
   if (!canSpeak()) return;
   const synth = window.speechSynthesis;
   synth.cancel();
+  const language = termLanguage(text);
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = 'en-US';
+  utterance.lang = VOICE_LANG[language];
   utterance.rate = rate;
-  const voice = englishVoice();
+  const voice = voiceFor(language);
   if (voice) utterance.voice = voice;
   synth.speak(utterance);
 }
