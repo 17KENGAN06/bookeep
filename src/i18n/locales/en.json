@@ -1140,14 +1140,17 @@
       "pause": "Pause listening",
       "end": "End call",
       "spoken": "Said by voice",
-      "note": "Browser voice. No corrections during the call; the conversation stays in the chat.",
+      "note": "Browser voice. Tips appear during the call, and the conversation stays in the chat.",
       "status": {
         "speaking": "Speaking… tap to cut in",
         "listening": "Listening… speak now",
         "thinking": "Thinking…",
         "paused": "Paused. Tap the mic to talk",
         "error": "Something went wrong"
-      }
+      },
+      "voice": "Voice",
+      "tips": "Tips",
+      "sayBetter": "Say it better"
     }
   }
 }

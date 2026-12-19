@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Volume2 } from 'lucide-react';
+import { Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { canSpeak, speakText } from '@/components/vocab/kit';
+import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
 import { PracticeError, type PracticeErrorCode, type PracticeResponse, type PracticeTurn } from '@/services/practice';
 import type { BookLanguage } from '@/types/book';
@@ -9,15 +9,41 @@ import { cn } from '@/utils/cn';
 
 type Status = 'speaking' | 'listening' | 'thinking' | 'paused' | 'error';
 
+/** After the last heard word, wait this long before treating the turn as finished. */
+const SILENCE_MS = 1700;
+/** The mic can still hear the tail of our own voice for a moment after it stops. */
+const ECHO_TAIL_MS = 900;
+/** How many "say it better" tips stay on screen during the call. */
+const TIPS_SHOWN = 3;
+
 /** A voice call is possible when the browser can both hear (speech recognition) and speak. */
 export function canCall() {
   return recognitionCtor() !== null && canSpeak();
 }
 
+function words(text: string) {
+  return text.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? [];
+}
+
+/** True when what the mic heard is just our own voice coming back from the speakers. */
+function isEcho(heard: string, spoken: string) {
+  const said = words(heard);
+  if (!said.length || !spoken) return false;
+  const ours = new Set(words(spoken));
+  const shared = said.filter((word) => ours.has(word)).length;
+  return shared / said.length >= 0.6;
+}
+
+type Tip = { id: number; said: string; better: string };
+
 /**
- * Voice call: the browser turns speech into text, the partner answers with a short text (no
- * correction block, so it costs little) and the browser reads it aloud. Then it listens again.
- * Every turn is also added to the chat, so the transcript stays after the call.
+ * Voice call. The browser turns speech into text, the partner answers with a short text plus a
+ * one-line "say it better" for the learner's words (cheap: no full correction), and the browser
+ * reads the answer aloud.
+ * - The mic stays on the whole call, so the learner can cut in while the partner talks.
+ * - A turn ends only after a pause; if the learner goes on talking while the answer is being
+ *   written, that answer is dropped and everything is sent again as one turn.
+ * Every turn is also added to the chat, so the transcript and tips stay after the call.
  */
 export function CallPanel({
   language,
@@ -33,168 +59,287 @@ export function CallPanel({
   /** The partner's last message, read aloud when the call starts. */
   firstLine: string | null;
   getHistory: () => PracticeTurn[];
-  ask: (history: PracticeTurn[], message: string) => Promise<PracticeResponse>;
-  onTurn: (said: string, reply: string) => void;
+  ask: (history: PracticeTurn[], message: string, signal: AbortSignal) => Promise<PracticeResponse>;
+  onTurn: (said: string, reply: string, better: string) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
-  const [status, setStatus] = useState<Status>('thinking');
+  const [status, setStatusState] = useState<Status>('thinking');
   const [heard, setHeard] = useState('');
   const [partner, setPartner] = useState(firstLine ?? '');
+  const [tips, setTips] = useState<Tip[]>([]);
   const [error, setError] = useState<PracticeErrorCode | 'mic_denied' | null>(null);
-  const alive = useRef(true);
-  const stopSpeech = useRef<(() => void) | null>(null);
-  const recognition = useRef<Recognition | null>(null);
-  const silentTries = useRef(0);
-  const lastSaid = useRef('');
+  const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => voicesFor(language));
+  const [voiceURI, setVoiceURI] = useState<string | null>(() => getVoicePref(language));
 
-  const stopAll = useCallback(() => {
+  const alive = useRef(true);
+  const status$ = useRef<Status>('thinking');
+  const setStatus = (next: Status) => {
+    status$.current = next;
+    setStatusState(next);
+  };
+
+  // Speech out.
+  const stopSpeech = useRef<(() => void) | null>(null);
+  const spoken = useRef('');
+  const spokeUntil = useRef(0);
+
+  // Speech in: one long-running recognition session, restarted whenever the browser ends it.
+  const engine = useRef<Recognition | null>(null);
+  const micOn = useRef(false);
+  const engineResults = useRef(0);
+  /** Results before this index belong to words already handled. */
+  const baseIndex = useRef(0);
+  /** Words of the current turn heard before (a restart, or a turn the learner went on with). */
+  const carried = useRef('');
+  const current = useRef('');
+  const silenceTimer = useRef(0);
+  const pending = useRef<AbortController | null>(null);
+  const lastSent = useRef('');
+  const tipId = useRef(0);
+
+  // Keep the voice list fresh: browsers load voices late.
+  useEffect(() => {
+    if (!canSpeak()) return;
+    const refresh = () => {
+      const list = voicesFor(language);
+      setVoices(list);
+      setVoiceURI((value) => value ?? getVoicePref(language) ?? list[0]?.voiceURI ?? null);
+    };
+    refresh();
+    window.speechSynthesis.addEventListener('voiceschanged', refresh);
+    return () => window.speechSynthesis.removeEventListener('voiceschanged', refresh);
+  }, [language]);
+
+  const quiet = useCallback(() => {
     stopSpeech.current?.();
     stopSpeech.current = null;
-    const engine = recognition.current;
-    recognition.current = null;
-    if (engine) {
-      engine.onresult = null;
-      engine.onend = null;
-      engine.onerror = null;
-      engine.abort();
+    if (spoken.current) spokeUntil.current = Date.now() + ECHO_TAIL_MS;
+  }, []);
+
+  const say = useCallback(
+    (text: string, asPartner = true) => {
+      if (!alive.current) return;
+      quiet();
+      spoken.current = text;
+      if (asPartner) setPartner(text);
+      setStatus('speaking');
+      stopSpeech.current = speakText(text, language, () => {
+        stopSpeech.current = null;
+        spokeUntil.current = Date.now() + ECHO_TAIL_MS;
+        if (alive.current && status$.current === 'speaking') setStatus(micOn.current ? 'listening' : 'paused');
+      });
+    },
+    [language, quiet],
+  );
+
+  const sendTurn = useCallback(
+    (text: string) => {
+      if (!alive.current) return;
+      pending.current?.abort();
+      const controller = new AbortController();
+      pending.current = controller;
+      lastSent.current = text;
+      setStatus('thinking');
+      setError(null);
+      ask(getHistory(), text, controller.signal)
+        .then((result) => {
+          if (!alive.current || pending.current !== controller) return;
+          pending.current = null;
+          carried.current = '';
+          current.current = '';
+          setHeard('');
+          const better = result.better?.trim() ?? '';
+          if (better) {
+            tipId.current += 1;
+            const tip = { id: tipId.current, said: text, better };
+            setTips((list) => [tip, ...list].slice(0, TIPS_SHOWN));
+          }
+          onTurn(text, result.reply, better);
+          say(result.reply);
+        })
+        .catch((reason: unknown) => {
+          if (!alive.current || pending.current !== controller) return;
+          pending.current = null;
+          setError(reason instanceof PracticeError ? reason.code : 'failed');
+          setStatus('error');
+        });
+    },
+    [ask, getHistory, onTurn, say],
+  );
+
+  const scheduleSend = useCallback(() => {
+    window.clearTimeout(silenceTimer.current);
+    silenceTimer.current = window.setTimeout(() => {
+      if (!alive.current || status$.current !== 'listening') return;
+      const text = [carried.current, current.current].filter(Boolean).join(' ').trim();
+      if (!text) return;
+      // Everything heard so far now belongs to this turn; if the learner goes on, it is added to it.
+      carried.current = text;
+      current.current = '';
+      baseIndex.current = engineResults.current;
+      sendTurn(text);
+    }, SILENCE_MS);
+  }, [sendTurn]);
+
+  const startEngine = useCallback(() => {
+    const Ctor = recognitionCtor();
+    if (!Ctor || !alive.current || !micOn.current || engine.current) return;
+    const rec = new Ctor();
+    rec.lang = language === 'fi' ? 'fi-FI' : 'en-US';
+    rec.continuous = true;
+    rec.interimResults = true;
+    baseIndex.current = 0;
+    engineResults.current = 0;
+    rec.onresult = (event) => {
+      engineResults.current = event.results.length;
+      let text = '';
+      for (let index = baseIndex.current; index < event.results.length; index += 1) text += ` ${event.results[index][0].transcript}`;
+      text = text.trim();
+      if (!text) return;
+
+      // Our own voice from the speakers: ignore it, and forget it so it never reaches a turn.
+      const echoWindow = status$.current === 'speaking' || Date.now() < spokeUntil.current;
+      if (echoWindow && isEcho(text, spoken.current)) {
+        baseIndex.current = event.results.length;
+        return;
+      }
+      // Cutting in: stop talking only for real words, not a cough.
+      if (status$.current === 'speaking' && words(text).length < 2) return;
+
+      if (status$.current === 'speaking') quiet();
+      if (status$.current === 'thinking') {
+        // The learner went on: drop the answer being written, the turn continues.
+        pending.current?.abort();
+        pending.current = null;
+      }
+      if (status$.current === 'error') setError(null);
+      if (status$.current !== 'listening') setStatus('listening');
+      current.current = text;
+      setHeard([carried.current, text].filter(Boolean).join(' '));
+      scheduleSend();
+    };
+    rec.onerror = (event) => {
+      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+        micOn.current = false;
+        setError('mic_denied');
+        setStatus('error');
+      }
+    };
+    rec.onend = () => {
+      if (engine.current === rec) engine.current = null;
+      // Browsers stop listening after a while; carry on while the call is open.
+      if (alive.current && micOn.current) {
+        if (current.current) {
+          carried.current = [carried.current, current.current].filter(Boolean).join(' ');
+          current.current = '';
+        }
+        window.setTimeout(startEngine, 150);
+      }
+    };
+    engine.current = rec;
+    try {
+      rec.start();
+    } catch {
+      engine.current = null;
+    }
+  }, [language, quiet, scheduleSend]);
+
+  const stopEngine = useCallback(() => {
+    micOn.current = false;
+    window.clearTimeout(silenceTimer.current);
+    const rec = engine.current;
+    engine.current = null;
+    if (rec) {
+      rec.onresult = null;
+      rec.onend = null;
+      rec.onerror = null;
+      rec.abort();
     }
   }, []);
 
-  // The three steps call each other, so they live in refs to avoid stale closures.
-  const listenRef = useRef<() => void>(() => undefined);
-  const thinkRef = useRef<(text: string) => void>(() => undefined);
-
-  const say = useCallback((text: string) => {
-    if (!alive.current) return;
-    stopAll();
-    setPartner(text);
-    setStatus('speaking');
-    stopSpeech.current = speakText(text, language, () => {
-      stopSpeech.current = null;
-      if (alive.current) listenRef.current();
-    });
-  }, [language, stopAll]);
-
-  listenRef.current = () => {
-    if (!alive.current) return;
-    const Ctor = recognitionCtor();
-    if (!Ctor) return;
-    stopAll();
-    setHeard('');
-    setStatus('listening');
-    const engine = new Ctor();
-    engine.lang = language === 'fi' ? 'fi-FI' : 'en-US';
-    engine.continuous = false;
-    engine.interimResults = true;
-    let text = '';
-    let denied = false;
-    engine.onresult = (event) => {
-      let next = '';
-      for (let index = 0; index < event.results.length; index += 1) next += event.results[index][0].transcript;
-      text = next.trim();
-      setHeard(text);
-    };
-    engine.onerror = (event) => {
-      if (event.error === 'not-allowed' || event.error === 'service-not-allowed') denied = true;
-    };
-    engine.onend = () => {
-      if (recognition.current !== engine || !alive.current) return;
-      recognition.current = null;
-      if (denied) {
-        setError('mic_denied');
-        setStatus('error');
-        return;
-      }
-      if (text) {
-        silentTries.current = 0;
-        thinkRef.current(text);
-        return;
-      }
-      // Nobody spoke: listen a couple more times, then wait for a tap.
-      silentTries.current += 1;
-      if (silentTries.current < 3) listenRef.current();
-      else setStatus('paused');
-    };
-    recognition.current = engine;
-    try {
-      engine.start();
-    } catch {
-      setStatus('paused');
-    }
-  };
-
-  thinkRef.current = (text: string) => {
-    if (!alive.current) return;
-    lastSaid.current = text;
-    setStatus('thinking');
-    setError(null);
-    const history = getHistory();
-    ask(history, text)
-      .then((result) => {
-        if (!alive.current) return;
-        onTurn(text, result.reply);
-        say(result.reply);
-      })
-      .catch((reason: unknown) => {
-        if (!alive.current || (reason instanceof DOMException && reason.name === 'AbortError')) return;
-        setError(reason instanceof PracticeError ? reason.code : 'failed');
-        setStatus('error');
-      });
-  };
-
-  // Start: read the partner's last line (the tap that opened the call lets the browser speak).
+  // Start: mic on, then read the partner's last line (the tap that opened the call lets it speak).
   useEffect(() => {
     alive.current = true;
+    micOn.current = true;
+    startEngine();
     if (firstLine) say(firstLine);
-    else listenRef.current();
+    else setStatus('listening');
     return () => {
       alive.current = false;
-      stopAll();
+      quiet();
+      stopEngine();
+      pending.current?.abort();
     };
-    // Runs once per call.
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleMic = () => {
-    if (status === 'listening') {
-      stopAll();
+    if (status === 'speaking') {
+      // Tap while the partner talks: cut in.
+      quiet();
+      setStatus(micOn.current ? 'listening' : 'paused');
+      return;
+    }
+    if (micOn.current) {
+      stopEngine();
       setStatus('paused');
-    } else if (status === 'speaking') {
-      // Tap while the partner talks: cut in and speak.
-      stopAll();
-      listenRef.current();
-    } else if (status === 'paused') {
-      silentTries.current = 0;
-      listenRef.current();
+    } else {
+      micOn.current = true;
+      startEngine();
+      setStatus('listening');
     }
   };
 
   const retry = () => {
-    if (error === 'mic_denied' || !lastSaid.current) {
-      setError(null);
-      listenRef.current();
-    } else {
-      thinkRef.current(lastSaid.current);
+    setError(null);
+    if (!micOn.current) {
+      micOn.current = true;
+      startEngine();
     }
+    if (error !== 'mic_denied' && lastSent.current) sendTurn(lastSent.current);
+    else setStatus('listening');
+  };
+
+  const chooseVoice = (uri: string) => {
+    setVoiceURI(uri);
+    setVoicePref(language, uri);
+    // Let the learner hear the new voice at once.
+    if (status !== 'thinking' && spoken.current) say(spoken.current, false);
   };
 
   const end = () => {
     alive.current = false;
-    stopAll();
+    quiet();
+    stopEngine();
+    pending.current?.abort();
     onClose();
   };
 
   return (
-    <div className="practice-call" role="dialog" aria-modal="true" aria-label={t('practice.call.title')}>
+    <div className="practice-call" role="dialog" aria-modal="true" aria-label={t('practice.call.title')} data-lenis-prevent>
       <p className="practice-label">{t('practice.call.title')}</p>
       <p className="mt-1 max-w-full truncate text-sm font-semibold text-ink">{title}</p>
+
+      {voices.length > 1 ? (
+        <label className="practice-voice mt-3">
+          <Volume2 className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
+          <select value={voiceURI ?? ''} onChange={(event) => chooseVoice(event.target.value)} aria-label={t('practice.call.voice')}>
+            {voices.map((voice) => (
+              <option key={voice.voiceURI} value={voice.voiceURI}>
+                {voice.name.replace(/^(Microsoft|Google)\s+/, '').replace(/\s*Online\s*\(Natural\)/i, ' ✦')
+                  .replace(/\s+-\s+.*$/, '')} · {voice.lang}
+              </option>
+            ))}
+          </select>
+        </label>
+      ) : null}
 
       <button
         type="button"
         className={cn('practice-orb focus-ring', `is-${status}`)}
         onClick={toggleMic}
         disabled={status === 'thinking' || status === 'error'}
-        aria-label={t(status === 'listening' ? 'practice.call.pause' : 'practice.call.talk')}
+        aria-label={t(status !== 'speaking' && micOn.current ? 'practice.call.pause' : 'practice.call.talk')}
       >
         <span className="practice-orb-core">
           {status === 'paused' || status === 'error' ? (
@@ -210,15 +355,41 @@ export function CallPanel({
       </button>
 
       <p className="practice-call-status" aria-live="polite">
-        {status === 'error' ? t(error === 'mic_denied' ? 'practice.chat.micErrors.denied' : `practice.errors.${error ?? 'failed'}`) : t(`practice.call.status.${status}`)}
+        {status === 'error'
+          ? t(error === 'mic_denied' ? 'practice.chat.micErrors.denied' : `practice.errors.${error ?? 'failed'}`)
+          : t(`practice.call.status.${status}`)}
       </p>
 
       <div className="practice-call-captions">
         {partner ? <p className="practice-call-partner">{partner}</p> : null}
-        {status === 'listening' || (status === 'thinking' && heard) ? (
-          <p className="practice-call-you">{heard || '…'}</p>
-        ) : null}
+        {heard && (status === 'listening' || status === 'thinking') ? <p className="practice-call-you">{heard}</p> : null}
       </div>
+
+      {tips.length ? (
+        <ul className="practice-tips" aria-label={t('practice.call.tips')}>
+          {tips.map((tip, index) => (
+            <li key={tip.id} className={cn('practice-tip', index > 0 && 'is-old')}>
+              <div className="flex items-start gap-2">
+                <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+                <div className="min-w-0 flex-1 text-left">
+                  {index === 0 ? <p className="practice-label !text-accent">{t('practice.call.sayBetter')}</p> : null}
+                  <p className="practice-tip-text">{tip.better}</p>
+                  {index === 0 ? <p className="mt-0.5 truncate text-xs text-faint">{tip.said}</p> : null}
+                </div>
+                <button
+                  type="button"
+                  className="icon-btn icon-btn-sm shrink-0"
+                  onClick={() => say(tip.better, false)}
+                  aria-label={t('vocab.speak')}
+                  title={t('vocab.speak')}
+                >
+                  <Volume2 className="h-4 w-4" aria-hidden />
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
 
       <div className="mt-auto flex items-center gap-3 pt-6">
         {status === 'error' ? (

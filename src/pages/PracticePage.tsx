@@ -1,4 +1,14 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent, type SetStateAction } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type FormEvent,
+  type KeyboardEvent,
+  type SetStateAction,
+} from 'react';
 import {
   ArrowUp,
   Phone,
@@ -78,7 +88,9 @@ type Session = {
   messages: ChatMessage[];
 };
 
-type Setup = Pick<Session, 'language' | 'level' | 'topic'> & { bookSlug: string | null };
+type Setup = Pick<Session, 'language' | 'level' | 'topic'> & {
+  bookSlug: string | null;
+};
 
 const MAX_STORED = 80;
 const HISTORY_TURNS = 16;
@@ -122,7 +134,14 @@ export function PracticePage() {
 
   useEffect(() => {
     try {
-      if (session) localStorage.setItem(key, JSON.stringify({ ...session, messages: session.messages.slice(-MAX_STORED) }));
+      if (session)
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            ...session,
+            messages: session.messages.slice(-MAX_STORED),
+          }),
+        );
       else localStorage.removeItem(key);
     } catch {
       /* storage full or blocked: the chat still works for this visit */
@@ -151,19 +170,11 @@ export function PracticePage() {
 
 /* ── Setup ─────────────────────────────────────────────── */
 
-function SetupView({
-  setup,
-  setSetup,
-  onStart,
-}: {
-  setup: Setup;
-  setSetup: (next: Setup) => void;
-  onStart: (session: Session) => void;
-}) {
+function SetupView({ setup, setSetup, onStart }: { setup: Setup; setSetup: (next: Setup) => void; onStart: (session: Session) => void }) {
   const { t, i18n } = useTranslation();
   const { books, status } = useBooks();
   const languageBooks = useMemo(() => books.filter((book) => book.language === setup.language), [books, setup.language]);
-  const chosenBook = setup.topic === 'book' ? languageBooks.find((book) => book.slug === setup.bookSlug) ?? null : null;
+  const chosenBook = setup.topic === 'book' ? (languageBooks.find((book) => book.slug === setup.bookSlug) ?? null) : null;
   const canStart = setup.topic !== 'book' || Boolean(chosenBook);
 
   const pick = (topic: PracticeTopic, bookSlug: string | null = null) => setSetup({ ...setup, topic, bookSlug });
@@ -197,7 +208,14 @@ function SetupView({
                   role="radio"
                   aria-checked={setup.language === language}
                   className="seg-item"
-                  onClick={() => setSetup({ ...setup, language, bookSlug: null, topic: setup.topic === 'book' ? 'free' : setup.topic })}
+                  onClick={() =>
+                    setSetup({
+                      ...setup,
+                      language,
+                      bookSlug: null,
+                      topic: setup.topic === 'book' ? 'free' : setup.topic,
+                    })
+                  }
                 >
                   {language === 'en' ? 'English' : 'Suomi'}
                 </button>
@@ -297,7 +315,12 @@ function SetupView({
 function bookInfo(book: Book, uiLanguage: string) {
   const title = (book.language === 'fi' ? book.title_fi : book.title_en)?.trim() || book.title_original;
   const description = ((book.language === 'fi' ? book.description_fi : book.description_en) ?? book.description_en ?? '').trim();
-  return { slug: book.slug, title, description: description.slice(0, 900), label: getLocalizedTitle(book, uiLanguage) };
+  return {
+    slug: book.slug,
+    title,
+    description: description.slice(0, 900),
+    label: getLocalizedTitle(book, uiLanguage),
+  };
 }
 
 function TopicTile({
@@ -333,15 +356,7 @@ function TopicTile({
 
 /* ── Chat ──────────────────────────────────────────────── */
 
-function ChatView({
-  session,
-  setSession,
-  ui,
-}: {
-  session: Session;
-  setSession: Dispatch<SetStateAction<Session | null>>;
-  ui: UiLanguage;
-}) {
+function ChatView({ session, setSession, ui }: { session: Session; setSession: Dispatch<SetStateAction<Session | null>>; ui: UiLanguage }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
   // Voice input: what was typed before the mic was pressed stays, the spoken words go after it.
@@ -410,7 +425,12 @@ function ChatView({
         const result = await request([], '');
         if (signal.cancelled) return;
         setSession((current) =>
-          current && !current.messages.length ? { ...current, messages: [{ id: newId(), role: 'ai', text: result.reply }] } : current,
+          current && !current.messages.length
+            ? {
+                ...current,
+                messages: [{ id: newId(), role: 'ai', text: result.reply }],
+              }
+            : current,
         );
       } catch (error) {
         if (signal.cancelled || (error instanceof DOMException && error.name === 'AbortError')) return;
@@ -446,7 +466,10 @@ function ChatView({
     if (dictation.listening) dictation.cancel();
     const id = retryId ?? newId();
     const before = session.messages.filter((item) => item.id !== id);
-    setSession({ ...session, messages: [...before, { id, role: 'user', text: message }] });
+    setSession({
+      ...session,
+      messages: [...before, { id, role: 'user', text: message }],
+    });
     if (!retryId) setDraft('');
     setBusy(true);
     try {
@@ -456,7 +479,15 @@ function ChatView({
           ? {
               ...current,
               messages: [
-                ...current.messages.map((item) => (item.id === id ? { ...item, correction: result.correction, failed: undefined } : item)),
+                ...current.messages.map((item) =>
+                  item.id === id
+                    ? {
+                        ...item,
+                        correction: result.correction,
+                        failed: undefined,
+                      }
+                    : item,
+                ),
                 { id: newId(), role: 'ai', text: result.reply },
               ],
             }
@@ -466,7 +497,12 @@ function ChatView({
       if (error instanceof DOMException && error.name === 'AbortError') return;
       const code = error instanceof PracticeError ? error.code : 'failed';
       setSession((current) =>
-        current ? { ...current, messages: current.messages.map((item) => (item.id === id ? { ...item, failed: code } : item)) } : current,
+        current
+          ? {
+              ...current,
+              messages: current.messages.map((item) => (item.id === id ? { ...item, failed: code } : item)),
+            }
+          : current,
       );
     } finally {
       setBusy(false);
@@ -504,30 +540,47 @@ function ChatView({
   );
 
   const askVoice = useCallback(
-    (history: { role: 'user' | 'ai'; text: string }[], message: string) =>
-      sendPractice({
-        language: session.language,
-        ui,
-        level: session.level,
-        topic: session.topic,
-        bookTitle: session.book?.title,
-        bookDescription: session.book?.description,
-        history,
-        message,
-        mode: 'voice',
-      }),
+    (history: { role: 'user' | 'ai'; text: string }[], message: string, signal: AbortSignal) =>
+      sendPractice(
+        {
+          language: session.language,
+          ui,
+          level: session.level,
+          topic: session.topic,
+          bookTitle: session.book?.title,
+          bookDescription: session.book?.description,
+          history,
+          message,
+          mode: 'voice',
+        },
+        signal,
+      ),
     [session.language, session.level, session.topic, session.book, ui],
   );
 
   const addVoiceTurn = useCallback(
-    (said: string, reply: string) => {
+    (said: string, reply: string, better: string) => {
       setSession((current) =>
         current
           ? {
               ...current,
               messages: [
                 ...current.messages,
-                { id: newId(), role: 'user', text: said, voice: true },
+                {
+                  id: newId(),
+                  role: 'user',
+                  text: said,
+                  voice: true,
+                  correction: better
+                    ? {
+                        ok: false,
+                        corrected: said,
+                        natural: better,
+                        mistakes: [],
+                        note: '',
+                      }
+                    : undefined,
+                },
                 { id: newId(), role: 'ai', text: reply, voice: true },
               ],
             }
@@ -569,45 +622,50 @@ function ChatView({
               <span className="pill">{session.language === 'en' ? 'English' : 'Suomi'}</span>
               <span className="pill pill-accent">{session.level}</span>
               {userCount ? (
-                <span className="ml-1 hidden sm:inline">{t('practice.chat.stats', { count: userCount, mistakes: mistakesTotal })}</span>
+                <span className="ml-1 hidden sm:inline">
+                  {t('practice.chat.stats', {
+                    count: userCount,
+                    mistakes: mistakesTotal,
+                  })}
+                </span>
               ) : null}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
-          {callable && !confirmNew ? (
-            <button
-              type="button"
-              className="btn btn-sm btn-primary"
-              onClick={() => {
-                if (dictation.listening) dictation.cancel();
-                setCalling(true);
-              }}
-              disabled={busy || !session.messages.length}
-            >
-              <Phone className="h-4 w-4" aria-hidden />
-              <span className="max-sm:sr-only">{t('practice.call.start')}</span>
-            </button>
-          ) : null}
-          {confirmNew ? (
-            <div className="flex shrink-0 items-center gap-1.5">
-              <span className="hidden text-xs text-muted sm:inline">{t('practice.chat.confirmNew')}</span>
-              <button type="button" className="btn btn-sm btn-primary" onClick={restart}>
-                {t('practice.chat.newChat')}
+            {callable && !confirmNew ? (
+              <button
+                type="button"
+                className="btn btn-sm btn-primary"
+                onClick={() => {
+                  if (dictation.listening) dictation.cancel();
+                  setCalling(true);
+                }}
+                disabled={busy || !session.messages.length}
+              >
+                <Phone className="h-4 w-4" aria-hidden />
+                <span className="max-sm:sr-only">{t('practice.call.start')}</span>
               </button>
-              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirmNew(false)}>
-                {t('practice.chat.cancel')}
+            ) : null}
+            {confirmNew ? (
+              <div className="flex shrink-0 items-center gap-1.5">
+                <span className="hidden text-xs text-muted sm:inline">{t('practice.chat.confirmNew')}</span>
+                <button type="button" className="btn btn-sm btn-primary" onClick={restart}>
+                  {t('practice.chat.newChat')}
+                </button>
+                <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirmNew(false)}>
+                  {t('practice.chat.cancel')}
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="btn btn-sm btn-secondary shrink-0"
+                onClick={() => (session.messages.some((item) => item.role === 'user') ? setConfirmNew(true) : restart())}
+              >
+                <SquarePen className="h-4 w-4" aria-hidden />
+                <span className="max-sm:sr-only">{t('practice.chat.newChat')}</span>
               </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              className="btn btn-sm btn-secondary shrink-0"
-              onClick={() => (session.messages.some((item) => item.role === 'user') ? setConfirmNew(true) : restart())}
-            >
-              <SquarePen className="h-4 w-4" aria-hidden />
-              <span className="max-sm:sr-only">{t('practice.chat.newChat')}</span>
-            </button>
-          )}
+            )}
           </div>
         </header>
 
@@ -616,20 +674,35 @@ function ChatView({
             item.role === 'ai' ? (
               <div key={item.id} className="practice-ai-row">
                 <div className="practice-bubble practice-bubble--ai">{item.text}</div>
-                <SpeakButton text={item.text} className="practice-speak" />
+                <SpeakButton text={item.text} className="practice-speak" language={session.language} />
               </div>
             ) : (
               <div key={item.id} className="practice-turn">
                 <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>
-                  {item.voice ? <Mic className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px opacity-70" aria-label={t('practice.call.spoken')} /> : null}
+                  {item.voice ? (
+                    <Mic className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px opacity-70" aria-label={t('practice.call.spoken')} />
+                  ) : null}
                   {item.text}
                 </div>
-                {item.correction ? <CorrectionCard original={item.text} correction={item.correction} upperLevel={UPPER_LEVEL[session.level]} /> : null}
+                {item.correction ? (
+                  <CorrectionCard
+                    original={item.text}
+                    correction={item.correction}
+                    upperLevel={UPPER_LEVEL[session.level]}
+                    language={session.language}
+                    tipOnly={item.voice}
+                  />
+                ) : null}
                 {item.failed ? (
                   <p className="practice-error">
                     {t(`practice.errors.${item.failed}`)}
                     {item.failed !== 'subscription_required' && item.failed !== 'daily_limit' ? (
-                      <button type="button" className="text-link ml-2 inline-flex items-center gap-1" onClick={() => void send(item.text, item.id)} disabled={busy}>
+                      <button
+                        type="button"
+                        className="text-link ml-2 inline-flex items-center gap-1"
+                        onClick={() => void send(item.text, item.id)}
+                        disabled={busy}
+                      >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                         {t('practice.errors.retry')}
                       </button>
@@ -649,7 +722,11 @@ function ChatView({
           {openError ? (
             <p className="practice-error self-start">
               {t(`practice.errors.${openError}`)}
-              <button type="button" className="text-link ml-2 inline-flex items-center gap-1" onClick={() => void open({ cancelled: false })}>
+              <button
+                type="button"
+                className="text-link ml-2 inline-flex items-center gap-1"
+                onClick={() => void open({ cancelled: false })}
+              >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                 {t('practice.errors.retry')}
               </button>

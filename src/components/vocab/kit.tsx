@@ -56,33 +56,61 @@ export function optionsFor(card: VocabCard, cards: VocabCard[], pool: VocabCard[
   return shuffle([right, ...wrong]);
 }
 
-const cachedVoices: Partial<Record<BookLanguage, SpeechSynthesisVoice | null>> = {};
-
 const VOICE_LANG: Record<BookLanguage, string> = { en: 'en-US', fi: 'fi-FI' };
+const VOICE_PREF_KEY = 'bookeep_voice_';
 
+/** Voices the browser has for a language, best-sounding first. Empty until the browser loads them. */
+export function voicesFor(language: BookLanguage) {
+  if (!canSpeak()) return [];
+  const prefix = language === 'fi' ? 'fi' : 'en';
+  const nice = /natural|neural|online|google|samantha|aria|jenny|guy|satu|noora|selma|harri/i;
+  return window.speechSynthesis
+    .getVoices()
+    .filter((voice) => voice.lang.toLowerCase().replace('_', '-').startsWith(prefix))
+    .sort((a, b) => Number(nice.test(b.name)) - Number(nice.test(a.name)) || a.name.localeCompare(b.name));
+}
+
+export function getVoicePref(language: BookLanguage) {
+  try {
+    return localStorage.getItem(VOICE_PREF_KEY + language);
+  } catch {
+    return null;
+  }
+}
+
+export function setVoicePref(language: BookLanguage, voiceURI: string) {
+  try {
+    localStorage.setItem(VOICE_PREF_KEY + language, voiceURI);
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * The voice to use: the one the reader picked, otherwise the best available one, which is then
+ * remembered so the same voice is used every time (browsers list voices in changing order).
+ */
 function voiceFor(language: BookLanguage) {
-  const cached = cachedVoices[language];
-  if (cached) return cached;
-  const voices = window.speechSynthesis?.getVoices() ?? [];
+  const voices = voicesFor(language);
+  if (!voices.length) return null;
+  const wanted = getVoicePref(language);
+  const picked = voices.find((voice) => voice.voiceURI === wanted);
+  if (picked) return picked;
   const exact = VOICE_LANG[language];
-  const voice =
-    voices.find((item) => item.lang === exact && /natural|google|samantha|aria|jenny|satu|noora|selma/i.test(item.name)) ??
-    voices.find((item) => item.lang === exact) ??
-    voices.find((item) => item.lang.startsWith(language)) ??
-    null;
-  cachedVoices[language] = voice;
-  return voice;
+  const fallback = voices.find((voice) => voice.lang.replace('_', '-') === exact) ?? voices[0];
+  setVoicePref(language, fallback.voiceURI);
+  return fallback;
 }
 
 export function canSpeak() {
   return typeof window !== 'undefined' && 'speechSynthesis' in window;
 }
 
-export function speak(text: string, rate = 0.95) {
+export function speak(text: string, rate = 0.95, forced?: BookLanguage) {
   if (!canSpeak()) return;
   const synth = window.speechSynthesis;
   synth.cancel();
-  const language = termLanguage(text);
+  const language = forced ?? termLanguage(text);
   const utterance = new SpeechSynthesisUtterance(text);
   utterance.lang = VOICE_LANG[language];
   utterance.rate = rate;
@@ -126,7 +154,18 @@ export function speakText(text: string, language: BookLanguage, onEnd: () => voi
   };
 }
 
-export function SpeakButton({ text, className, size = 'sm' }: { text: string; className?: string; size?: 'sm' | 'md' }) {
+export function SpeakButton({
+  text,
+  className,
+  size = 'sm',
+  language,
+}: {
+  text: string;
+  className?: string;
+  size?: 'sm' | 'md';
+  /** Known language of the text; otherwise it is guessed. */
+  language?: BookLanguage;
+}) {
   const { t } = useTranslation();
   if (!canSpeak()) return null;
   return (
@@ -135,7 +174,7 @@ export function SpeakButton({ text, className, size = 'sm' }: { text: string; cl
       className={cn('icon-btn', size === 'sm' && 'icon-btn-sm', className)}
       onClick={(event) => {
         event.stopPropagation();
-        speak(text);
+        speak(text, 0.95, language);
       }}
       aria-label={t('vocab.speak')}
       title={t('vocab.speak')}

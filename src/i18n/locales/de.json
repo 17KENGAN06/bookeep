@@ -1090,14 +1090,17 @@
       "pause": "Pause",
       "end": "Auflegen",
       "spoken": "Gesprochen",
-      "note": "Browserstimme. Während des Anrufs keine Korrekturen, das Gespräch bleibt im Chat.",
+      "note": "Browserstimme. Tipps erscheinen während des Anrufs, das Gespräch bleibt im Chat.",
       "status": {
         "speaking": "Spricht… tippen zum Unterbrechen",
         "listening": "Ich höre zu… sprich jetzt",
         "thinking": "Denkt nach…",
         "paused": "Pause. Tippe auf das Mikrofon zum Sprechen",
         "error": "Etwas ist schiefgelaufen"
-      }
+      },
+      "voice": "Stimme",
+      "tips": "Tipps",
+      "sayBetter": "Besser gesagt"
     }
   }
 }

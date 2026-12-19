@@ -1090,14 +1090,17 @@
       "pause": "Pausa",
       "end": "Colgar",
       "spoken": "Dicho en voz alta",
-      "note": "Voz del navegador. Sin correcciones durante la llamada, la conversación queda en el chat.",
+      "note": "Voz del navegador. Los consejos aparecen durante la llamada y la conversación queda en el chat.",
       "status": {
         "speaking": "Hablando… toca para interrumpir",
         "listening": "Escuchando… habla",
         "thinking": "Pensando…",
         "paused": "En pausa. Toca el micrófono para hablar",
         "error": "Algo salió mal"
-      }
+      },
+      "voice": "Voz",
+      "tips": "Consejos",
+      "sayBetter": "Dilo mejor"
     }
   }
 }

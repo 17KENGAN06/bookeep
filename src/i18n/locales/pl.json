@@ -1138,14 +1138,17 @@
       "pause": "Pauza",
       "end": "Zakończ",
       "spoken": "Powiedziane głosem",
-      "note": "Głos przeglądarki. Podczas rozmowy bez poprawek, rozmowa zostanie w czacie.",
+      "note": "Głos przeglądarki. Podpowiedzi pojawiają się w trakcie rozmowy, a rozmowa zostaje w czacie.",
       "status": {
         "speaking": "Mówi… dotknij, aby przerwać",
         "listening": "Słucham… mów",
         "thinking": "Myśli…",
         "paused": "Pauza. Dotknij mikrofonu, aby mówić",
         "error": "Coś poszło nie tak"
-      }
+      },
+      "voice": "Głos",
+      "tips": "Podpowiedzi",
+      "sayBetter": "Powiedz to lepiej"
     }
   }
 }

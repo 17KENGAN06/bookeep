@@ -1090,14 +1090,17 @@
       "pause": "Tauko",
       "end": "Lopeta puhelu",
       "spoken": "Sanottu äänellä",
-      "note": "Selaimen ääni. Puhelun aikana ei korjauksia, keskustelu jää chattiin.",
+      "note": "Selaimen ääni. Vinkit näkyvät puhelun aikana, ja keskustelu jää chattiin.",
       "status": {
         "speaking": "Puhuu… napauta keskeyttääksesi",
         "listening": "Kuuntelen… puhu nyt",
         "thinking": "Miettii…",
         "paused": "Tauko. Napauta mikrofonia ja puhu",
         "error": "Jokin meni pieleen"
-      }
+      },
+      "voice": "Ääni",
+      "tips": "Vinkit",
+      "sayBetter": "Sano se paremmin"
     }
   }
 }

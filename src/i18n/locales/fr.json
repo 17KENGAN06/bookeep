@@ -1090,14 +1090,17 @@
       "pause": "Pause",
       "end": "Raccrocher",
       "spoken": "Dit à voix haute",
-      "note": "Voix du navigateur. Pas de corrections pendant l'appel, la conversation reste dans le chat.",
+      "note": "Voix du navigateur. Les astuces s'affichent pendant l'appel et la conversation reste dans le chat.",
       "status": {
         "speaking": "Parle… touche pour interrompre",
         "listening": "J'écoute… parle",
         "thinking": "Réfléchit…",
         "paused": "En pause. Touche le micro pour parler",
         "error": "Un problème est survenu"
-      }
+      },
+      "voice": "Voix",
+      "tips": "Astuces",
+      "sayBetter": "Pour mieux le dire"
     }
   }
 }

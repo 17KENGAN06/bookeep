@@ -3,6 +3,7 @@ import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SpeakButton } from '@/components/vocab/kit';
 import type { PracticeCorrection } from '@/services/practice';
+import type { BookLanguage } from '@/types/book';
 import { wordDiff } from '@/utils/wordDiff';
 
 /**
@@ -13,11 +14,16 @@ export function CorrectionCard({
   original,
   correction,
   upperLevel,
+  language,
+  tipOnly,
 }: {
   original: string;
   correction: PracticeCorrection;
   /** Level the suggestions are written at, shown as a badge (e.g. "B2"). */
   upperLevel?: string;
+  language?: BookLanguage;
+  /** Only the "say it better" part (tips from a voice call). */
+  tipOnly?: boolean;
 }) {
   const { t } = useTranslation();
   const changed = !correction.ok && correction.corrected.trim() !== original.trim();
@@ -36,7 +42,7 @@ export function CorrectionCard({
           </p>
           <div className="mt-1.5 flex items-start gap-2">
             <p className="practice-better-text flex-1">{correction.natural}</p>
-            <SpeakButton text={correction.natural} className="-mr-1 -mt-1 shrink-0" />
+            <SpeakButton text={correction.natural} className="-mr-1 -mt-1 shrink-0" language={language} />
           </div>
         </div>
       ) : null}
@@ -55,47 +61,49 @@ export function CorrectionCard({
         </div>
       ) : null}
 
-      <div className={correction.natural || phrases.length ? 'practice-fixes' : undefined}>
-        {correction.ok || !hasFixes ? (
-          <p className="flex items-center gap-2 font-semibold text-accent">
-            <Check className="h-4 w-4" aria-hidden />
-            {t('practice.correction.perfect')}
-          </p>
-        ) : (
-          <>
-            <p className="practice-label">{t('practice.correction.corrected')}</p>
-            {changed ? (
-              <p className="practice-diff mt-1">
-                {parts.map((part, index) =>
-                  part.type === 'same' ? (
-                    <span key={index}>{part.text}</span>
-                  ) : part.type === 'removed' ? (
-                    <del key={index}>{part.text}</del>
-                  ) : (
-                    <ins key={index}>{part.text}</ins>
-                  ),
-                )}
-              </p>
-            ) : null}
-            {correction.mistakes.length ? (
-              <ul className="mt-2 space-y-1">
-                {correction.mistakes.map((mistake, index) => (
-                  <li key={index} className="practice-mistake">
-                    <span className="practice-mistake-pair">
-                      <span className="practice-wrong">{mistake.wrong}</span>
-                      <ArrowRight className="h-3 w-3 shrink-0 text-faint" aria-hidden />
-                      <span className="practice-right">{mistake.right}</span>
-                    </span>
-                    {mistake.why ? <span className="text-muted">{mistake.why}</span> : null}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {correction.minor ? <p className="mt-1.5 text-[0.8125rem] text-faint">{correction.minor}</p> : null}
-          </>
-        )}
-        {correction.note ? <p className="mt-2 text-muted">{correction.note}</p> : null}
-      </div>
+      {tipOnly ? null : (
+        <div className={correction.natural || phrases.length ? 'practice-fixes' : undefined}>
+          {correction.ok || !hasFixes ? (
+            <p className="flex items-center gap-2 font-semibold text-accent">
+              <Check className="h-4 w-4" aria-hidden />
+              {t('practice.correction.perfect')}
+            </p>
+          ) : (
+            <>
+              <p className="practice-label">{t('practice.correction.corrected')}</p>
+              {changed ? (
+                <p className="practice-diff mt-1">
+                  {parts.map((part, index) =>
+                    part.type === 'same' ? (
+                      <span key={index}>{part.text}</span>
+                    ) : part.type === 'removed' ? (
+                      <del key={index}>{part.text}</del>
+                    ) : (
+                      <ins key={index}>{part.text}</ins>
+                    ),
+                  )}
+                </p>
+              ) : null}
+              {correction.mistakes.length ? (
+                <ul className="mt-2 space-y-1">
+                  {correction.mistakes.map((mistake, index) => (
+                    <li key={index} className="practice-mistake">
+                      <span className="practice-mistake-pair">
+                        <span className="practice-wrong">{mistake.wrong}</span>
+                        <ArrowRight className="h-3 w-3 shrink-0 text-faint" aria-hidden />
+                        <span className="practice-right">{mistake.right}</span>
+                      </span>
+                      {mistake.why ? <span className="text-muted">{mistake.why}</span> : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {correction.minor ? <p className="mt-1.5 text-[0.8125rem] text-faint">{correction.minor}</p> : null}
+            </>
+          )}
+          {correction.note ? <p className="mt-2 text-muted">{correction.note}</p> : null}
+        </div>
+      )}
     </div>
   );
 }

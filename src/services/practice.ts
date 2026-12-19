@@ -60,6 +60,8 @@ export type PracticeRequest = {
 
 export type PracticeResponse = {
   reply: string;
+  /** Voice call: the learner's words said better, to reuse straight away. */
+  better?: string;
   correction?: PracticeCorrection;
   remaining?: number;
 };
@@ -120,6 +122,7 @@ export async function sendPractice(request: PracticeRequest, signal?: AbortSigna
   if (typeof data.reply !== 'string' || !data.reply) throw new PracticeError('failed');
   return {
     reply: data.reply,
+    better: typeof data.better === 'string' ? data.better : undefined,
     correction: data.correction,
     remaining: typeof data.remaining === 'number' ? data.remaining : undefined,
   };
