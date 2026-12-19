@@ -168,8 +168,20 @@ export function CallPanel({
   const deaf = useRef(false);
   const startEngineRef = useRef<() => void>(() => undefined);
 
+  // iPhone/iPad only let recognition start right after a tap, so there it keeps running for the
+  // whole call and what it hears while the partner talks is simply skipped.
+  const keepEngine = useRef(needsServerVoice()).current;
+  const muted = useRef(false);
+  const everStarted = useRef(false);
+  const quickEnds = useRef<number[]>([]);
+
   const closeEars = () => {
     if (!halfDuplex) return;
+    if (keepEngine) {
+      muted.current = true;
+      window.clearTimeout(silenceTimer.current);
+      return;
+    }
     deaf.current = true;
     window.clearTimeout(silenceTimer.current);
     const rec = engine.current;
@@ -184,6 +196,16 @@ export function CallPanel({
   };
 
   const openEars = () => {
+    if (keepEngine) {
+      if (!muted.current) return;
+      muted.current = false;
+      // Whatever was heard while the partner spoke is not the learner's turn.
+      baseIndex.current = engineResults.current;
+      current.current = '';
+      listenSince.current = performance.now();
+      if (alive.current && micOn.current && !engine.current) startEngineRef.current();
+      return;
+    }
     if (!halfDuplex || !deaf.current) return;
     deaf.current = false;
     if (!alive.current) return;
@@ -320,8 +342,17 @@ export function CallPanel({
     rec.interimResults = true;
     baseIndex.current = 0;
     engineResults.current = 0;
+    let started = 0;
+    rec.onstart = () => {
+      started = Date.now();
+    };
     rec.onresult = (event) => {
       engineResults.current = event.results.length;
+      quickEnds.current = [];
+      if (muted.current) {
+        baseIndex.current = event.results.length;
+        return;
+      }
       let text = '';
       for (let index = baseIndex.current; index < event.results.length; index += 1) text += ` ${event.results[index][0].transcript}`;
       text = text.trim();
@@ -361,12 +392,28 @@ export function CallPanel({
       }
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         micOn.current = false;
+        if (everStarted.current) {
+          // It worked before: the browser only wants a tap to listen again.
+          if (status$.current !== 'speaking' && status$.current !== 'thinking') setStatus('paused');
+          return;
+        }
         setError('mic_denied');
         setStatus('error');
       }
     };
     rec.onend = () => {
       if (engine.current === rec) engine.current = null;
+      if (started) everStarted.current = true;
+      // Ends again and again at once without hearing anything: the browser won't listen without a
+      // tap. Show "tap to talk" instead of looking like it listens.
+      const now = Date.now();
+      quickEnds.current = [...quickEnds.current.filter((at) => now - at < 8000), now];
+      if (quickEnds.current.length >= 4 && alive.current && micOn.current) {
+        micOn.current = false;
+        quickEnds.current = [];
+        if (status$.current === 'listening') setStatus('paused');
+        return;
+      }
       // Browsers stop listening after a while; carry on while the call is open.
       if (alive.current && micOn.current) {
         if (current.current) {
@@ -405,7 +452,8 @@ export function CallPanel({
     const buffer = new MicBuffer();
     mic.current = buffer;
     // Phones open the mic after the partner's first line.
-    deaf.current = halfDuplex && Boolean(firstLine);
+    deaf.current = halfDuplex && !keepEngine && Boolean(firstLine);
+    if (keepEngine && firstLine) muted.current = true;
     if (!deaf.current) {
       startEngine();
       void buffer.start();
