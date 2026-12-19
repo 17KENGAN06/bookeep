@@ -1059,6 +1059,7 @@
       "daily_limit": "Das Tageslimit ist erreicht. Komm morgen wieder.",
       "not_configured": "Das Training ist noch nicht verfügbar.",
       "too_long": "Die Nachricht ist zu lang.",
+      "busy": "Die KI hat nicht rechtzeitig geantwortet. Versuch es noch einmal.",
       "failed": "Senden fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
       "retry": "Erneut versuchen"
     },

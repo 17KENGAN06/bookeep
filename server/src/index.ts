@@ -36,7 +36,7 @@ app.post('/api/auth/email-hook', express.raw({ type: '*/*', limit: '256kb' }), (
 
 // Writing practice chat and voice calls (subscribers only; checked inside). Registered before the
 // 32 kB parser: a call turn carries a short audio clip.
-app.post('/api/practice', express.json({ limit: '2mb' }), (req, res) => {
+app.post('/api/practice', express.json({ limit: '4mb' }), (req, res) => {
   void practiceHandler(req, res);
 });
 

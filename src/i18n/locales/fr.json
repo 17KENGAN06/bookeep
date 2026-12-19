@@ -1059,6 +1059,7 @@
       "daily_limit": "Limite du jour atteinte. Reviens demain.",
       "not_configured": "La pratique n'est pas encore disponible.",
       "too_long": "Le message est trop long.",
+      "busy": "L'IA n'a pas répondu à temps. Réessaie.",
       "failed": "Envoi impossible. Vérifie la connexion et réessaie.",
       "retry": "Réessayer"
     },

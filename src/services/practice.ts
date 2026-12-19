@@ -89,6 +89,8 @@ export type PracticeErrorCode =
   | 'daily_limit'
   | 'not_configured'
   | 'too_long'
+  /** The AI or our server didn't answer (the learner's internet is fine). */
+  | 'busy'
   | 'failed';
 
 export class PracticeError extends Error {
@@ -110,17 +112,31 @@ export async function sendPractice(request: PracticeRequest, signal?: AbortSigna
   if (!token && isSupabaseConfigured()) throw new PracticeError('auth_required');
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  let response: Response;
-  try {
-    response = await fetch(`${env.apiUrl}/api/practice`, {
+  const post = () =>
+    fetch(`${env.apiUrl}/api/practice`, {
       method: 'POST',
       headers,
       body: JSON.stringify(request),
       signal,
     });
+  let response: Response;
+  try {
+    response = await post();
+    // A dropped request or a hiccup on the server/AI side: one quiet retry before showing an error.
+    if (response.status >= 500 && response.status !== 503) {
+      await new Promise((resolve) => setTimeout(resolve, 400));
+      response = await post();
+    }
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new PracticeError('failed');
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 600));
+      if (signal?.aborted) throw error;
+      response = await post();
+    } catch (again) {
+      if (signal?.aborted) throw again;
+      throw new PracticeError(typeof navigator !== 'undefined' && navigator.onLine === false ? 'failed' : 'busy');
+    }
   }
 
   if (!response.ok) {
@@ -131,7 +147,7 @@ export async function sendPractice(request: PracticeRequest, signal?: AbortSigna
     if (response.status === 429) throw new PracticeError(code === 'daily_limit' ? 'daily_limit' : 'rate_limited');
     if (response.status === 503) throw new PracticeError('not_configured');
     if (code === 'too_long') throw new PracticeError('too_long');
-    throw new PracticeError('failed');
+    throw new PracticeError('busy');
   }
 
   const data = (await response.json()) as Partial<PracticeResponse>;

@@ -1059,6 +1059,7 @@
       "daily_limit": "Päivän raja on täynnä. Palaa huomenna.",
       "not_configured": "Harjoittelu ei ole vielä käytössä.",
       "too_long": "Viesti on liian pitkä.",
+      "busy": "Tekoäly ei vastannut ajoissa. Yritä uudelleen.",
       "failed": "Lähetys epäonnistui. Tarkista yhteys ja yritä uudelleen.",
       "retry": "Yritä uudelleen"
     },

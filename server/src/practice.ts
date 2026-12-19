@@ -557,19 +557,22 @@ export async function practiceHandler(req: Request, res: Response) {
         systemInstruction: basePrompt + translationNote,
         responseMimeType: 'application/json',
         responseJsonSchema: schema,
-        maxOutputTokens: voice || opening ? 512 : 2048,
+        // Thinking counts towards the limit, and a long "heard" needs room too.
+        maxOutputTokens: opening ? 512 : voice ? 1200 : 2048,
         thinkingConfig: { thinkingLevel: voice ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW },
       },
     };
-    const response = await ai.models.generateContent(request).catch((error: unknown) => {
+    const fallback = () =>
+      ai.models.generateContent({
+        ...request,
+        model: MODEL,
+        config: { ...request.config, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
+      });
+    let response = await ai.models.generateContent(request).catch((error: unknown) => {
       // The fast model refused (unknown name, no "minimal" level, overloaded): use the main model.
       if (voice && error instanceof ApiError && error.status !== 429) {
         console.warn('Voice model failed, using the main model', error.status, error.message);
-        return ai.models.generateContent({
-          ...request,
-          model: MODEL,
-          config: { ...request.config, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
-        });
+        return fallback();
       }
       throw error;
     });
@@ -579,18 +582,26 @@ export async function practiceHandler(req: Request, res: Response) {
       return;
     }
 
-    let data: Record<string, unknown>;
-    try {
-      data = JSON.parse(response.text ?? '') as Record<string, unknown>;
-    } catch {
+    const parse = (text: string | undefined) => {
+      try {
+        const value = JSON.parse(text ?? '') as Record<string, unknown>;
+        return str(value.reply, 2000) ? value : null;
+      } catch {
+        return null;
+      }
+    };
+    let data = parse(response.text);
+    if (!data && voice) {
+      // Cut-off or empty JSON now and then: one more try instead of an error in the middle of a call.
+      console.warn('Voice answer unreadable, trying again', response.candidates?.[0]?.finishReason);
+      response = await fallback();
+      data = parse(response.text);
+    }
+    if (!data) {
       res.status(502).json({ error: 'empty' });
       return;
     }
     const reply = str(data.reply, 2000);
-    if (!reply) {
-      res.status(502).json({ error: 'empty' });
-      return;
-    }
 
     const usage = response.usageMetadata;
     if (usage) {

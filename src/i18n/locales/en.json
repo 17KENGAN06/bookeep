@@ -1109,6 +1109,7 @@
       "daily_limit": "You've reached today's limit. Come back tomorrow.",
       "not_configured": "Practice isn't available yet.",
       "too_long": "The message is too long.",
+      "busy": "The AI didn't answer in time. Please try again.",
       "failed": "Couldn't send. Check the connection and try again.",
       "retry": "Try again"
     },

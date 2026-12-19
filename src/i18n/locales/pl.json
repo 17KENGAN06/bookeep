@@ -1107,6 +1107,7 @@
       "daily_limit": "Dzienny limit wyczerpany. Wróć jutro.",
       "not_configured": "Praktyka nie jest jeszcze dostępna.",
       "too_long": "Wiadomość jest za długa.",
+      "busy": "AI nie odpowiedziało na czas. Spróbuj ponownie.",
       "failed": "Nie udało się wysłać. Sprawdź połączenie i spróbuj ponownie.",
       "retry": "Spróbuj ponownie"
     },
