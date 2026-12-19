@@ -1161,7 +1161,13 @@
         "long": "Długa pauza"
       },
       "soundsNatural": "Brzmi naturalnie",
-      "youSaid": "Powiedziałeś:"
+      "youSaid": "Powiedziałeś:",
+      "styleLabel": "Tryb rozmowy",
+      "styles": {
+        "screen": "Ekran",
+        "walk": "Spacer"
+      },
+      "walkNote": "Tryb spaceru: bez podpowiedzi na ekranie. AI powie lepszą wersję na głos w swojej odpowiedzi."
     }
   },
   "coach": {

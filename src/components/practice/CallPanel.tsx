@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUp, Check, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
+import { ArrowUp, Check, Ellipsis, Footprints, Mic, MicOff, MonitorSmartphone, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
@@ -31,6 +31,18 @@ const PAUSES = {
 } as const;
 type Pause = keyof typeof PAUSES;
 const PAUSE_KEY = 'bookeep_call_pause';
+
+/** "screen": tips as cards on screen; "walk": the partner says the better version out loud. */
+export type CallStyle = 'screen' | 'walk';
+const STYLE_KEY = 'bookeep_call_mode';
+
+function readStyle(): CallStyle {
+  try {
+    return localStorage.getItem(STYLE_KEY) === 'walk' ? 'walk' : 'screen';
+  } catch {
+    return 'screen';
+  }
+}
 
 function readPause(): Pause {
   try {
@@ -105,7 +117,7 @@ export function CallPanel({
   /** A1–A2: the first line in the site language. */
   firstTranslation?: string;
   getHistory: () => PracticeTurn[];
-  ask: (history: PracticeTurn[], message: string, signal: AbortSignal, audio?: string) => Promise<PracticeResponse>;
+  ask: (history: PracticeTurn[], message: string, signal: AbortSignal, audio?: string, style?: CallStyle) => Promise<PracticeResponse>;
   onTurn: (said: string, reply: string, better: string, translation?: string) => void;
   onClose: () => void;
 }) {
@@ -158,6 +170,18 @@ export function CallPanel({
   const lastAudio = useRef<string | undefined>(undefined);
   // Phones: mic closed while the partner speaks.
   const halfDuplex = useRef(takesTurns()).current;
+
+  const [style, setStyleState] = useState<CallStyle>(readStyle);
+  const style$ = useRef(style);
+  const setStyle = (next: CallStyle) => {
+    style$.current = next;
+    setStyleState(next);
+    try {
+      localStorage.setItem(STYLE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const [pause, setPauseState] = useState<Pause>(readPause);
   const pause$ = useRef(pause);
@@ -281,7 +305,7 @@ export function CallPanel({
       lastAudio.current = audio;
       setStatus('thinking');
       setError(null);
-      askRef.current(getHistory(), text, controller.signal, audio)
+      askRef.current(getHistory(), text, controller.signal, audio, style$.current)
         .then((result) => {
           if (!alive.current || pending.current !== controller) return;
           pending.current = null;
@@ -551,6 +575,22 @@ export function CallPanel({
       <p className="practice-label">{t('practice.call.title')}</p>
       <p className="mt-1 max-w-full truncate text-sm font-semibold text-ink">{title}</p>
 
+      <div className="practice-call-style" role="radiogroup" aria-label={t('practice.call.styleLabel')}>
+        {(['screen', 'walk'] as CallStyle[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="radio"
+            aria-checked={style === key}
+            className={cn('practice-call-style-btn focus-ring', style === key && 'is-active')}
+            onClick={() => setStyle(key)}
+          >
+            {key === 'walk' ? <Footprints className="h-3.5 w-3.5" aria-hidden /> : <MonitorSmartphone className="h-3.5 w-3.5" aria-hidden />}
+            {t(`practice.call.styles.${key}`)}
+          </button>
+        ))}
+      </div>
+
       <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-2">
         <label className="practice-voice" title={t('practice.setup.target')}>
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
@@ -625,7 +665,9 @@ export function CallPanel({
         ) : null}
       </div>
 
-      {tips.length ? (
+      {style === 'walk' ? (
+        <p className="practice-call-walk-note">{t('practice.call.walkNote')}</p>
+      ) : tips.length ? (
         <ul className="practice-tips" aria-label={t('practice.call.tips')}>
           {tips.map((tip, index) => (
             <TipItem

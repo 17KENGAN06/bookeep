@@ -1113,7 +1113,13 @@
         "long": "Pause longue"
       },
       "soundsNatural": "C’est naturel",
-      "youSaid": "Vous avez dit :"
+      "youSaid": "Vous avez dit :",
+      "styleLabel": "Mode d'appel",
+      "styles": {
+        "screen": "Écran",
+        "walk": "Balade"
+      },
+      "walkNote": "Mode balade : pas de conseils à l'écran. L'IA dit la meilleure version à voix haute dans sa réponse."
     }
   },
   "coach": {

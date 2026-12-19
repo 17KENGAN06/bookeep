@@ -1113,7 +1113,13 @@
         "long": "Lange Pause"
       },
       "soundsNatural": "Klingt natürlich",
-      "youSaid": "Du hast gesagt:"
+      "youSaid": "Du hast gesagt:",
+      "styleLabel": "Anrufmodus",
+      "styles": {
+        "screen": "Bildschirm",
+        "walk": "Spaziergang"
+      },
+      "walkNote": "Spaziergang: keine Tipps auf dem Bildschirm. Die KI sagt die bessere Version laut in ihrer Antwort."
     }
   },
   "coach": {

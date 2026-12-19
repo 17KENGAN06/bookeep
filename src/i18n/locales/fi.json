@@ -1113,7 +1113,13 @@
         "long": "Pitkä tauko"
       },
       "soundsNatural": "Kuulostaa luontevalta",
-      "youSaid": "Sanoit:"
+      "youSaid": "Sanoit:",
+      "styleLabel": "Puhelutila",
+      "styles": {
+        "screen": "Näyttö",
+        "walk": "Kävely"
+      },
+      "walkNote": "Kävelytila: ei vinkkejä näytöllä. Tekoäly sanoo paremman version ääneen vastauksessaan."
     }
   },
   "coach": {

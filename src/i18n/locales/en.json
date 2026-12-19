@@ -1163,7 +1163,13 @@
         "long": "Long pause"
       },
       "soundsNatural": "Sounds natural",
-      "youSaid": "You said:"
+      "youSaid": "You said:",
+      "styleLabel": "Call mode",
+      "styles": {
+        "screen": "Screen",
+        "walk": "Walk"
+      },
+      "walkNote": "Walk mode: no tips on screen. The AI says the better version out loud in its reply."
     }
   },
   "coach": {

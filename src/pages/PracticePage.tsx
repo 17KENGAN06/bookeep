@@ -616,7 +616,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   );
 
   const askVoice = useCallback(
-    (history: { role: 'user' | 'ai'; text: string }[], message: string, signal: AbortSignal, audio?: string) =>
+    (history: { role: 'user' | 'ai'; text: string }[], message: string, signal: AbortSignal, audio?: string, callStyle?: 'screen' | 'walk') =>
       sendPractice(
         {
           language: session.language,
@@ -630,6 +630,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
           message,
           mode: 'voice',
           audio,
+          callStyle,
           focus: session.focus,
         },
         signal,

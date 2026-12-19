@@ -1113,7 +1113,13 @@
         "long": "Pausa larga"
       },
       "soundsNatural": "Suena natural",
-      "youSaid": "Dijiste:"
+      "youSaid": "Dijiste:",
+      "styleLabel": "Modo de llamada",
+      "styles": {
+        "screen": "Pantalla",
+        "walk": "Paseo"
+      },
+      "walkNote": "Modo paseo: sin consejos en pantalla. La IA dice la versión mejor en voz alta en su respuesta."
     }
   },
   "coach": {
