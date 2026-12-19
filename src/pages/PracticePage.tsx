@@ -320,8 +320,8 @@ function TopicTile({
     >
       <Icon className="h-4 w-4 shrink-0 text-accent" aria-hidden />
       <span className="min-w-0">
-        <span className="block truncate">{label}</span>
-        {hint ? <span className="block truncate text-xs font-medium text-faint">{hint}</span> : null}
+        <span className="block leading-tight [overflow-wrap:break-word] [hyphens:auto]">{label}</span>
+        {hint ? <span className="mt-0.5 block text-xs leading-tight font-medium text-faint">{hint}</span> : null}
       </span>
     </button>
   );
@@ -526,7 +526,7 @@ function ChatView({
               onClick={() => (session.messages.some((item) => item.role === 'user') ? setConfirmNew(true) : restart())}
             >
               <SquarePen className="h-4 w-4" aria-hidden />
-              {t('practice.chat.newChat')}
+              <span className="max-sm:sr-only">{t('practice.chat.newChat')}</span>
             </button>
           )}
         </header>
