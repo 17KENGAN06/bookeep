@@ -1150,7 +1150,8 @@
       },
       "voice": "Voice",
       "tips": "Tips",
-      "sayBetter": "Say it better"
+      "sayBetter": "Say it better",
+      "sendNow": "Send now"
     }
   }
 }

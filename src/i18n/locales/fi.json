@@ -1100,7 +1100,8 @@
       },
       "voice": "Ääni",
       "tips": "Vinkit",
-      "sayBetter": "Sano se paremmin"
+      "sayBetter": "Sano se paremmin",
+      "sendNow": "Lähetä nyt"
     }
   }
 }

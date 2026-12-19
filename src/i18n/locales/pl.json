@@ -1148,7 +1148,8 @@
       },
       "voice": "Głos",
       "tips": "Podpowiedzi",
-      "sayBetter": "Powiedz to lepiej"
+      "sayBetter": "Powiedz to lepiej",
+      "sendNow": "Wyślij teraz"
     }
   }
 }

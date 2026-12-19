@@ -33,6 +33,12 @@ app.post('/api/auth/email-hook', express.raw({ type: '*/*', limit: '256kb' }), (
   void authEmailHookHandler(req, res);
 });
 
+// Writing practice chat and voice calls (subscribers only; checked inside). Registered before the
+// 32 kB parser: a call turn carries a short audio clip.
+app.post('/api/practice', express.json({ limit: '2mb' }), (req, res) => {
+  void practiceHandler(req, res);
+});
+
 app.use(express.json({ limit: '32kb' }));
 
 app.get('/health', (_req, res) => {
@@ -55,11 +61,6 @@ app.get('/api/config', (_req, res) => {
 // Explains a selected word or phrase from a book, in simple English or Finnish.
 app.post('/api/explain', (req, res) => {
   void explainHandler(req, res);
-});
-
-// Writing practice chat with corrections (subscribers only; checked inside).
-app.post('/api/practice', (req, res) => {
-  void practiceHandler(req, res);
 });
 
 // Subscription: Stripe Checkout (with the free trial) and Stripe's billing portal.

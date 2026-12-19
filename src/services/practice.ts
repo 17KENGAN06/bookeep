@@ -56,12 +56,16 @@ export type PracticeRequest = {
   message: string;
   /** "voice": call mode, a short spoken reply and no correction (cheaper). */
   mode?: 'voice';
+  /** Voice call: the turn as base64 WAV, so the server hears it word for word. */
+  audio?: string;
 };
 
 export type PracticeResponse = {
   reply: string;
   /** Voice call: the learner's words said better, to reuse straight away. */
   better?: string;
+  /** Voice call: the learner's words as heard from the audio, mistakes kept. */
+  heard?: string;
   correction?: PracticeCorrection;
   remaining?: number;
 };
@@ -123,6 +127,7 @@ export async function sendPractice(request: PracticeRequest, signal?: AbortSigna
   return {
     reply: data.reply,
     better: typeof data.better === 'string' ? data.better : undefined,
+    heard: typeof data.heard === 'string' ? data.heard : undefined,
     correction: data.correction,
     remaining: typeof data.remaining === 'number' ? data.remaining : undefined,
   };

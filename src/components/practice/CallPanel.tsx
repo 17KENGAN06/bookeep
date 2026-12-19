@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowUp, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
 import { PracticeError, type PracticeErrorCode, type PracticeResponse, type PracticeTurn } from '@/services/practice';
 import type { BookLanguage } from '@/types/book';
 import { cn } from '@/utils/cn';
+import { MicBuffer } from '@/utils/micBuffer';
 
 type Status = 'speaking' | 'listening' | 'thinking' | 'paused' | 'error';
 
 /** After the last heard word, wait this long before treating the turn as finished. */
-const SILENCE_MS = 1700;
+const SILENCE_MS = 2600;
+/** While the last words are still being recognised, wait at most this much longer. */
+const FINAL_WAIT_MS = 2500;
 /** The mic can still hear the tail of our own voice for a moment after it stops. */
 const ECHO_TAIL_MS = 900;
 /** How many "say it better" tips stay on screen during the call. */
@@ -59,7 +62,7 @@ export function CallPanel({
   /** The partner's last message, read aloud when the call starts. */
   firstLine: string | null;
   getHistory: () => PracticeTurn[];
-  ask: (history: PracticeTurn[], message: string, signal: AbortSignal) => Promise<PracticeResponse>;
+  ask: (history: PracticeTurn[], message: string, signal: AbortSignal, audio?: string) => Promise<PracticeResponse>;
   onTurn: (said: string, reply: string, better: string) => void;
   onClose: () => void;
 }) {
@@ -97,6 +100,13 @@ export function CallPanel({
   const pending = useRef<AbortController | null>(null);
   const lastSent = useRef('');
   const tipId = useRef(0);
+  /** Is the newest recognised piece final (the recogniser has finished those words)? */
+  const lastFinal = useRef(true);
+  // Sound of the turn, for word-for-word hearing on the server.
+  const mic = useRef<MicBuffer | null>(null);
+  const turnAudioStart = useRef<number | null>(null);
+  const listenSince = useRef(performance.now());
+  const lastAudio = useRef<string | undefined>(undefined);
 
   // Keep the voice list fresh: browsers load voices late.
   useEffect(() => {
@@ -112,6 +122,7 @@ export function CallPanel({
   }, [language]);
 
   const quiet = useCallback(() => {
+    if (stopSpeech.current) listenSince.current = performance.now();
     stopSpeech.current?.();
     stopSpeech.current = null;
     if (spoken.current) spokeUntil.current = Date.now() + ECHO_TAIL_MS;
@@ -127,6 +138,7 @@ export function CallPanel({
       stopSpeech.current = speakText(text, language, () => {
         stopSpeech.current = null;
         spokeUntil.current = Date.now() + ECHO_TAIL_MS;
+        listenSince.current = performance.now();
         if (alive.current && status$.current === 'speaking') setStatus(micOn.current ? 'listening' : 'paused');
       });
     },
@@ -134,28 +146,32 @@ export function CallPanel({
   );
 
   const sendTurn = useCallback(
-    (text: string) => {
+    (text: string, audio?: string) => {
       if (!alive.current) return;
       pending.current?.abort();
       const controller = new AbortController();
       pending.current = controller;
       lastSent.current = text;
+      lastAudio.current = audio;
       setStatus('thinking');
       setError(null);
-      ask(getHistory(), text, controller.signal)
+      ask(getHistory(), text, controller.signal, audio)
         .then((result) => {
           if (!alive.current || pending.current !== controller) return;
           pending.current = null;
           carried.current = '';
           current.current = '';
+          turnAudioStart.current = null;
           setHeard('');
+          // What the server heard in the audio keeps the learner's own mistakes.
+          const said = result.heard?.trim() || text;
           const better = result.better?.trim() ?? '';
           if (better) {
             tipId.current += 1;
-            const tip = { id: tipId.current, said: text, better };
+            const tip = { id: tipId.current, said, better };
             setTips((list) => [tip, ...list].slice(0, TIPS_SHOWN));
           }
-          onTurn(text, result.reply, better);
+          onTurn(said, result.reply, better);
           say(result.reply);
         })
         .catch((reason: unknown) => {
@@ -168,19 +184,33 @@ export function CallPanel({
     [ask, getHistory, onTurn, say],
   );
 
+  /** Sends everything heard in this turn (with its sound clip when there is one). */
+  const commit = useCallback(() => {
+    window.clearTimeout(silenceTimer.current);
+    if (!alive.current || status$.current !== 'listening') return;
+    const text = [carried.current, current.current].filter(Boolean).join(' ').trim();
+    if (!text) return;
+    // Everything heard so far now belongs to this turn; if the learner goes on, it is added to it.
+    carried.current = text;
+    current.current = '';
+    baseIndex.current = engineResults.current;
+    const audio = turnAudioStart.current !== null ? (mic.current?.clip(turnAudioStart.current) ?? undefined) : undefined;
+    sendTurn(text, audio);
+  }, [sendTurn]);
+
   const scheduleSend = useCallback(() => {
     window.clearTimeout(silenceTimer.current);
-    silenceTimer.current = window.setTimeout(() => {
-      if (!alive.current || status$.current !== 'listening') return;
-      const text = [carried.current, current.current].filter(Boolean).join(' ').trim();
-      if (!text) return;
-      // Everything heard so far now belongs to this turn; if the learner goes on, it is added to it.
-      carried.current = text;
-      current.current = '';
-      baseIndex.current = engineResults.current;
-      sendTurn(text);
-    }, SILENCE_MS);
-  }, [sendTurn]);
+    const waitFrom = Date.now();
+    const check = () => {
+      // Don't cut a sentence while the recogniser is still working on its last words.
+      if (!lastFinal.current && Date.now() - waitFrom < SILENCE_MS + FINAL_WAIT_MS) {
+        silenceTimer.current = window.setTimeout(check, 300);
+        return;
+      }
+      commit();
+    };
+    silenceTimer.current = window.setTimeout(check, SILENCE_MS);
+  }, [commit]);
 
   const startEngine = useCallback(() => {
     const Ctor = recognitionCtor();
@@ -215,11 +245,21 @@ export function CallPanel({
       }
       if (status$.current === 'error') setError(null);
       if (status$.current !== 'listening') setStatus('listening');
+      if (turnAudioStart.current === null) {
+        // Recognition lags behind the voice: the turn's sound starts a bit before the first words.
+        turnAudioStart.current = Math.max(listenSince.current, performance.now() - 2000);
+      }
+      lastFinal.current = Boolean(event.results[event.results.length - 1]?.isFinal);
       current.current = text;
       setHeard([carried.current, text].filter(Boolean).join(' '));
       scheduleSend();
     };
     rec.onerror = (event) => {
+      // Some phones can't give the mic to two listeners: drop the sound clip, keep recognition.
+      if (event.error === 'audio-capture' && mic.current?.running) {
+        mic.current.stop();
+        return;
+      }
       if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
         micOn.current = false;
         setError('mic_denied');
@@ -263,6 +303,9 @@ export function CallPanel({
     alive.current = true;
     micOn.current = true;
     startEngine();
+    const buffer = new MicBuffer();
+    mic.current = buffer;
+    void buffer.start();
     if (firstLine) say(firstLine);
     else setStatus('listening');
     return () => {
@@ -270,6 +313,7 @@ export function CallPanel({
       quiet();
       stopEngine();
       pending.current?.abort();
+      buffer.stop();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -296,7 +340,7 @@ export function CallPanel({
       micOn.current = true;
       startEngine();
     }
-    if (error !== 'mic_denied' && lastSent.current) sendTurn(lastSent.current);
+    if (error !== 'mic_denied' && lastSent.current) sendTurn(lastSent.current, lastAudio.current);
     else setStatus('listening');
   };
 
@@ -312,6 +356,7 @@ export function CallPanel({
     quiet();
     stopEngine();
     pending.current?.abort();
+    mic.current?.stop();
     onClose();
   };
 
@@ -363,6 +408,12 @@ export function CallPanel({
       <div className="practice-call-captions">
         {partner ? <p className="practice-call-partner">{partner}</p> : null}
         {heard && (status === 'listening' || status === 'thinking') ? <p className="practice-call-you">{heard}</p> : null}
+        {heard && status === 'listening' ? (
+          <button type="button" className="btn btn-sm btn-secondary mx-auto" onClick={commit}>
+            <ArrowUp className="h-4 w-4" aria-hidden />
+            {t('practice.call.sendNow')}
+          </button>
+        ) : null}
       </div>
 
       {tips.length ? (

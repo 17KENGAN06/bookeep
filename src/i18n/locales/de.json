@@ -1100,7 +1100,8 @@
       },
       "voice": "Stimme",
       "tips": "Tipps",
-      "sayBetter": "Besser gesagt"
+      "sayBetter": "Besser gesagt",
+      "sendNow": "Jetzt senden"
     }
   }
 }
