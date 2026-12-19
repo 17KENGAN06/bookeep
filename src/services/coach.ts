@@ -45,7 +45,7 @@ export type DrillItem = { kind: 'fix' | 'gap' | 'translate'; prompt: string; ans
 
 export type TestItem = { level: string; question: string; options: string[]; answer: number };
 
-async function coachFetch<T>(path: string, init: { method?: 'GET' | 'POST'; body?: unknown; query?: Record<string, string> } = {}): Promise<T> {
+async function coachFetch<T>(path: string, init: { method?: 'GET' | 'POST' | 'DELETE'; body?: unknown; query?: Record<string, string> } = {}): Promise<T> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const session = await getSupabaseClient()?.auth.getSession().catch(() => null);
   const token = session?.data.session?.access_token;
@@ -182,4 +182,39 @@ export async function translateText(text: string, language: BookLanguage, ui: Ui
     /* storage full: memory cache only */
   }
   return translation;
+}
+
+export type PracticeReport = {
+  id: string;
+  language: BookLanguage;
+  source: 'chat' | 'call';
+  title: string;
+  turns: number;
+  created_at: string;
+  report: {
+    summary: string;
+    level: string | null;
+    didWell: string[];
+    workOn: { point: string; wrong: string; right: string; category: string }[];
+    phrases: { phrase: string; meaning: string }[];
+    nextStep: string;
+  };
+};
+
+export function createReport(
+  language: BookLanguage,
+  ui: UiLanguage,
+  level: string,
+  source: 'chat' | 'call',
+  transcript: { role: 'user' | 'ai'; text: string }[],
+) {
+  return coachFetch<{ report: PracticeReport; saved: boolean }>('report', { method: 'POST', body: { language, ui, level, source, transcript } });
+}
+
+export function listReports(language: BookLanguage) {
+  return coachFetch<{ ready: boolean; reports: PracticeReport[] }>('reports', { query: { language } });
+}
+
+export function deleteReport(id: string) {
+  return coachFetch<{ ok: true }>(`reports/${id}`, { method: 'DELETE' });
 }

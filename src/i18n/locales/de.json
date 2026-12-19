@@ -1105,7 +1105,13 @@
       "tips": "Tipps",
       "sayBetter": "Besser gesagt",
       "sendNow": "Jetzt senden",
-      "tipsAt": "Tipps: {{level}}"
+      "tipsAt": "Tipps: {{level}}",
+      "pauseLabel": "Pause vor der Antwort",
+      "pauses": {
+        "short": "Schnelle Antwort",
+        "normal": "Normale Pause",
+        "long": "Lange Pause"
+      }
     }
   },
   "coach": {
@@ -1121,7 +1127,8 @@
       "overview": "Überblick",
       "talk": "Chat & Anruf",
       "drills": "Übungen",
-      "test": "Einstufungstest"
+      "test": "Einstufungstest",
+      "reports": "Auswertungen"
     },
     "dialog": {
       "title": "Übungsdialog"
@@ -1253,6 +1260,27 @@
     },
     "translate": "Übersetzen",
     "translateHide": "Übersetzung ausblenden",
-    "translateFailed": "Übersetzung fehlgeschlagen"
+    "translateFailed": "Übersetzung fehlgeschlagen",
+    "report": {
+      "title": "Gesprächsauswertung",
+      "short": "Auswertung",
+      "make": "Dieses Gespräch auswerten",
+      "loading": "Gespräch wird ausgewertet…",
+      "didWell": "Gut gelungen",
+      "workOn": "Daran arbeiten",
+      "drill": "Übung: {{topic}} →",
+      "savedLink": "In „Auswertungen“ gespeichert →",
+      "notSaved": "Diese Auswertung ist noch nicht gespeichert: Das Datenbank-Update wurde nicht ausgeführt."
+    },
+    "reports": {
+      "title": "Auswertungen",
+      "lead": "Nach jedem Anruf wertet der Coach das Gespräch aus: was gut lief und woran du arbeiten kannst. Nicht mehr benötigte kannst du löschen.",
+      "empty": "Noch keine Auswertungen. Beende einen Anruf (ab 2 Antworten) oder tippe im Chat auf „Auswertung“.",
+      "start": "Gespräch starten",
+      "call": "Anruf",
+      "chat": "Chat",
+      "turns": "Antworten: {{count}}",
+      "delete": "Löschen"
+    }
   }
 }

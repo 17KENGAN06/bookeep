@@ -7,7 +7,7 @@ import { contactHandler } from './contact.js';
 import { emailHealth } from './email.js';
 import { explainHandler } from './explain.js';
 import { practiceHandler } from './practice.js';
-import { drillHandler, overviewHandler, resultHandler, speakHandler, testHandler, translateHandler } from './coach.js';
+import { drillHandler, overviewHandler, resultHandler, speakHandler, testHandler, translateHandler, reportHandler, reportsHandler, deleteReportHandler } from './coach.js';
 
 const port = Number(process.env.PORT) || 4000;
 const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -40,6 +40,11 @@ app.post('/api/practice', express.json({ limit: '2mb' }), (req, res) => {
   void practiceHandler(req, res);
 });
 
+// A conversation review carries the whole transcript.
+app.post('/api/coach/report', express.json({ limit: '256kb' }), (req, res) => {
+  void reportHandler(req, res);
+});
+
 app.use(express.json({ limit: '32kb' }));
 
 // AI coach (subscribers only; checked inside).
@@ -60,6 +65,12 @@ app.post('/api/coach/translate', (req, res) => {
 });
 app.post('/api/coach/speak', (req, res) => {
   void speakHandler(req, res);
+});
+app.get('/api/coach/reports', (req, res) => {
+  void reportsHandler(req, res);
+});
+app.delete('/api/coach/reports/:id', (req, res) => {
+  void deleteReportHandler(req, res);
 });
 
 app.get('/health', (_req, res) => {

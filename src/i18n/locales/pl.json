@@ -1153,7 +1153,13 @@
       "tips": "Podpowiedzi",
       "sayBetter": "Powiedz to lepiej",
       "sendNow": "Wyślij teraz",
-      "tipsAt": "Podpowiedzi: {{level}}"
+      "tipsAt": "Podpowiedzi: {{level}}",
+      "pauseLabel": "Pauza przed odpowiedzią",
+      "pauses": {
+        "short": "Szybka odpowiedź",
+        "normal": "Zwykła pauza",
+        "long": "Długa pauza"
+      }
     }
   },
   "coach": {
@@ -1169,7 +1175,8 @@
       "overview": "Przegląd",
       "talk": "Czat i rozmowa",
       "drills": "Ćwiczenia",
-      "test": "Test poziomu"
+      "test": "Test poziomu",
+      "reports": "Analizy"
     },
     "dialog": {
       "title": "Dialog treningowy"
@@ -1301,6 +1308,27 @@
     },
     "translate": "Przetłumacz",
     "translateHide": "Ukryj tłumaczenie",
-    "translateFailed": "Nie udało się przetłumaczyć"
+    "translateFailed": "Nie udało się przetłumaczyć",
+    "report": {
+      "title": "Analiza rozmowy",
+      "short": "Analiza",
+      "make": "Przeanalizuj tę rozmowę",
+      "loading": "Analizujemy rozmowę…",
+      "didWell": "Udało się",
+      "workOn": "Nad czym popracować",
+      "drill": "Ćwiczenie: {{topic}} →",
+      "savedLink": "Zapisano w „Analizach” →",
+      "notSaved": "Analiza nie jest jeszcze zapisana: nie uruchomiono aktualizacji bazy."
+    },
+    "reports": {
+      "title": "Analizy",
+      "lead": "Po każdej rozmowie trener ją analizuje: co się udało i nad czym popracować. Niepotrzebne możesz usunąć.",
+      "empty": "Nie ma jeszcze analiz. Zakończ rozmowę (min. 2 wypowiedzi) lub kliknij „Analiza” w czacie.",
+      "start": "Zacznij rozmowę",
+      "call": "Rozmowa głosowa",
+      "chat": "Czat",
+      "turns": "wypowiedzi: {{count}}",
+      "delete": "Usuń"
+    }
   }
 }

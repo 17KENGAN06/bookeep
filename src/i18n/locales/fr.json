@@ -1105,7 +1105,13 @@
       "tips": "Astuces",
       "sayBetter": "Pour mieux le dire",
       "sendNow": "Envoyer maintenant",
-      "tipsAt": "Astuces : {{level}}"
+      "tipsAt": "Astuces : {{level}}",
+      "pauseLabel": "Pause avant la réponse",
+      "pauses": {
+        "short": "Réponse rapide",
+        "normal": "Pause normale",
+        "long": "Pause longue"
+      }
     }
   },
   "coach": {
@@ -1121,7 +1127,8 @@
       "overview": "Aperçu",
       "talk": "Chat et appel",
       "drills": "Exercices",
-      "test": "Test de niveau"
+      "test": "Test de niveau",
+      "reports": "Bilans"
     },
     "dialog": {
       "title": "Dialogue d’entraînement"
@@ -1253,6 +1260,27 @@
     },
     "translate": "Traduire",
     "translateHide": "Masquer la traduction",
-    "translateFailed": "Échec de la traduction"
+    "translateFailed": "Échec de la traduction",
+    "report": {
+      "title": "Bilan de la conversation",
+      "short": "Bilan",
+      "make": "Faire le bilan de cette conversation",
+      "loading": "Analyse de la conversation…",
+      "didWell": "Réussi",
+      "workOn": "À travailler",
+      "drill": "Exercice : {{topic}} →",
+      "savedLink": "Enregistré dans « Bilans » →",
+      "notSaved": "Ce bilan n’est pas encore enregistré : la mise à jour de la base n’a pas été lancée."
+    },
+    "reports": {
+      "title": "Bilans",
+      "lead": "Après chaque appel, le coach analyse la conversation : ce qui a marché et ce qu’il faut travailler. Supprimez ceux dont vous n’avez plus besoin.",
+      "empty": "Pas encore de bilans. Terminez un appel (2 répliques ou plus) ou touchez « Bilan » dans le chat.",
+      "start": "Commencer une conversation",
+      "call": "Appel",
+      "chat": "Chat",
+      "turns": "répliques : {{count}}",
+      "delete": "Supprimer"
+    }
   }
 }

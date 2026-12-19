@@ -1105,7 +1105,13 @@
       "tips": "Consejos",
       "sayBetter": "Dilo mejor",
       "sendNow": "Enviar ahora",
-      "tipsAt": "Consejos: {{level}}"
+      "tipsAt": "Consejos: {{level}}",
+      "pauseLabel": "Pausa antes de responder",
+      "pauses": {
+        "short": "Respuesta rápida",
+        "normal": "Pausa normal",
+        "long": "Pausa larga"
+      }
     }
   },
   "coach": {
@@ -1121,7 +1127,8 @@
       "overview": "Resumen",
       "talk": "Chat y llamada",
       "drills": "Ejercicios",
-      "test": "Test de nivel"
+      "test": "Test de nivel",
+      "reports": "Análisis"
     },
     "dialog": {
       "title": "Diálogo de práctica"
@@ -1253,6 +1260,27 @@
     },
     "translate": "Traducir",
     "translateHide": "Ocultar traducción",
-    "translateFailed": "No se pudo traducir"
+    "translateFailed": "No se pudo traducir",
+    "report": {
+      "title": "Análisis de la conversación",
+      "short": "Análisis",
+      "make": "Analizar esta conversación",
+      "loading": "Analizando la conversación…",
+      "didWell": "Salió bien",
+      "workOn": "Para mejorar",
+      "drill": "Ejercicio: {{topic}} →",
+      "savedLink": "Guardado en «Análisis» →",
+      "notSaved": "Este análisis aún no está guardado: no se ha ejecutado la actualización de la base de datos."
+    },
+    "reports": {
+      "title": "Análisis",
+      "lead": "Tras cada llamada, el entrenador analiza la conversación: qué salió bien y qué practicar. Borra los que ya no necesites.",
+      "empty": "Aún no hay análisis. Termina una llamada (2 o más frases) o toca «Análisis» en el chat.",
+      "start": "Empezar una conversación",
+      "call": "Llamada",
+      "chat": "Chat",
+      "turns": "frases: {{count}}",
+      "delete": "Eliminar"
+    }
   }
 }

@@ -11,6 +11,9 @@ import {
 } from 'react';
 import {
   ArrowUp,
+  ClipboardCheck,
+  LoaderCircle,
+  X,
   Phone,
   Mic,
   Square,
@@ -31,11 +34,13 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { CallPanel, canCall } from '@/components/practice/CallPanel';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
+import { ReportView } from '@/components/coach/ReportView';
+import { createReport, type PracticeReport } from '@/services/coach';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import { SpeakButton, unlockSpeech } from '@/components/vocab/kit';
 import { unlockServerVoice } from '@/utils/serverVoice';
@@ -55,6 +60,7 @@ import {
   type PracticeErrorCode,
   type PracticeLevel,
   type PracticeTopic,
+  type PracticeTurn,
 } from '@/services/practice';
 import type { Book, BookLanguage, UiLanguage } from '@/types/book';
 import { getLocalizedTitle } from '@/utils/bookCopy';
@@ -425,6 +431,22 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   const [openError, setOpenError] = useState<PracticeErrorCode | null>(null);
   const [confirmNew, setConfirmNew] = useState(false);
   const [calling, setCalling] = useState(false);
+  const callStart = useRef(0);
+  const [review, setReview] = useState<Review | null>(null);
+  const reviewSource = useRef<{ source: 'chat' | 'call'; turns: PracticeTurn[] } | null>(null);
+
+  const makeReview = useCallback(
+    (source: 'chat' | 'call', items: ChatMessage[]) => {
+      const turns = items.filter((item) => !item.failed).map((item) => ({ role: item.role, text: item.text }));
+      if (turns.filter((turn) => turn.role === 'user').length < 2) return;
+      reviewSource.current = { source, turns };
+      setReview({ state: 'loading' });
+      createReport(session.language, ui, session.level, source, turns)
+        .then((result) => setReview({ state: 'done', report: result.report, saved: result.saved }))
+        .catch((error: unknown) => setReview({ state: 'error', code: error instanceof PracticeError ? error.code : 'failed' }));
+    },
+    [session.language, session.level, ui],
+  );
   const callable = useMemo(() => canCall(), []);
   const sessionRef = useRef(session);
   sessionRef.current = session;
@@ -667,9 +689,20 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             getHistory={callHistory}
             ask={askVoice}
             onTurn={addVoiceTurn}
-            onClose={() => setCalling(false)}
+            onClose={() => {
+              setCalling(false);
+              // After a call: a review of what was said in it.
+              makeReview('call', sessionRef.current.messages.slice(callStart.current));
+            }}
             target={session.target ?? defaultTarget(session.level)}
             onTarget={(target) => setSession((current) => (current ? { ...current, target } : current))}
+          />
+        ) : null}
+        {review ? (
+          <ReviewSheet
+            review={review}
+            onClose={() => setReview(null)}
+            onRetry={() => reviewSource.current && makeReview(reviewSource.current.source, reviewSource.current.turns.map((turn) => ({ id: newId(), ...turn })))}
           />
         ) : null}
         <header className="practice-head">
@@ -704,6 +737,18 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">
+            {userCount >= 3 && !confirmNew ? (
+              <button
+                type="button"
+                className="btn btn-sm btn-secondary"
+                onClick={() => makeReview('chat', session.messages)}
+                disabled={busy || review?.state === 'loading'}
+                title={t('coach.report.make')}
+              >
+                <ClipboardCheck className="h-4 w-4" aria-hidden />
+                <span className="max-sm:sr-only">{t('coach.report.short')}</span>
+              </button>
+            ) : null}
             {callable && !confirmNew ? (
               <button
                 type="button"
@@ -713,6 +758,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                   // Inside the tap: lets phones (iOS) play the partner's voice later.
                   unlockSpeech();
                   unlockServerVoice();
+                  callStart.current = session.messages.length;
                   setCalling(true);
                 }}
                 disabled={busy || !session.messages.length}
@@ -875,6 +921,57 @@ function AiLine({ text, language }: { text: string; language: BookLanguage }) {
       <div className="practice-line-tools">
         <SpeakButton text={text} className="practice-speak" language={language} />
         <TranslateButton line={line} className="practice-speak" />
+      </div>
+    </div>
+  );
+}
+
+type Review = { state: 'loading' } | { state: 'done'; report: PracticeReport; saved: boolean } | { state: 'error'; code: PracticeErrorCode };
+
+/** The conversation review, over the chat. */
+function ReviewSheet({ review, onClose, onRetry }: { review: Review; onClose: () => void; onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className="coach-sheet" role="dialog" aria-modal="true" aria-label={t('coach.report.title')}>
+      <header className="practice-head">
+        <div className="min-w-0">
+          <p className="practice-label !text-accent">{t('coach.report.title')}</p>
+          {review.state === 'done' && review.report.title ? (
+            <p className="truncate text-[0.9375rem] font-semibold text-ink">{review.report.title}</p>
+          ) : null}
+        </div>
+        <button type="button" className="icon-btn icon-btn-sm shrink-0" onClick={onClose} aria-label={t('coach.test.close')}>
+          <X className="h-4 w-4" aria-hidden />
+        </button>
+      </header>
+      <div className="coach-sheet-body" data-lenis-prevent>
+        {review.state === 'loading' ? (
+          <p className="flex items-center gap-2 text-muted">
+            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+            {t('coach.report.loading')}
+          </p>
+        ) : review.state === 'error' ? (
+          <p className="practice-error">
+            {t(`practice.errors.${review.code}`)}
+            <button type="button" className="text-link ml-2 inline-flex items-center gap-1" onClick={onRetry}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+              {t('practice.errors.retry')}
+            </button>
+          </p>
+        ) : (
+          <>
+            <ReportView report={review.report} />
+            <p className="mt-5 text-xs text-faint">
+              {review.saved ? (
+                <Link className="text-link" to="/coach/reports">
+                  {t('coach.report.savedLink')}
+                </Link>
+              ) : (
+                t('coach.report.notSaved')
+              )}
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

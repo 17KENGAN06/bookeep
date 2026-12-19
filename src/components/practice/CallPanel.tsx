@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUp, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Volume2 } from 'lucide-react';
+import { ArrowUp, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
@@ -19,10 +19,26 @@ import { needsServerVoice, speakViaServer } from '@/utils/serverVoice';
 
 type Status = 'speaking' | 'listening' | 'thinking' | 'paused' | 'error';
 
-/** After the last heard word, wait this long before treating the turn as finished. */
-const SILENCE_MS = 2600;
-/** While the last words are still being recognised, wait at most this much longer. */
-const FINAL_WAIT_MS = 2500;
+/**
+ * After the last heard word, wait this long before treating the turn as finished; while the last
+ * words are still being recognised, wait at most `final` longer. The learner picks the pace.
+ */
+const PAUSES = {
+  short: { silence: 1200, final: 1200 },
+  normal: { silence: 1900, final: 1800 },
+  long: { silence: 2800, final: 2500 },
+} as const;
+type Pause = keyof typeof PAUSES;
+const PAUSE_KEY = 'bookeep_call_pause';
+
+function readPause(): Pause {
+  try {
+    const value = localStorage.getItem(PAUSE_KEY);
+    return value === 'normal' || value === 'long' ? value : 'short';
+  } catch {
+    return 'short';
+  }
+}
 /** The mic can still hear the tail of our own voice for a moment after it stops. */
 const ECHO_TAIL_MS = 900;
 /** How many "say it better" tips stay on screen during the call. */
@@ -137,6 +153,17 @@ export function CallPanel({
   const lastAudio = useRef<string | undefined>(undefined);
   // Phones: mic closed while the partner speaks.
   const halfDuplex = useRef(takesTurns()).current;
+  const [pause, setPauseState] = useState<Pause>(readPause);
+  const pause$ = useRef(pause);
+  const setPause = (next: Pause) => {
+    pause$.current = next;
+    setPauseState(next);
+    try {
+      localStorage.setItem(PAUSE_KEY, next);
+    } catch {
+      /* ignore */
+    }
+  };
   const serverVoice = useRef(needsServerVoice());
   const deaf = useRef(false);
   const startEngineRef = useRef<() => void>(() => undefined);
@@ -274,13 +301,14 @@ export function CallPanel({
     const waitFrom = Date.now();
     const check = () => {
       // Don't cut a sentence while the recogniser is still working on its last words.
-      if (!lastFinal.current && Date.now() - waitFrom < SILENCE_MS + FINAL_WAIT_MS) {
-        silenceTimer.current = window.setTimeout(check, 300);
+      const { silence, final } = PAUSES[pause$.current];
+      if (!lastFinal.current && Date.now() - waitFrom < silence + final) {
+        silenceTimer.current = window.setTimeout(check, 200);
         return;
       }
       commit();
     };
-    silenceTimer.current = window.setTimeout(check, SILENCE_MS);
+    silenceTimer.current = window.setTimeout(check, PAUSES[pause$.current].silence);
   }, [commit]);
 
   const startEngine = useCallback(() => {
@@ -448,6 +476,16 @@ export function CallPanel({
             {SUGGEST_LEVELS.map((level) => (
               <option key={level} value={level}>
                 {t('practice.call.tipsAt', { level })}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="practice-voice" title={t('practice.call.pauseLabel')}>
+          <Timer className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
+          <select value={pause} onChange={(event) => setPause(event.target.value as Pause)} aria-label={t('practice.call.pauseLabel')}>
+            {(Object.keys(PAUSES) as Pause[]).map((key) => (
+              <option key={key} value={key}>
+                {t(`practice.call.pauses.${key}`)}
               </option>
             ))}
           </select>

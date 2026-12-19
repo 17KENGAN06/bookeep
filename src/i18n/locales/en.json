@@ -1155,7 +1155,13 @@
       "tips": "Tips",
       "sayBetter": "Say it better",
       "sendNow": "Send now",
-      "tipsAt": "Tips: {{level}}"
+      "tipsAt": "Tips: {{level}}",
+      "pauseLabel": "Pause before I answer",
+      "pauses": {
+        "short": "Quick reply",
+        "normal": "Normal pause",
+        "long": "Long pause"
+      }
     }
   },
   "coach": {
@@ -1171,7 +1177,8 @@
       "overview": "Overview",
       "talk": "Chat & call",
       "drills": "Drills",
-      "test": "Level test"
+      "test": "Level test",
+      "reports": "Reviews"
     },
     "dialog": {
       "title": "Practice dialog"
@@ -1303,6 +1310,27 @@
     },
     "translate": "Translate",
     "translateHide": "Hide translation",
-    "translateFailed": "Couldn't translate"
+    "translateFailed": "Couldn't translate",
+    "report": {
+      "title": "Conversation review",
+      "short": "Review",
+      "make": "Review this conversation",
+      "loading": "Reviewing the conversation…",
+      "didWell": "Went well",
+      "workOn": "Work on",
+      "drill": "Drill: {{topic}} →",
+      "savedLink": "Saved in Reviews →",
+      "notSaved": "This review isn't saved yet: the database update hasn't been run."
+    },
+    "reports": {
+      "title": "Reviews",
+      "lead": "After each call the coach reviews the conversation: what went well and what to work on. Delete the ones you no longer need.",
+      "empty": "No reviews yet. Finish a call (2+ replies) or tap “Review” in the chat.",
+      "start": "Start a conversation",
+      "call": "Voice call",
+      "chat": "Chat",
+      "turns": "replies: {{count}}",
+      "delete": "Delete"
+    }
   }
 }

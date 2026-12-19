@@ -4,6 +4,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  ChevronDown,
+  ClipboardCheck,
   Dumbbell,
   GraduationCap,
   LoaderCircle,
@@ -15,6 +17,7 @@ import {
   RotateCcw,
   Sparkles,
   Target,
+  Trash2,
   X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -22,9 +25,13 @@ import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-route
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { SpeakButton } from '@/components/vocab/kit';
+import { ReportView } from '@/components/coach/ReportView';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import {
   COACH_TYPES,
+  deleteReport,
+  listReports,
+  type PracticeReport,
   getDrill,
   getOverview,
   getTest,
@@ -54,6 +61,7 @@ export function CoachLayout() {
     { to: '/coach', end: true, icon: Target, label: t('coach.tabs.overview') },
     { to: '/coach/chat', end: false, icon: MessageCircle, label: t('coach.tabs.talk') },
     { to: '/coach/drills', end: false, icon: Dumbbell, label: t('coach.tabs.drills') },
+    { to: '/coach/reports', end: false, icon: ClipboardCheck, label: t('coach.tabs.reports') },
     { to: '/coach/test', end: false, icon: GraduationCap, label: t('coach.tabs.test') },
   ];
   return (
@@ -835,6 +843,141 @@ export function CoachTestPage() {
           ) : null}
         </div>
       )}
+    </Container>
+  );
+}
+
+/* ── Reviews of past conversations ──────────────────────── */
+
+export function CoachReportsPage() {
+  const { t, i18n } = useTranslation();
+  const ui = (i18n.resolvedLanguage ?? 'en') as UiLanguage;
+  const [language, setLanguage] = useCoachLanguage();
+  const [reports, setReports] = useState<PracticeReport[] | null>(null);
+  const [ready, setReady] = useState(true);
+  const [error, setError] = useState<PracticeErrorCode | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<string | null>(null);
+
+  const load = useCallback(async () => {
+    setError(null);
+    try {
+      const result = await listReports(language);
+      setReady(result.ready);
+      setReports(result.reports);
+      setOpen((current) => current ?? result.reports[0]?.id ?? null);
+    } catch (err) {
+      setError(errorCode(err));
+    }
+  }, [language]);
+
+  useEffect(() => {
+    setReports(null);
+    setOpen(null);
+    void load();
+  }, [load]);
+
+  const remove = async (id: string) => {
+    setConfirm(null);
+    const before = reports;
+    setReports((list) => (list ? list.filter((item) => item.id !== id) : list));
+    try {
+      await deleteReport(id);
+    } catch (err) {
+      setReports(before);
+      setError(errorCode(err));
+    }
+  };
+
+  const date = (iso: string) => new Date(iso).toLocaleString(ui, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+
+  return (
+    <Container className="max-w-3xl py-8 sm:py-10">
+      <DocumentTitle title={t('coach.reports.title')} noindex />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p className="eyebrow">{t('coach.eyebrow')}</p>
+          <h1 className="display-title mt-3 !text-[clamp(1.75rem,4vw,2.75rem)]">{t('coach.reports.title')}</h1>
+          <p className="lead mt-3 max-w-2xl">{t('coach.reports.lead')}</p>
+        </div>
+        <LanguageSeg language={language} onChange={setLanguage} />
+      </div>
+      {error ? (
+        <div className="mt-6">
+          <ErrorLine code={error} onRetry={() => void load()} />
+        </div>
+      ) : null}
+      {!reports && !error ? (
+        <div className="mt-8 flex items-center gap-2 text-muted">
+          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+          {t('coach.loading')}
+        </div>
+      ) : null}
+      {reports && !reports.length ? (
+        <div className="feature-panel coach-card mt-8">
+          <p className="text-muted">{ready ? t('coach.reports.empty') : t('coach.weak.notReady')}</p>
+          <Link className="btn btn-sm btn-primary mt-4" to="/coach/chat">
+            <Phone className="h-4 w-4" aria-hidden />
+            {t('coach.reports.start')}
+          </Link>
+        </div>
+      ) : null}
+      {reports?.length ? (
+        <ul className="mt-8 space-y-3">
+          {reports.map((item) => {
+            const expanded = open === item.id;
+            return (
+              <li key={item.id} className="feature-panel coach-card !py-4">
+                <div className="flex items-start gap-3">
+                  <button
+                    type="button"
+                    className="flex min-w-0 flex-1 items-start gap-3 text-left"
+                    onClick={() => setOpen(expanded ? null : item.id)}
+                    aria-expanded={expanded}
+                  >
+                    <span className="coach-rank mt-0.5 shrink-0">
+                      {item.source === 'call' ? <Phone className="h-3.5 w-3.5" aria-hidden /> : <MessageCircle className="h-3.5 w-3.5" aria-hidden />}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-semibold text-ink">{item.title || t(`coach.reports.${item.source}`)}</span>
+                      <span className="mt-0.5 block text-xs text-muted">
+                        {date(item.created_at)} · {t('coach.reports.turns', { count: item.turns })}
+                        {item.report.level ? ` · ${item.report.level}` : ''}
+                      </span>
+                    </span>
+                    <ChevronDown className={cn('mt-1 h-4 w-4 shrink-0 text-faint transition-transform', expanded && 'rotate-180')} aria-hidden />
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn icon-btn-sm shrink-0"
+                    onClick={() => setConfirm(confirm === item.id ? null : item.id)}
+                    aria-label={t('coach.reports.delete')}
+                    title={t('coach.reports.delete')}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden />
+                  </button>
+                </div>
+                {confirm === item.id ? (
+                  <div className="mt-3 flex flex-wrap items-center justify-end gap-2">
+                    <button type="button" className="btn btn-sm btn-danger" onClick={() => void remove(item.id)}>
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                      {t('coach.reports.delete')}
+                    </button>
+                    <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirm(null)}>
+                      {t('practice.chat.cancel')}
+                    </button>
+                  </div>
+                ) : null}
+                {expanded ? (
+                  <div className="mt-4 border-t border-line pt-4">
+                    <ReportView report={item} />
+                  </div>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </Container>
   );
 }

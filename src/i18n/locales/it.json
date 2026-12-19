@@ -1105,7 +1105,13 @@
       "tips": "Suggerimenti",
       "sayBetter": "Dillo meglio",
       "sendNow": "Invia ora",
-      "tipsAt": "Suggerimenti: {{level}}"
+      "tipsAt": "Suggerimenti: {{level}}",
+      "pauseLabel": "Pausa prima della risposta",
+      "pauses": {
+        "short": "Risposta rapida",
+        "normal": "Pausa normale",
+        "long": "Pausa lunga"
+      }
     }
   },
   "coach": {
@@ -1121,7 +1127,8 @@
       "overview": "Panoramica",
       "talk": "Chat e chiamata",
       "drills": "Esercizi",
-      "test": "Test di livello"
+      "test": "Test di livello",
+      "reports": "Analisi"
     },
     "dialog": {
       "title": "Dialogo di allenamento"
@@ -1253,6 +1260,27 @@
     },
     "translate": "Traduci",
     "translateHide": "Nascondi traduzione",
-    "translateFailed": "Traduzione non riuscita"
+    "translateFailed": "Traduzione non riuscita",
+    "report": {
+      "title": "Analisi della conversazione",
+      "short": "Analisi",
+      "make": "Analizza questa conversazione",
+      "loading": "Analisi della conversazione…",
+      "didWell": "Riuscito",
+      "workOn": "Da migliorare",
+      "drill": "Esercizio: {{topic}} →",
+      "savedLink": "Salvato in «Analisi» →",
+      "notSaved": "Questa analisi non è ancora salvata: l’aggiornamento del database non è stato eseguito."
+    },
+    "reports": {
+      "title": "Analisi",
+      "lead": "Dopo ogni chiamata il coach analizza la conversazione: cosa è andato bene e su cosa lavorare. Elimina quelle che non ti servono più.",
+      "empty": "Ancora nessuna analisi. Termina una chiamata (almeno 2 battute) o tocca «Analisi» nella chat.",
+      "start": "Inizia una conversazione",
+      "call": "Chiamata",
+      "chat": "Chat",
+      "turns": "battute: {{count}}",
+      "delete": "Elimina"
+    }
   }
 }

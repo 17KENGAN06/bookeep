@@ -631,3 +631,150 @@ export async function speakHandler(req: Request, res: Response) {
     fail(res, error);
   }
 }
+
+// Reviews of a whole conversation ("Разборы"), kept until the learner deletes them.
+const REPORT_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: { type: 'string' },
+    summary: { type: 'string' },
+    level: { type: 'string' },
+    didWell: { type: 'array', items: { type: 'string' } },
+    workOn: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { point: { type: 'string' }, wrong: { type: 'string' }, right: { type: 'string' }, category: { type: 'string' } },
+        required: ['point', 'wrong', 'right', 'category'],
+      },
+    },
+    phrases: {
+      type: 'array',
+      items: { type: 'object', properties: { phrase: { type: 'string' }, meaning: { type: 'string' } }, required: ['phrase', 'meaning'] },
+    },
+    nextStep: { type: 'string' },
+  },
+  required: ['title', 'summary', 'level', 'didWell', 'workOn', 'phrases', 'nextStep'],
+};
+
+type ReportRow = { id: string; language: string; source: string; title: string; report: Record<string, unknown>; turns: number; created_at: string };
+
+/** POST /api/coach/report {language, ui, level, source, transcript:[{role,text}]} → saved review */
+export async function reportHandler(req: Request, res: Response) {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const ctx = await context(req, res, body);
+  if (!ctx) return;
+  const source = body.source === 'chat' ? 'chat' : 'call';
+  const level = LEVELS.includes(body.level as Cefr) ? (body.level as Cefr) : 'A2';
+  const transcript = (Array.isArray(body.transcript) ? body.transcript : [])
+    .slice(-60)
+    .map((turn) => (turn && typeof turn === 'object' ? (turn as Record<string, unknown>) : {}))
+    .map((turn) => ({ role: turn.role === 'user' ? 'user' : 'ai', text: str(turn.text, 600) }))
+    .filter((turn) => turn.text);
+  const learnerTurns = transcript.filter((turn) => turn.role === 'user').length;
+  if (learnerTurns < 2) {
+    res.status(400).json({ error: 'too_short' });
+    return;
+  }
+  if (!getClient()) {
+    res.status(503).json({ error: 'not_configured' });
+    return;
+  }
+  if (!(await spend(ctx, res))) return;
+  const learning = LANGUAGE_NAME[ctx.language];
+  const site = LANGUAGE_NAME[ctx.ui];
+  const system = [
+    `You are a kind ${learning} teacher reviewing a ${source === 'call' ? 'spoken call' : 'written chat'} between a learner (about ${level}) and an AI partner.`,
+    source === 'call'
+      ? 'The learner\'s lines come from speech recognition and may contain recognition errors (similar-sounding words, missing or extra small words, odd punctuation). Count a mistake only when it is clearly the learner\'s own (a grammar pattern, a wrong form that repeats, a wrong word that fits the sound only if they really chose it). When a line looks mis-heard, ignore it. Never mention punctuation or capitals.'
+      : 'Ignore small typos, capitals and punctuation.',
+    `Write in ${site}, simple and friendly, no grammar jargon. Examples ("wrong", "right", "phrase") stay in ${learning}.`,
+    '"title": 3–6 words naming what the conversation was about.',
+    '"summary": 2–3 sentences: how it went and the main thing to improve.',
+    `"level": your CEFR estimate from this conversation (A1–C1).`,
+    '"didWell": 2–3 short points.',
+    `"workOn": up to 4 most useful points, most important first; "point" = what to work on (under 15 words); "wrong" = the learner's words; "right" = how to say it; "category" exactly one of: ${CATEGORIES[ctx.language].join(', ')}.`,
+    `"phrases": 3–5 useful ${learning} expressions for what they wanted to say, with "meaning" in ${site}.`,
+    '"nextStep": one concrete suggestion for the next practice, under 20 words.',
+  ].join('\n');
+  const prompt = transcript.map((turn) => `${turn.role === 'user' ? 'Learner' : 'Partner'}: ${turn.text}`).join('\n');
+  try {
+    const data = await askJson(ctx, system, prompt, REPORT_SCHEMA, 2048);
+    const list = (value: unknown) => (Array.isArray(value) ? value : []).map((item) => (item && typeof item === 'object' ? (item as Record<string, unknown>) : {}));
+    const report = {
+      summary: str(data.summary, 800),
+      level: LEVELS.includes(data.level as Cefr) ? data.level : null,
+      didWell: (Array.isArray(data.didWell) ? data.didWell : []).map((item) => str(item, 160)).filter(Boolean).slice(0, 3),
+      workOn: list(data.workOn)
+        .slice(0, 4)
+        .map((item) => ({
+          point: str(item.point, 200),
+          wrong: str(item.wrong, 200),
+          right: str(item.right, 200),
+          category: isCategory(ctx.language, item.category) ? item.category : '',
+        }))
+        .filter((item) => item.point),
+      phrases: list(data.phrases)
+        .slice(0, 5)
+        .map((item) => ({ phrase: str(item.phrase, 120), meaning: str(item.meaning, 160) }))
+        .filter((item) => item.phrase),
+      nextStep: str(data.nextStep, 240),
+    };
+    const row = { language: ctx.language, source, title: str(data.title, 120), report, turns: learnerTurns };
+    const supabase = getAdminClient();
+    let saved: ReportRow | null = null;
+    if (supabase) {
+      const { data: inserted, error } = await supabase
+        .from('practice_reports')
+        .insert({ user_id: ctx.userId, ...row })
+        .select('id, language, source, title, report, turns, created_at')
+        .single();
+      if (error) console.warn('Coach report save failed', error.message);
+      else saved = inserted as ReportRow;
+    }
+    res.json({ report: saved ?? { id: '', created_at: new Date().toISOString(), ...row }, saved: Boolean(saved) });
+  } catch (error) {
+    fail(res, error);
+  }
+}
+
+/** GET /api/coach/reports?language=en → newest first */
+export async function reportsHandler(req: Request, res: Response) {
+  const ctx = await context(req, res, req.query as Record<string, unknown>);
+  if (!ctx) return;
+  const supabase = getAdminClient();
+  if (!supabase) {
+    res.json({ ready: false, reports: [] });
+    return;
+  }
+  const { data, error } = await supabase
+    .from('practice_reports')
+    .select('id, language, source, title, report, turns, created_at')
+    .eq('user_id', ctx.userId)
+    .eq('language', ctx.language)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (error) {
+    res.json({ ready: false, reports: [] });
+    return;
+  }
+  res.json({ ready: true, reports: data ?? [] });
+}
+
+/** DELETE /api/coach/reports/:id */
+export async function deleteReportHandler(req: Request, res: Response) {
+  const ctx = await context(req, res, {});
+  if (!ctx) return;
+  const supabase = getAdminClient();
+  const id = String(req.params.id ?? '');
+  if (!supabase || !/^[0-9a-f-]{36}$/i.test(id)) {
+    res.status(400).json({ error: 'bad_id' });
+    return;
+  }
+  const { error } = await supabase.from('practice_reports').delete().eq('id', id).eq('user_id', ctx.userId);
+  if (error) {
+    res.status(502).json({ error: 'failed' });
+    return;
+  }
+  res.json({ ok: true });
+}

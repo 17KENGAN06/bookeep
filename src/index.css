@@ -4152,3 +4152,39 @@
   line-height: 1.45;
   color: var(--app-muted);
 }
+.coach-next {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--app-accent-soft);
+  color: var(--app-ink);
+  font-size: 0.9375rem;
+}
+.coach-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg, #171322);
+  border-radius: inherit;
+}
+.coach-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+@media (min-width: 640px) {
+  .coach-sheet-body {
+    padding: 1.5rem 1.75rem;
+  }
+}
+.btn-danger {
+  color: #fff;
+  background: var(--app-danger);
+}
+.btn-danger:hover {
+  filter: brightness(1.08);
+}

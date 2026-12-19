@@ -34,6 +34,7 @@ const CoachLayout = lazyPage(() => import('@/pages/CoachPage').then((module) => 
 const CoachOverviewPage = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachOverviewPage));
 const CoachDrillsPage = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachDrillsPage));
 const CoachTestPage = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachTestPage));
+const CoachReportsPage = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachReportsPage));
 const VocabStudyPage = lazyPage(() => import('@/pages/VocabStudyPage').then((module) => module.VocabStudyPage));
 
 function PageFallback() {
@@ -77,6 +78,7 @@ export function AppRoutes() {
             <Route path="chat" element={<PracticePage />} />
             <Route path="drills" element={<CoachDrillsPage />} />
             <Route path="test" element={<CoachTestPage />} />
+            <Route path="reports" element={<CoachReportsPage />} />
           </Route>
           <Route path="/practice" element={<Navigate to="/coach/chat" replace />} />
           <Route path="/login" element={<LoginPage />} />

@@ -1105,7 +1105,13 @@
       "tips": "Vinkit",
       "sayBetter": "Sano se paremmin",
       "sendNow": "Lähetä nyt",
-      "tipsAt": "Vinkit: {{level}}"
+      "tipsAt": "Vinkit: {{level}}",
+      "pauseLabel": "Tauko ennen vastausta",
+      "pauses": {
+        "short": "Nopea vastaus",
+        "normal": "Tavallinen tauko",
+        "long": "Pitkä tauko"
+      }
     }
   },
   "coach": {
@@ -1121,7 +1127,8 @@
       "overview": "Yleiskatsaus",
       "talk": "Chat ja puhelu",
       "drills": "Harjoitukset",
-      "test": "Tasotesti"
+      "test": "Tasotesti",
+      "reports": "Arviot"
     },
     "dialog": {
       "title": "Harjoitusdialogi"
@@ -1253,6 +1260,27 @@
     },
     "translate": "Käännä",
     "translateHide": "Piilota käännös",
-    "translateFailed": "Kääntäminen epäonnistui"
+    "translateFailed": "Kääntäminen epäonnistui",
+    "report": {
+      "title": "Keskustelun arvio",
+      "short": "Arvio",
+      "make": "Arvioi tämä keskustelu",
+      "loading": "Arvioidaan keskustelua…",
+      "didWell": "Onnistui",
+      "workOn": "Harjoiteltavaa",
+      "drill": "Harjoitus: {{topic}} →",
+      "savedLink": "Tallennettu Arvioihin →",
+      "notSaved": "Arviota ei vielä tallennettu: tietokannan päivitystä ei ole ajettu."
+    },
+    "reports": {
+      "title": "Arviot",
+      "lead": "Jokaisen puhelun jälkeen valmentaja arvioi keskustelun: mikä onnistui ja mitä kannattaa harjoitella. Poista tarpeettomat.",
+      "empty": "Arvioita ei vielä ole. Lopeta puhelu (vähintään 2 repliikkiä) tai paina chatissa ”Arvio”.",
+      "start": "Aloita keskustelu",
+      "call": "Puhelu",
+      "chat": "Chat",
+      "turns": "repliikkejä: {{count}}",
+      "delete": "Poista"
+    }
   }
 }
