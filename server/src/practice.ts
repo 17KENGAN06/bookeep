@@ -132,6 +132,42 @@ function text(value: unknown, max: number) {
   return value.replace(/[ \t]+/g, ' ').trim().slice(0, max);
 }
 
+type GenRequest = Parameters<GoogleGenAI['models']['generateContent']>[0];
+
+/**
+ * Voice turns try the fast model with minimal thinking first, then without a thinking setting,
+ * then the main model. A setup the API refused as a bad request (400/404) is skipped from then on,
+ * so a turn doesn't pay for the same refusal every time.
+ */
+const VOICE_SETUPS = [
+  { model: VOICE_MODEL, thinking: ThinkingLevel.MINIMAL },
+  { model: VOICE_MODEL, thinking: null },
+  { model: MODEL, thinking: ThinkingLevel.LOW },
+] as const;
+let voiceSetup = 0;
+
+async function askVoice(ai: GoogleGenAI, request: GenRequest) {
+  let lastError: unknown;
+  for (let index = voiceSetup; index < VOICE_SETUPS.length; index += 1) {
+    const setup = VOICE_SETUPS[index];
+    const { thinkingConfig: _unused, ...config } = request.config ?? {};
+    try {
+      return await ai.models.generateContent({
+        ...request,
+        model: setup.model,
+        config: setup.thinking ? { ...config, thinkingConfig: { thinkingLevel: setup.thinking } } : config,
+      });
+    } catch (error) {
+      lastError = error;
+      const status = error instanceof ApiError ? error.status : 0;
+      console.warn('Voice setup failed', setup.model, setup.thinking ?? 'default', status, error instanceof ApiError ? error.message : error);
+      if (status === 429) throw error;
+      if ((status === 400 || status === 404) && index === voiceSetup && index < VOICE_SETUPS.length - 1) voiceSetup = index + 1;
+    }
+  }
+  throw lastError;
+}
+
 export function allow(key: string, max = MAX_PER_WINDOW) {
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((time) => now - time < WINDOW_MS);
@@ -571,14 +607,9 @@ export async function practiceHandler(req: Request, res: Response) {
         model: MODEL,
         config: { ...request.config, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
       });
-    let response = await ai.models.generateContent(request).catch((error: unknown) => {
-      // The fast model refused (unknown name, no "minimal" level, overloaded): use the main model.
-      if (voice && error instanceof ApiError && error.status !== 429) {
-        console.warn('Voice model failed, using the main model', error.status, error.message);
-        return fallback();
-      }
-      throw error;
-    });
+    let response = voice
+      ? await askVoice(ai, request)
+      : await ai.models.generateContent(request);
 
     if (response.promptFeedback?.blockReason) {
       res.status(422).json({ error: 'refused' });

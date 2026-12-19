@@ -621,14 +621,19 @@ export async function speakHandler(req: Request, res: Response) {
     // gone), the next one speaks.
     let response;
     let lastError: unknown;
-    for (const model of TTS_MODELS) {
-      try {
-        response = await ask(model);
-        break;
-      } catch (error) {
-        lastError = error;
-        console.warn('Voice model failed', model, error instanceof ApiError ? `${error.status} ${error.message}` : error);
-        if (!(error instanceof ApiError) || ![404, 429, 500, 503].includes(error.status)) break;
+    // Preview voice models now and then refuse a line with 400 ("tried to generate text"): the same
+    // line usually works on a second try, so each model gets two.
+    outer: for (const model of TTS_MODELS) {
+      for (let attempt = 0; attempt < 2; attempt += 1) {
+        try {
+          response = await ask(model);
+          break outer;
+        } catch (error) {
+          lastError = error;
+          const status = error instanceof ApiError ? error.status : 0;
+          console.warn('Voice model failed', model, status, error instanceof ApiError ? error.message : error);
+          if (status !== 400 && status < 500) break;
+        }
       }
     }
     if (!response) throw lastError;
