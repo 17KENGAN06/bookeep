@@ -7,6 +7,7 @@ import { contactHandler } from './contact.js';
 import { emailHealth } from './email.js';
 import { explainHandler } from './explain.js';
 import { practiceHandler } from './practice.js';
+import { drillHandler, overviewHandler, resultHandler, testHandler } from './coach.js';
 
 const port = Number(process.env.PORT) || 4000;
 const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -40,6 +41,20 @@ app.post('/api/practice', express.json({ limit: '2mb' }), (req, res) => {
 });
 
 app.use(express.json({ limit: '32kb' }));
+
+// AI coach (subscribers only; checked inside).
+app.get('/api/coach/overview', (req, res) => {
+  void overviewHandler(req, res);
+});
+app.post('/api/coach/drill', (req, res) => {
+  void drillHandler(req, res);
+});
+app.post('/api/coach/test', (req, res) => {
+  void testHandler(req, res);
+});
+app.post('/api/coach/result', (req, res) => {
+  void resultHandler(req, res);
+});
 
 app.get('/health', (_req, res) => {
   res.json({ ok: true, service: 'bookeep-server' });

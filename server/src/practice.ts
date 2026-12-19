@@ -1,11 +1,12 @@
 import { ApiError, GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { Request, Response } from 'express';
 import { getAdminClient, hasActiveSubscription, userFromRequest } from './supabaseAdmin.js';
+import { CATEGORIES, CATEGORY_HINT, isCategory, logPractice, weakSpots, type LogExample } from './coachShared.js';
 
 // Writing practice: a chat in English or Finnish where every learner message comes back corrected.
 // The whole feature is part of the subscription, so every request is checked here, not only in the UI.
 
-const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+export const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 
 const MAX_MESSAGE = 600;
 const MAX_HISTORY = 16;
@@ -16,12 +17,12 @@ const MAX_DESCRIPTION = 900;
 // Per-account budget: a burst limit and a daily one (shared counter table with /api/explain).
 const WINDOW_MS = 10 * 60 * 1000;
 const MAX_PER_WINDOW = Number(process.env.PRACTICE_LIMIT_PER_10MIN) || 40;
-const DAILY_LIMIT = Number(process.env.PRACTICE_DAILY) || 200;
+export const DAILY_LIMIT = Number(process.env.PRACTICE_DAILY) || 200;
 const hits = new Map<string, number[]>();
 
 let client: GoogleGenAI | null = null;
 
-function getClient() {
+export function getClient() {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
   client ??= new GoogleGenAI({ apiKey, httpOptions: { timeout: 30_000 } });
@@ -30,12 +31,12 @@ function getClient() {
 
 type Language = 'en' | 'fi';
 type Level = 'A1' | 'A2' | 'B1';
-type Target = 'en' | 'fi' | 'ru' | 'uk' | 'pl' | 'de' | 'fr' | 'it' | 'es';
+export type Target = 'en' | 'fi' | 'ru' | 'uk' | 'pl' | 'de' | 'fr' | 'it' | 'es';
 
-const TARGETS: Target[] = ['en', 'fi', 'ru', 'uk', 'pl', 'de', 'fr', 'it', 'es'];
+export const TARGETS: Target[] = ['en', 'fi', 'ru', 'uk', 'pl', 'de', 'fr', 'it', 'es'];
 const LEVELS: Level[] = ['A1', 'A2', 'B1'];
 
-const LANGUAGE_NAME: Record<Target, string> = {
+export const LANGUAGE_NAME: Record<Target, string> = {
   en: 'English',
   fi: 'Finnish',
   ru: 'Russian',
@@ -99,9 +100,11 @@ type PracticeBody = {
   mode?: unknown;
   /** Voice call: the learner's turn as a short WAV clip (base64), so it is heard word for word. */
   audio?: unknown;
+  /** AI coach mini-dialog: a mistake type the conversation should make the learner use. */
+  focus?: unknown;
 };
 
-type Mistake = { wrong: string; right: string; why: string };
+type Mistake = { wrong: string; right: string; why: string; type?: string };
 
 type Phrase = { phrase: string; meaning: string };
 
@@ -124,7 +127,7 @@ function text(value: unknown, max: number) {
   return value.replace(/[ \t]+/g, ' ').trim().slice(0, max);
 }
 
-function allow(key: string) {
+export function allow(key: string) {
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((time) => now - time < WINDOW_MS);
   if (recent.length >= MAX_PER_WINDOW) {
@@ -144,7 +147,7 @@ function allow(key: string) {
 // One subscription lookup per account per minute keeps a chat session cheap.
 const accessCache = new Map<string, { ok: boolean; at: number }>();
 
-async function subscribed(userId: string) {
+export async function subscribed(userId: string) {
   const cached = accessCache.get(userId);
   if (cached && Date.now() - cached.at < 60_000) return cached.ok;
   let ok = false;
@@ -158,7 +161,7 @@ async function subscribed(userId: string) {
   return ok;
 }
 
-async function takeQuota(key: string): Promise<number | null> {
+export async function takeQuota(key: string): Promise<number | null> {
   const supabase = getAdminClient();
   if (!supabase) return null;
   const { data, error } = await supabase.rpc('take_explain_quota', { p_key: key, p_limit: DAILY_LIMIT });
@@ -169,7 +172,7 @@ async function takeQuota(key: string): Promise<number | null> {
   return typeof data === 'number' ? data : null;
 }
 
-function recordTokens(key: string, input: number, output: number) {
+export function recordTokens(key: string, input: number, output: number) {
   const supabase = getAdminClient();
   if (!supabase) return;
   void supabase.rpc('add_explain_tokens', { p_key: key, p_input: input, p_output: output }).then(({ error }) => {
@@ -204,7 +207,20 @@ function topicLine(topic: string, bookTitle: string, bookDescription: string, la
   return 'No fixed topic: free conversation. Follow what the learner wants to talk about.';
 }
 
-function systemPrompt(language: Language, ui: Target, level: Level, target: TargetLevel, topic: string, title: string, description: string) {
+/** Coach steering: nudge the talk toward the learner's weak grammar, without saying so. */
+function focusLine(focus: string[], drill: boolean) {
+  if (!focus.length) return '';
+  const list = focus.map((c) => CATEGORY_HINT[c] ?? c).join('; ');
+  return drill
+    ? `Coach drill: this is a short practice dialog. Ask questions that make the learner use ${list} in their answers (for example questions about the past for tenses). Keep it natural; never name the grammar.`
+    : `Coach: the learner often struggles with ${list}. Now and then ask questions that naturally need it. Never name the grammar in the reply.`;
+}
+
+function typesLine(language: Language) {
+  return CATEGORIES[language].map((c) => `${c} = ${CATEGORY_HINT[c]}`).join('; ');
+}
+
+function systemPrompt(language: Language, ui: Target, level: Level, target: TargetLevel, topic: string, title: string, description: string, focus: string[], drill: boolean) {
   const learning = LANGUAGE_NAME[language];
   const site = LANGUAGE_NAME[ui];
   // Suggestions are one step above the learner: that is where they grow.
@@ -213,17 +229,19 @@ function systemPrompt(language: Language, ui: Target, level: Level, target: Targ
   return [
     `You are a warm, patient conversation partner on Bookeep, helping a learner practise written ${learning}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
+    focusLine(focus, drill),
     '',
     'For the learner\'s LAST message, return JSON with "correction" and "reply".',
     '',
     '"correction" looks at the last learner message. The goal is to help them sound better and richer, not to hunt for tiny errors.',
     `- "corrected": the same message with real errors fixed (grammar, wrong words, spelling, and also capitals and punctuation). Keep their meaning, words and style; change as little as possible.`,
     `- "ok": true only if nothing at all needed fixing (then "corrected" equals the message, "mistakes" is empty and "minor" is "").`,
-    `- "mistakes": only errors that matter for meaning or sound clearly wrong (verb forms, word order, wrong word, missing words), at most 3, most important first. "wrong" = the exact words from the message, "right" = the fix, "why" = a very short friendly reason in ${site} (under 12 words, no grammar jargon).`,
+    `- "mistakes": only errors that matter for meaning or sound clearly wrong (verb forms, word order, wrong word, missing words), at most 3, most important first. "wrong" = the exact words from the message, "right" = the fix, "why" = a very short friendly reason in ${site} (under 12 words, no grammar jargon). "type" = one of: ${typesLine(language)}.`,
     `- "minor": capital letters, a missing full stop or comma, hyphens, apostrophes and similar small things are NOT listed in "mistakes". Mention them together in ONE short line in ${site} (under 12 words), e.g. "Small things: capital I, full stop at the end". Empty string if there are none.`,
     `- "natural": the most useful part. Rewrite the whole message the way a confident speaker at ${upper} level would say it: ${style}. Still clear and friendly, about the same length or a bit longer. Keep the meaning. It must sound better than "corrected", not just the same sentence fixed.`,
     `- "phrases": 2 or 3 useful ${upper}-level expressions (${style}) (2–6 words each) that the learner could have used for what they wanted to say, ideally the ones used in "natural". "phrase" in ${learning}; "meaning" = a short explanation or translation in ${site} (under 10 words).`,
-    `- "note": one short encouraging line in ${site} (under 12 words): praise something they did well. Not about small errors.`,
+    `- "note": one short encouraging line in ${site} (under 12 words): praise something they did well. Not about small errors.${focus.length ? ' If they used the coach focus grammar correctly, praise exactly that.' : ''}`,
+    `- "used": the coach focus types (${focus.join(', ') || 'none'}) that the learner used CORRECTLY in this message; empty if none.`,
     `- If the message is not in ${learning} (for example in ${site}), set "corrected" and "natural" to how it would be said in ${learning}, "ok" false, no mistakes; the note gently asks them to try in ${learning}.`,
     '',
     `"reply" is your next chat message, ONLY in ${learning}:`,
@@ -240,11 +258,12 @@ function systemPrompt(language: Language, ui: Target, level: Level, target: Targ
  * Voice call: the learner speaks, the browser turns it into text and reads the answer aloud.
  * Only a short spoken reply, no correction block, so a turn costs a fraction of a text turn.
  */
-function voicePrompt(language: Language, level: Level, target: TargetLevel, topic: string, title: string, description: string) {
+function voicePrompt(language: Language, level: Level, target: TargetLevel, topic: string, title: string, description: string, focus: string[], drill: boolean) {
   const learning = LANGUAGE_NAME[language];
   return [
     `You are a warm, patient conversation partner on a voice call, helping a learner practise spoken ${learning}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
+    focusLine(focus, drill),
     `Reply ONLY in ${learning}, as speech: one or two short sentences (under 30 words in total), then usually one easy question. ${STYLE[level]}`,
     'Their words come from speech recognition, so ignore missing punctuation and odd spellings; guess the meaning.',
     'If they make a clear mistake, repeat their idea back correctly in a natural way inside your reply (for example "Oh, you went to the cinema? Nice!"), never explain grammar.',
@@ -252,14 +271,16 @@ function voicePrompt(language: Language, level: Level, target: TargetLevel, topi
     'When the learner\'s turn comes as audio: first write "heard", exactly the words they said, word for word, KEEPING every grammar mistake, wrong word and wrong form (they are practising, so their mistakes must stay visible). Do not fix or improve anything in "heard". Ignore the partner\'s voice if it is audible in the background. The text the browser recognised is given as a hint for unclear parts only; trust the audio. Then reply to what they actually said.',
     'When there is no audio, set "heard" to an empty string.',
     `Also return "better": the learner's last message said the way a confident ${target}-level speaker would (${targetStyle(level, target)}), under 20 words, same meaning, natural spoken style, so they can reuse it right away. Always fix real mistakes; ignore punctuation and capitals. Use an empty string if their message was already natural and correct.`,
-    'Return JSON {"heard": "...", "reply": "...", "better": "..."}.',
+    `Also return "issues": the real grammar mistakes in their last message (at most 3), each {"type", "wrong", "right"}; "type" is one of: ${typesLine(language)}. Empty if none.`,
+    'Return JSON {"heard": "...", "reply": "...", "better": "...", "issues": [...]}.',
   ].join('\n');
 }
 
-function openerPrompt(language: Language, level: Level, topic: string, title: string, description: string) {
+function openerPrompt(language: Language, level: Level, topic: string, title: string, description: string, drillFocus = '') {
   return [
     `You are a warm conversation partner on Bookeep, helping a learner practise written ${LANGUAGE_NAME[language]}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
+    focusLine(drillFocus ? [drillFocus] : [], true),
     `Write the first message of the chat in ${LANGUAGE_NAME[language]}: greet them briefly and ask one easy, open question to start. ${STYLE[level]}`,
     'Return JSON {"reply": "..."}. Plain text, no markdown.',
   ].join('\n');
@@ -281,8 +302,9 @@ const REPLY_SCHEMA = {
               wrong: { type: 'string' },
               right: { type: 'string' },
               why: { type: 'string' },
+              type: { type: 'string' },
             },
-            required: ['wrong', 'right', 'why'],
+            required: ['wrong', 'right', 'why', 'type'],
           },
         },
         minor: { type: 'string' },
@@ -296,6 +318,7 @@ const REPLY_SCHEMA = {
           },
         },
         note: { type: 'string' },
+        used: { type: 'array', items: { type: 'string' } },
       },
       required: ['ok', 'corrected', 'mistakes', 'minor', 'natural', 'phrases', 'note'],
     },
@@ -307,7 +330,19 @@ const REPLY_SCHEMA = {
 const VOICE_SCHEMA = {
   type: 'object',
   // "heard" first: the model writes down what was said before answering it.
-  properties: { heard: { type: 'string' }, reply: { type: 'string' }, better: { type: 'string' } },
+  properties: {
+    heard: { type: 'string' },
+    reply: { type: 'string' },
+    better: { type: 'string' },
+    issues: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: { type: { type: 'string' }, wrong: { type: 'string' }, right: { type: 'string' } },
+        required: ['type', 'wrong', 'right'],
+      },
+    },
+  },
   required: ['heard', 'reply', 'better'],
 };
 
@@ -329,7 +364,7 @@ function parseCorrection(value: unknown, message: string): Correction {
         .slice(0, 5)
         .map((item) => {
           const row = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
-          return { wrong: str(row.wrong, 200), right: str(row.right, 200), why: str(row.why, 300) };
+          return { wrong: str(row.wrong, 200), right: str(row.right, 200), why: str(row.why, 300), type: str(row.type, 40) };
         })
         .filter((item) => item.wrong || item.right)
     : [];
@@ -435,6 +470,7 @@ export async function practiceHandler(req: Request, res: Response) {
   const opening = !message;
   const voice = body.mode === 'voice';
   const audio = voice ? wavFromBody(body.audio) : null;
+  const drillFocus = isCategory(language, body.focus) ? body.focus : '';
   if (opening && history.length) {
     res.status(400).json({ error: 'empty' });
     return;
@@ -451,6 +487,9 @@ export async function practiceHandler(req: Request, res: Response) {
     return;
   }
 
+  // Weak spots steer the talk; a drill dialog uses the one type it was opened for.
+  const focus = opening ? [] : drillFocus ? [drillFocus] : await weakSpots(user.id, language).catch(() => [] as string[]);
+
   try {
     const request = {
       model: MODEL,
@@ -460,10 +499,10 @@ export async function practiceHandler(req: Request, res: Response) {
         : contents(voice ? history.slice(-10) : history, message, audio),
       config: {
         systemInstruction: opening
-          ? openerPrompt(language, level, topic, title, description)
+          ? openerPrompt(language, level, topic, title, description, drillFocus)
           : voice
-            ? voicePrompt(language, level, target, topic, title, description)
-            : systemPrompt(language, ui, level, target, topic, title, description),
+            ? voicePrompt(language, level, target, topic, title, description, focus, Boolean(drillFocus))
+            : systemPrompt(language, ui, level, target, topic, title, description, focus, Boolean(drillFocus)),
         responseMimeType: 'application/json',
         responseJsonSchema: opening ? OPENER_SCHEMA : voice ? VOICE_SCHEMA : REPLY_SCHEMA,
         maxOutputTokens: voice || opening ? 512 : 2048,
@@ -508,9 +547,12 @@ export async function practiceHandler(req: Request, res: Response) {
       );
     }
 
+    const correction = opening || voice ? null : parseCorrection(data.correction, message);
+    if (!opening) logTurn(user.id, language, voice ? 'call' : 'chat', correction, data, focus, drillFocus);
+
     res.json({
       reply,
-      ...(opening || voice ? {} : { correction: parseCorrection(data.correction, message) }),
+      ...(correction ? { correction } : {}),
       ...(voice ? voiceExtras(data, message) : {}),
       ...(used !== null ? { remaining: Math.max(0, DAILY_LIMIT - used) } : {}),
     });
@@ -522,4 +564,38 @@ export async function practiceHandler(req: Request, res: Response) {
     console.error('Practice request failed', error instanceof ApiError ? `${error.status} ${error.message}` : error);
     res.status(502).json({ error: 'upstream' });
   }
+}
+
+/** Feeds the coach: mistake types of this turn, and whether the focus grammar was used well. */
+function logTurn(
+  userId: string,
+  language: Language,
+  source: 'chat' | 'call',
+  correction: Correction | null,
+  data: Record<string, unknown>,
+  focus: string[],
+  drillFocus: string,
+) {
+  const rows: LogExample[] = [];
+  if (correction) {
+    for (const m of correction.mistakes) if (isCategory(language, m.type)) rows.push({ c: m.type, wrong: m.wrong, right: m.right });
+  } else if (Array.isArray(data.issues)) {
+    for (const item of data.issues.slice(0, 3)) {
+      const row = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+      if (isCategory(language, row.type)) rows.push({ c: row.type, wrong: str(row.wrong, 160), right: str(row.right, 160) });
+    }
+  }
+  const used = correction && Array.isArray((data.correction as Record<string, unknown> | undefined)?.used)
+    ? ((data.correction as Record<string, unknown>).used as unknown[]).filter((c) => isCategory(language, c) && focus.includes(c as string))
+    : [];
+  logPractice({
+    userId,
+    language,
+    source,
+    categories: [...new Set(rows.map((r) => r.c))],
+    examples: rows,
+    correct: used.length ? 1 : rows.length ? 0 : 1,
+    total: 1,
+    focus: drillFocus || (used[0] as string | undefined) || undefined,
+  });
 }
