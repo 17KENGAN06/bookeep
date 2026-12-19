@@ -1119,7 +1119,26 @@
         "screen": "Schermo",
         "walk": "Passeggiata"
       },
-      "walkNote": "Modalità passeggiata: nessun suggerimento sullo schermo. L'IA dice la versione migliore ad alta voce nella risposta."
+      "walkNote": "Modalità passeggiata: nessun suggerimento sullo schermo. L'IA dice la versione migliore ad alta voce nella risposta.",
+      "pocket": {
+        "button": "In tasca",
+        "title": "Modalità tasca",
+        "exit": "Esci (tieni premuto)",
+        "idle": "I tocchi non fanno nulla. Tieni premuto lo schermo se qualcosa va storto.",
+        "hold": {
+          "retry": "Tieni premuto lo schermo per riprovare",
+          "talk": "Tieni premuto lo schermo per parlare di nuovo",
+          "cut": "Tieni premuto lo schermo per interrompere",
+          "send": "Tieni premuto lo schermo per inviare ora"
+        },
+        "status": {
+          "speaking": "L'IA parla",
+          "listening": "Ascolto",
+          "thinking": "Penso…",
+          "paused": "Pausa",
+          "error": "Qualcosa è andato storto"
+        }
+      }
     }
   },
   "coach": {

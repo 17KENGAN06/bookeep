@@ -1119,7 +1119,26 @@
         "screen": "Écran",
         "walk": "Balade"
       },
-      "walkNote": "Mode balade : pas de conseils à l'écran. L'IA dit la meilleure version à voix haute dans sa réponse."
+      "walkNote": "Mode balade : pas de conseils à l'écran. L'IA dit la meilleure version à voix haute dans sa réponse.",
+      "pocket": {
+        "button": "Poche",
+        "title": "Mode poche",
+        "exit": "Quitter (maintenir)",
+        "idle": "Les touchers ne font rien. Maintiens l'écran si quelque chose ne va pas.",
+        "hold": {
+          "retry": "Maintiens l'écran pour réessayer",
+          "talk": "Maintiens l'écran pour reparler",
+          "cut": "Maintiens l'écran pour couper la parole",
+          "send": "Maintiens l'écran pour envoyer maintenant"
+        },
+        "status": {
+          "speaking": "L'IA parle",
+          "listening": "J'écoute",
+          "thinking": "Je réfléchis…",
+          "paused": "Pause",
+          "error": "Un problème est survenu"
+        }
+      }
     }
   },
   "coach": {

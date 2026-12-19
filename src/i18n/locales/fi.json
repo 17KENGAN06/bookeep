@@ -1119,7 +1119,26 @@
         "screen": "Näyttö",
         "walk": "Kävely"
       },
-      "walkNote": "Kävelytila: ei vinkkejä näytöllä. Tekoäly sanoo paremman version ääneen vastauksessaan."
+      "walkNote": "Kävelytila: ei vinkkejä näytöllä. Tekoäly sanoo paremman version ääneen vastauksessaan.",
+      "pocket": {
+        "button": "Taskuun",
+        "title": "Taskutila",
+        "exit": "Poistu (pidä)",
+        "idle": "Napautukset eivät tee mitään. Pidä näyttöä painettuna, jos jokin menee pieleen.",
+        "hold": {
+          "retry": "Pidä näyttöä painettuna yrittääksesi uudelleen",
+          "talk": "Pidä näyttöä painettuna puhuaksesi taas",
+          "cut": "Pidä näyttöä painettuna keskeyttääksesi",
+          "send": "Pidä näyttöä painettuna lähettääksesi nyt"
+        },
+        "status": {
+          "speaking": "Tekoäly puhuu",
+          "listening": "Kuuntelen",
+          "thinking": "Mietin…",
+          "paused": "Tauko",
+          "error": "Jokin meni pieleen"
+        }
+      }
     }
   },
   "coach": {

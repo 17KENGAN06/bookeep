@@ -1169,7 +1169,26 @@
         "screen": "Screen",
         "walk": "Walk"
       },
-      "walkNote": "Walk mode: no tips on screen. The AI says the better version out loud in its reply."
+      "walkNote": "Walk mode: no tips on screen. The AI says the better version out loud in its reply.",
+      "pocket": {
+        "button": "Pocket",
+        "title": "Pocket mode",
+        "exit": "Exit (hold)",
+        "idle": "Taps do nothing. Hold the screen if something goes wrong.",
+        "hold": {
+          "retry": "Hold the screen to try again",
+          "talk": "Hold the screen to talk again",
+          "cut": "Hold the screen to cut in",
+          "send": "Hold the screen to send now"
+        },
+        "status": {
+          "speaking": "AI is speaking",
+          "listening": "Listening",
+          "thinking": "Thinking…",
+          "paused": "Paused",
+          "error": "Something went wrong"
+        }
+      }
     }
   },
   "coach": {

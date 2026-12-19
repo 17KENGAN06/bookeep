@@ -1119,7 +1119,26 @@
         "screen": "Bildschirm",
         "walk": "Spaziergang"
       },
-      "walkNote": "Spaziergang: keine Tipps auf dem Bildschirm. Die KI sagt die bessere Version laut in ihrer Antwort."
+      "walkNote": "Spaziergang: keine Tipps auf dem Bildschirm. Die KI sagt die bessere Version laut in ihrer Antwort.",
+      "pocket": {
+        "button": "Tasche",
+        "title": "Taschenmodus",
+        "exit": "Beenden (halten)",
+        "idle": "Tippen bewirkt nichts. Halte den Bildschirm gedrückt, wenn etwas schiefgeht.",
+        "hold": {
+          "retry": "Bildschirm halten, um es erneut zu versuchen",
+          "talk": "Bildschirm halten, um wieder zu sprechen",
+          "cut": "Bildschirm halten, um zu unterbrechen",
+          "send": "Bildschirm halten, um jetzt zu senden"
+        },
+        "status": {
+          "speaking": "KI spricht",
+          "listening": "Ich höre zu",
+          "thinking": "Ich denke…",
+          "paused": "Pause",
+          "error": "Etwas ist schiefgelaufen"
+        }
+      }
     }
   },
   "coach": {

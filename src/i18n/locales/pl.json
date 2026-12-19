@@ -1167,7 +1167,26 @@
         "screen": "Ekran",
         "walk": "Spacer"
       },
-      "walkNote": "Tryb spaceru: bez podpowiedzi na ekranie. AI powie lepszą wersję na głos w swojej odpowiedzi."
+      "walkNote": "Tryb spaceru: bez podpowiedzi na ekranie. AI powie lepszą wersję na głos w swojej odpowiedzi.",
+      "pocket": {
+        "button": "Do kieszeni",
+        "title": "Tryb kieszeni",
+        "exit": "Wyjdź (przytrzymaj)",
+        "idle": "Dotknięcia nic nie robią. Przytrzymaj ekran, gdy coś pójdzie nie tak.",
+        "hold": {
+          "retry": "Przytrzymaj ekran, aby spróbować ponownie",
+          "talk": "Przytrzymaj ekran, aby znów mówić",
+          "cut": "Przytrzymaj ekran, aby przerwać",
+          "send": "Przytrzymaj ekran, aby wysłać teraz"
+        },
+        "status": {
+          "speaking": "AI mówi",
+          "listening": "Słucham",
+          "thinking": "Myślę…",
+          "paused": "Pauza",
+          "error": "Coś poszło nie tak"
+        }
+      }
     }
   },
   "coach": {

@@ -4295,3 +4295,107 @@
   text-align: center;
   color: var(--app-muted);
 }
+.practice-pocket-btn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  border: 1px solid var(--app-line-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+/* Pocket screen: black (cheap on OLED), taps do nothing, only long presses count. */
+.practice-pocket {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  background: #000;
+  color: rgb(255 255 255 / 0.55);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.practice-pocket-status {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.practice-pocket.needs-hand .practice-pocket-status {
+  color: var(--app-accent);
+}
+.practice-pocket-ring {
+  position: relative;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.12);
+}
+.practice-pocket-ring span {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(var(--app-accent) var(--p, 0%), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+.practice-pocket.needs-hand .practice-pocket-ring {
+  border-color: color-mix(in oklab, var(--app-accent) 45%, transparent);
+  animation: practice-pocket-pulse 1.6s ease-in-out infinite;
+}
+@property --p {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.practice-pocket.is-holding .practice-pocket-ring span,
+.practice-pocket-exit.is-holding::after {
+  animation: practice-pocket-fill var(--hold) linear forwards;
+}
+@keyframes practice-pocket-fill {
+  to {
+    --p: 100%;
+  }
+}
+@keyframes practice-pocket-pulse {
+  50% {
+    transform: scale(1.05);
+  }
+}
+.practice-pocket-hint {
+  max-width: 18rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.practice-pocket-exit {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.7);
+  isolation: isolate;
+}
+.practice-pocket-exit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--app-accent) 35%, transparent) var(--p, 0%), transparent 0);
+}

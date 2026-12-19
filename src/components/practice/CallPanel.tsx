@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUp, Check, Ellipsis, Footprints, Mic, MicOff, MonitorSmartphone, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
+import { ArrowUp, Check, Ellipsis, Footprints, Lock, LockOpen, Mic, MicOff, MonitorSmartphone, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
@@ -554,6 +554,19 @@ export function CallPanel({
     else setStatus('listening');
   };
 
+  /** Pocket mode: one long press does whatever gets the call going again. */
+  const resume = () => {
+    if (status === 'error') retry();
+    else if (status === 'paused' || status === 'speaking') toggleMic();
+    else if (status === 'listening' && heard) commit();
+  };
+
+  const [pocket, setPocket] = useState(false);
+  // Android buzzes when the call needs a hand (iPhones have no vibration API in the browser).
+  useEffect(() => {
+    if (pocket && (status === 'paused' || status === 'error')) navigator.vibrate?.([120, 80, 120]);
+  }, [pocket, status]);
+
   const chooseVoice = (uri: string) => {
     setVoiceURI(uri);
     setVoicePref(language, uri);
@@ -682,6 +695,10 @@ export function CallPanel({
       ) : null}
 
       <div className="mt-auto flex items-center gap-3 pt-6">
+        <button type="button" className="practice-pocket-btn focus-ring" onClick={() => setPocket(true)}>
+          <Lock className="h-4 w-4" aria-hidden />
+          <span>{t('practice.call.pocket.button')}</span>
+        </button>
         {status === 'error' ? (
           <button type="button" className="btn btn-secondary" onClick={retry}>
             <RotateCcw className="h-4 w-4" aria-hidden />
@@ -694,6 +711,14 @@ export function CallPanel({
         </button>
       </div>
       <p className="mt-3 text-center text-[0.6875rem] text-faint max-sm:hidden">{t('practice.call.note')}</p>
+      {pocket ? (
+        <PocketScreen
+          status={status}
+          canSend={status === 'listening' && Boolean(heard)}
+          onResume={resume}
+          onExit={() => setPocket(false)}
+        />
+      ) : null}
     </div>
   );
   // The call covers the whole screen, above the site header: nothing behind it scrolls.
@@ -732,5 +757,92 @@ function TipItem({ tip, first, language, onSpeak }: { tip: Tip; first: boolean; 
         </div>
       </div>
     </li>
+  );
+}
+
+const HOLD_MS = 900;
+const EXIT_HOLD_MS = 1500;
+
+/**
+ * A press that only counts when held. It fires on release (a real user gesture, so iPhones let
+ * the mic start again) and buzzes on Android once it has been held long enough.
+ */
+function useHold(ms: number, action: () => void) {
+  const started = useRef<number | null>(null);
+  const buzz = useRef<number | undefined>(undefined);
+  const [holding, setHolding] = useState(false);
+  const cancel = () => {
+    started.current = null;
+    window.clearTimeout(buzz.current);
+    setHolding(false);
+  };
+  return {
+    holding,
+    handlers: {
+      onPointerDown: (event: React.PointerEvent) => {
+        event.stopPropagation();
+        started.current = performance.now();
+        setHolding(true);
+        buzz.current = window.setTimeout(() => navigator.vibrate?.(40), ms);
+      },
+      onPointerUp: (event: React.PointerEvent) => {
+        event.stopPropagation();
+        const held = started.current !== null && performance.now() - started.current >= ms;
+        cancel();
+        if (held) action();
+      },
+      onPointerCancel: cancel,
+      onPointerLeave: cancel,
+      onContextMenu: (event: React.MouseEvent) => event.preventDefault(),
+    },
+  };
+}
+
+/** Dark screen for the pocket: taps do nothing, a long press continues the call. */
+function PocketScreen({
+  status,
+  canSend,
+  onResume,
+  onExit,
+}: {
+  status: Status;
+  canSend: boolean;
+  onResume: () => void;
+  onExit: () => void;
+}) {
+  const { t } = useTranslation();
+  const go = useHold(HOLD_MS, onResume);
+  const leave = useHold(EXIT_HOLD_MS, onExit);
+  const needsHand = status === 'paused' || status === 'error';
+  const action =
+    status === 'error' ? 'retry' : status === 'paused' ? 'talk' : status === 'speaking' ? 'cut' : canSend ? 'send' : null;
+  return (
+    <div
+      className={cn('practice-pocket', needsHand && 'needs-hand', go.holding && 'is-holding')}
+      style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}
+      role="dialog"
+      aria-label={t('practice.call.pocket.title')}
+      {...go.handlers}
+    >
+      <p className="practice-pocket-status" aria-live="polite">
+        {t(`practice.call.pocket.status.${status}`)}
+      </p>
+      <div className="practice-pocket-ring" aria-hidden>
+        <span />
+      </div>
+      <p className="practice-pocket-hint">
+        {action ? t(`practice.call.pocket.hold.${action}`) : t('practice.call.pocket.idle')}
+      </p>
+      <button
+        type="button"
+        className={cn('practice-pocket-exit', leave.holding && 'is-holding')}
+        style={{ '--hold': `${EXIT_HOLD_MS}ms` } as React.CSSProperties}
+        aria-label={t('practice.call.pocket.exit')}
+        {...leave.handlers}
+      >
+        <LockOpen className="h-4 w-4" aria-hidden />
+        <span>{t('practice.call.pocket.exit')}</span>
+      </button>
+    </div>
   );
 }
