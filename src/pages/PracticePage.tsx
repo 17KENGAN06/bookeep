@@ -38,6 +38,7 @@ import { CallPanel, canCall } from '@/components/practice/CallPanel';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import { SpeakButton, unlockSpeech } from '@/components/vocab/kit';
+import { unlockServerVoice } from '@/utils/serverVoice';
 import { useDictation } from '@/hooks/useDictation';
 import { useAuth } from '@/hooks/useAuth';
 import { useBooks } from '@/hooks/useBooks';
@@ -711,6 +712,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                   if (dictation.listening) dictation.cancel();
                   // Inside the tap: lets phones (iOS) play the partner's voice later.
                   unlockSpeech();
+                  unlockServerVoice();
                   setCalling(true);
                 }}
                 disabled={busy || !session.messages.length}

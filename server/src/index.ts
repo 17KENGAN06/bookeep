@@ -7,7 +7,7 @@ import { contactHandler } from './contact.js';
 import { emailHealth } from './email.js';
 import { explainHandler } from './explain.js';
 import { practiceHandler } from './practice.js';
-import { drillHandler, overviewHandler, resultHandler, testHandler, translateHandler } from './coach.js';
+import { drillHandler, overviewHandler, resultHandler, speakHandler, testHandler, translateHandler } from './coach.js';
 
 const port = Number(process.env.PORT) || 4000;
 const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -57,6 +57,9 @@ app.post('/api/coach/result', (req, res) => {
 });
 app.post('/api/coach/translate', (req, res) => {
   void translateHandler(req, res);
+});
+app.post('/api/coach/speak', (req, res) => {
+  void speakHandler(req, res);
 });
 
 app.get('/health', (_req, res) => {

@@ -15,6 +15,7 @@ import type { BookLanguage } from '@/types/book';
 import { cn } from '@/utils/cn';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import { MicBuffer } from '@/utils/micBuffer';
+import { needsServerVoice, speakViaServer } from '@/utils/serverVoice';
 
 type Status = 'speaking' | 'listening' | 'thinking' | 'paused' | 'error';
 
@@ -136,6 +137,7 @@ export function CallPanel({
   const lastAudio = useRef<string | undefined>(undefined);
   // Phones: mic closed while the partner speaks.
   const halfDuplex = useRef(takesTurns()).current;
+  const serverVoice = useRef(needsServerVoice());
   const deaf = useRef(false);
   const startEngineRef = useRef<() => void>(() => undefined);
 
@@ -193,13 +195,23 @@ export function CallPanel({
       spoken.current = text;
       if (asPartner) setPartner(text);
       setStatus('speaking');
-      stopSpeech.current = speakText(text, language, () => {
+      const done = () => {
         stopSpeech.current = null;
         spokeUntil.current = Date.now() + ECHO_TAIL_MS;
         listenSince.current = performance.now();
         openEars();
         if (alive.current && status$.current === 'speaking') setStatus(micOn.current ? 'listening' : 'paused');
+      };
+      if (!serverVoice.current) {
+        stopSpeech.current = speakText(text, language, done);
+        return;
+      }
+      // iPhone/iPad: the line comes as a sound file; the browser voice is only the fallback.
+      let stopInner = speakViaServer(text, language, done, () => {
+        serverVoice.current = false;
+        stopInner = speakText(text, language, done);
       });
+      stopSpeech.current = () => stopInner();
     },
     [language, quiet],
   );
@@ -440,7 +452,7 @@ export function CallPanel({
             ))}
           </select>
         </label>
-      {voices.length > 1 ? (
+      {voices.length > 1 && !serverVoice.current ? (
         <label className="practice-voice">
           <Volume2 className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
           <select value={voiceURI ?? ''} onChange={(event) => chooseVoice(event.target.value)} aria-label={t('practice.call.voice')}>

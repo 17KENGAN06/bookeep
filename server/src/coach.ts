@@ -550,3 +550,84 @@ export async function translateHandler(req: Request, res: Response) {
     fail(res, error);
   }
 }
+
+// Spoken replies for voice calls on iPhone/iPad, where the browser's own speech is muted by the
+// silent switch. Played on the page as a normal audio file. Recent lines are kept in memory.
+const TTS_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+const TTS_VOICE = process.env.GEMINI_TTS_VOICE || 'Kore';
+const spokenCache = new Map<string, Buffer>();
+
+function wavFromPcm(pcm: Buffer, rate = 24_000) {
+  const header = Buffer.alloc(44);
+  header.write('RIFF', 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write('WAVE', 8);
+  header.write('fmt ', 12);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(1, 22);
+  header.writeUInt32LE(rate, 24);
+  header.writeUInt32LE(rate * 2, 28);
+  header.writeUInt16LE(2, 32);
+  header.writeUInt16LE(16, 34);
+  header.write('data', 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
+/** POST /api/coach/speak {text, language} → audio/wav */
+export async function speakHandler(req: Request, res: Response) {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const ctx = await context(req, res, body);
+  if (!ctx) return;
+  const text = str(body.text, 400);
+  if (!text) {
+    res.status(400).json({ error: 'empty' });
+    return;
+  }
+  const key = `${ctx.language}:${text}`;
+  const send = (wav: Buffer) => {
+    res.setHeader('Content-Type', 'audio/wav');
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.end(wav);
+  };
+  const cached = spokenCache.get(key);
+  if (cached) {
+    send(cached);
+    return;
+  }
+  const ai = getClient();
+  if (!ai) {
+    res.status(503).json({ error: 'not_configured' });
+    return;
+  }
+  if (!allow(`speak:u:${ctx.userId}`)) {
+    res.status(429).json({ error: 'rate_limited' });
+    return;
+  }
+  try {
+    const response = await ai.models.generateContent({
+      model: TTS_MODEL,
+      contents: [{ role: 'user', parts: [{ text: `Say warmly and clearly, at a calm pace: ${text}` }] }],
+      config: {
+        responseModalities: ['AUDIO'],
+        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } },
+      },
+    });
+    const usage = response.usageMetadata;
+    if (usage) recordTokens(ctx.quotaKey, usage.promptTokenCount ?? 0, usage.candidatesTokenCount ?? 0);
+    const part = response.candidates?.[0]?.content?.parts?.find((item) => item.inlineData?.data);
+    const data = part?.inlineData?.data;
+    if (!data) {
+      res.status(502).json({ error: 'empty' });
+      return;
+    }
+    const rate = Number(/rate=(\d+)/.exec(part?.inlineData?.mimeType ?? '')?.[1]) || 24_000;
+    const wav = wavFromPcm(Buffer.from(data, 'base64'), rate);
+    if (spokenCache.size >= 60) spokenCache.delete(spokenCache.keys().next().value as string);
+    spokenCache.set(key, wav);
+    send(wav);
+  } catch (error) {
+    fail(res, error);
+  }
+}
