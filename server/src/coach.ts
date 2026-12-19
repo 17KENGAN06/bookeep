@@ -601,7 +601,8 @@ export async function speakHandler(req: Request, res: Response) {
     res.status(503).json({ error: 'not_configured' });
     return;
   }
-  if (!allow(`speak:u:${ctx.userId}`)) {
+  // A reply is spoken sentence by sentence, so a call asks for a few clips per turn.
+  if (!allow(`speak:u:${ctx.userId}`, 150)) {
     res.status(429).json({ error: 'rate_limited' });
     return;
   }

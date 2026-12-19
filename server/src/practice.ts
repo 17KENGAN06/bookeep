@@ -7,6 +7,8 @@ import { CATEGORIES, CATEGORY_HINT, isCategory, logPractice, weakSpots, type Log
 // The whole feature is part of the subscription, so every request is checked here, not only in the UI.
 
 export const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
+/** Voice calls: a lighter, much faster model; the reply is short, so speed matters more. */
+const VOICE_MODEL = process.env.GEMINI_VOICE_MODEL || 'gemini-flash-lite-latest';
 
 const MAX_MESSAGE = 600;
 const MAX_HISTORY = 16;
@@ -129,10 +131,10 @@ function text(value: unknown, max: number) {
   return value.replace(/[ \t]+/g, ' ').trim().slice(0, max);
 }
 
-export function allow(key: string) {
+export function allow(key: string, max = MAX_PER_WINDOW) {
   const now = Date.now();
   const recent = (hits.get(key) ?? []).filter((time) => now - time < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) {
+  if (recent.length >= max) {
     hits.set(key, recent);
     return false;
   }
@@ -546,7 +548,7 @@ export async function practiceHandler(req: Request, res: Response) {
 
   try {
     const request = {
-      model: MODEL,
+      model: voice ? VOICE_MODEL : MODEL,
       // A call sends fewer past turns: replies are short and the bill grows with the history.
       contents: opening
         ? 'Start the conversation.'
@@ -560,10 +562,12 @@ export async function practiceHandler(req: Request, res: Response) {
       },
     };
     const response = await ai.models.generateContent(request).catch((error: unknown) => {
-      // A model without the "minimal" level: try again with "low" rather than failing the call.
-      if (voice && error instanceof ApiError && error.status === 400) {
+      // The fast model refused (unknown name, no "minimal" level, overloaded): use the main model.
+      if (voice && error instanceof ApiError && error.status !== 429) {
+        console.warn('Voice model failed, using the main model', error.status, error.message);
         return ai.models.generateContent({
           ...request,
+          model: MODEL,
           config: { ...request.config, thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
         });
       }

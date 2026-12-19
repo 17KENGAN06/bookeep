@@ -286,9 +286,9 @@ export function CallPanel({
         return;
       }
       // iPhone/iPad: the line comes as a sound file; the browser voice is only the fallback.
-      let stopInner = speakViaServer(text, language, done, () => {
+      let stopInner = speakViaServer(text, language, done, (rest) => {
         serverVoice.current = false;
-        stopInner = speakText(text, language, done);
+        stopInner = speakText(rest || text, language, done);
       });
       stopSpeech.current = () => stopInner();
     },
