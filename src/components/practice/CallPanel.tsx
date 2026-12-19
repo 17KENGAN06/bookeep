@@ -90,7 +90,7 @@ function takesTurns() {
  * Voice call. The browser turns speech into text, the partner answers with a short text plus a
  * one-line "say it better" for the learner's words (cheap: no full correction), and the browser
  * reads the answer aloud.
- * - The mic stays on the whole call, so the learner can cut in while the partner talks.
+ * - The mic stays on the whole call, but what it hears while the partner talks is dropped (no cutting in by voice).
  * - A turn ends only after a pause; if the learner goes on talking while the answer is being
  *   written, that answer is dropped and everything is sent again as one turn.
  * Every turn is also added to the chat, so the transcript and tips stay after the call.
@@ -286,9 +286,10 @@ export function CallPanel({
         return;
       }
       // iPhone/iPad: the line comes as a sound file; the browser voice is only the fallback.
-      let stopInner = speakViaServer(text, language, done, (rest) => {
-        serverVoice.current = false;
-        stopInner = speakText(rest || text, language, done);
+      // A failed line falls back to the browser voice for that line only: the next one tries the
+      // server again (one hiccup must not leave the rest of the call silent on iPhone).
+      let stopInner = speakViaServer(text, language, done, () => {
+        stopInner = speakText(text, language, done);
       });
       stopSpeech.current = () => stopInner();
     },
@@ -395,10 +396,12 @@ export function CallPanel({
         baseIndex.current = event.results.length;
         return;
       }
-      // Cutting in: stop talking only for real words, not a cough.
-      if (status$.current === 'speaking' && words(text).length < 2) return;
-
-      if (status$.current === 'speaking') quiet();
+      // No cutting in by voice: while the partner talks, whatever the mic hears is dropped
+      // (a tap on the orb still stops the partner).
+      if (status$.current === 'speaking') {
+        baseIndex.current = event.results.length;
+        return;
+      }
       if (status$.current === 'thinking') {
         // The learner went on: drop the answer being written, the turn continues.
         pending.current?.abort();
