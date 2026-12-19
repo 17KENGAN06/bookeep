@@ -25,8 +25,10 @@ function getPlayer() {
 export type VoiceSource = 'ai' | 'system';
 const SOURCE_KEY = 'bookeep_call_voice_source';
 
-/** The learner's choice; by default the AI voice on iPhone/iPad (the system one is often muted there). */
+/** The learner's choice; the device voice by default (free), the AI voice always on iPhone/iPad. */
 export function readVoiceSource(): VoiceSource {
+  // iPhone/iPad mute the device voice while the call's mic is open, so there it is always the AI.
+  if (needsServerVoice()) return 'ai';
   try {
     const value = localStorage.getItem(SOURCE_KEY);
     if (value === 'ai' || value === 'system') return value;

@@ -657,17 +657,19 @@ export function CallPanel({
             ))}
           </select>
         </label>
-        <label className="practice-voice" title={t('practice.call.voiceSource.label')}>
-          <AudioLines className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
-          <select
-            value={voiceSource}
-            onChange={(event) => setVoiceSource(event.target.value as VoiceSource)}
-            aria-label={t('practice.call.voiceSource.label')}
-          >
-            <option value="ai">{t('practice.call.voiceSource.ai')}</option>
-            <option value="system">{t('practice.call.voiceSource.system')}</option>
-          </select>
-        </label>
+        {!needsServerVoice() ? (
+          <label className="practice-voice" title={t('practice.call.voiceSource.label')}>
+            <AudioLines className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
+            <select
+              value={voiceSource}
+              onChange={(event) => setVoiceSource(event.target.value as VoiceSource)}
+              aria-label={t('practice.call.voiceSource.label')}
+            >
+              <option value="ai">{t('practice.call.voiceSource.ai')}</option>
+              <option value="system">{t('practice.call.voiceSource.system')}</option>
+            </select>
+          </label>
+        ) : null}
       {voices.length > 1 && voiceSource === 'system' ? (
         <label className="practice-voice">
           <Volume2 className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
@@ -682,10 +684,6 @@ export function CallPanel({
         </label>
       ) : null}
       </div>
-
-      {voiceSource === 'system' && needsServerVoice() ? (
-        <p className="mt-2 max-w-xs text-center text-xs text-faint">{t('practice.call.voiceSource.iosHint')}</p>
-      ) : null}
 
       <button
         type="button"
