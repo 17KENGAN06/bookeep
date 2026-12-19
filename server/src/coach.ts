@@ -483,3 +483,70 @@ export async function resultHandler(req: Request, res: Response) {
   });
   res.json({ ok: true });
 }
+
+// Translations of chat lines, tips and drill sentences into the site language. Same text, same
+// answer: kept in memory so a repeated tap (or another learner) costs nothing.
+const translations = new Map<string, string>();
+
+/** POST /api/coach/translate {text, language, ui} → {translation} */
+export async function translateHandler(req: Request, res: Response) {
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const ctx = await context(req, res, body);
+  if (!ctx) return;
+  const text = str(body.text, 600);
+  if (!text) {
+    res.status(400).json({ error: 'empty' });
+    return;
+  }
+  const key = `${ctx.language}:${ctx.ui}:${text}`;
+  const cached = translations.get(key);
+  if (cached) {
+    res.json({ translation: cached, cached: true });
+    return;
+  }
+  const ai = getClient();
+  if (!ai) {
+    res.status(503).json({ error: 'not_configured' });
+    return;
+  }
+  if (!allow(ctx.quotaKey)) {
+    res.status(429).json({ error: 'rate_limited' });
+    return;
+  }
+  try {
+    const response = await ai.models.generateContent({
+      model: MODEL,
+      contents: text,
+      config: {
+        systemInstruction: `Translate the ${LANGUAGE_NAME[ctx.language]} text into natural ${LANGUAGE_NAME[ctx.ui]}. Reply with the translation only: no quotes, notes or explanations. Keep a ___ gap as ___.`,
+        maxOutputTokens: 400,
+        thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
+      },
+    }).catch((error: unknown) => {
+      if (error instanceof ApiError && error.status === 400) {
+        return ai.models.generateContent({
+          model: MODEL,
+          contents: text,
+          config: {
+            systemInstruction: `Translate the ${LANGUAGE_NAME[ctx.language]} text into natural ${LANGUAGE_NAME[ctx.ui]}. Reply with the translation only.`,
+            maxOutputTokens: 400,
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+          },
+        });
+      }
+      throw error;
+    });
+    const usage = response.usageMetadata;
+    if (usage) recordTokens(ctx.quotaKey, usage.promptTokenCount ?? 0, (usage.candidatesTokenCount ?? 0) + (usage.thoughtsTokenCount ?? 0));
+    const translation = (response.text ?? '').trim().slice(0, 1200);
+    if (!translation) {
+      res.status(502).json({ error: 'empty' });
+      return;
+    }
+    if (translations.size > 20_000) translations.clear();
+    translations.set(key, translation);
+    res.json({ translation });
+  } catch (error) {
+    fail(res, error);
+  }
+}

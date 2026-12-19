@@ -36,6 +36,7 @@ import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { CallPanel, canCall } from '@/components/practice/CallPanel';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
+import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import { SpeakButton } from '@/components/vocab/kit';
 import { useDictation } from '@/hooks/useDictation';
 import { useAuth } from '@/hooks/useAuth';
@@ -742,10 +743,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
         <div ref={scroller} className="practice-scroll" data-lenis-prevent aria-live="polite">
           {session.messages.map((item) =>
             item.role === 'ai' ? (
-              <div key={item.id} className="practice-ai-row">
-                <div className="practice-bubble practice-bubble--ai">{item.text}</div>
-                <SpeakButton text={item.text} className="practice-speak" language={session.language} />
-              </div>
+              <AiLine key={item.id} text={item.text} language={session.language} />
             ) : (
               <div key={item.id} className="practice-turn">
                 <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>
@@ -858,5 +856,22 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
         </p>
       </div>
     </Container>
+  );
+}
+
+/** A partner message with read-aloud and translate-on-tap. */
+function AiLine({ text, language }: { text: string; language: BookLanguage }) {
+  const line = useLineTranslation(text, language);
+  return (
+    <div className="practice-ai-row">
+      <div className="practice-bubble practice-bubble--ai">
+        {text}
+        <TranslationText line={line} />
+      </div>
+      <div className="practice-line-tools">
+        <SpeakButton text={text} className="practice-speak" language={language} />
+        <TranslateButton line={line} className="practice-speak" />
+      </div>
+    </div>
   );
 }

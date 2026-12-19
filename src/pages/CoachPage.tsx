@@ -22,6 +22,7 @@ import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-route
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { SpeakButton } from '@/components/vocab/kit';
+import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import {
   COACH_TYPES,
   getDrill,
@@ -593,6 +594,7 @@ function DrillCard({
 }) {
   const { t } = useTranslation();
   const item = run.items[run.index];
+  const promptLine = useLineTranslation(item.prompt, language);
   const [value, setValue] = useState(item.kind === 'fix' ? item.prompt : '');
   const [checked, setChecked] = useState<null | boolean>(null);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -632,8 +634,14 @@ function DrillCard({
         </p>
         <div className="mt-3 flex items-start gap-2">
           <p className="coach-prompt flex-1">{item.prompt}</p>
-          {item.kind !== 'translate' ? <SpeakButton text={item.prompt.replace(/_{2,}/g, '…')} language={language} /> : null}
+          {item.kind !== 'translate' ? (
+            <div className="flex shrink-0">
+              <SpeakButton text={item.prompt.replace(/_{2,}/g, '…')} language={language} />
+              <TranslateButton line={promptLine} />
+            </div>
+          ) : null}
         </div>
+        {item.kind !== 'translate' ? <TranslationText line={promptLine} /> : null}
         <textarea
           ref={input}
           className="coach-input mt-4"

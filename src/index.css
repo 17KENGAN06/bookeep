@@ -4139,3 +4139,16 @@
     text-align: center;
   }
 }
+.practice-line-tools {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.practice-translation {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in oklab, var(--app-ink) 12%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--app-muted);
+}

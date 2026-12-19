@@ -1250,6 +1250,9 @@
       "consonant_gradation": "kukka → kukan, katu → kadun",
       "possessive": "kirjani, kirjasi",
       "negation": "en tiedä, ei ole"
-    }
+    },
+    "translate": "Käännä",
+    "translateHide": "Piilota käännös",
+    "translateFailed": "Kääntäminen epäonnistui"
   }
 }

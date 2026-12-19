@@ -3,6 +3,7 @@ import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SpeakButton } from '@/components/vocab/kit';
 import { SaveToVocab } from '@/components/coach/SaveToVocab';
+import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import type { PracticeCorrection } from '@/services/practice';
 import type { BookLanguage } from '@/types/book';
 import { wordDiff } from '@/utils/wordDiff';
@@ -34,6 +35,7 @@ export function CorrectionCard({
   const parts = useMemo(() => (changed ? wordDiff(original, correction.corrected) : []), [changed, original, correction.corrected]);
   const phrases = correction.phrases ?? [];
   const hasFixes = changed || correction.mistakes.length > 0 || Boolean(correction.minor);
+  const betterLine = useLineTranslation(correction.natural, language ?? 'en');
 
   return (
     <div className="practice-feedback">
@@ -46,8 +48,12 @@ export function CorrectionCard({
           </p>
           <div className="mt-1.5 flex items-start gap-2">
             <p className="practice-better-text flex-1">{correction.natural}</p>
-            <SpeakButton text={correction.natural} className="-mr-1 -mt-1 shrink-0" language={language} />
+            <div className="-mr-1 -mt-1 flex shrink-0">
+              <SpeakButton text={correction.natural} language={language} />
+              {saveable ? <TranslateButton line={betterLine} /> : null}
+            </div>
           </div>
+          <TranslationText line={betterLine} />
           {saveable ? (
             <SaveToVocab
               term={correction.natural}

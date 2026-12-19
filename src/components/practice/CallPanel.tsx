@@ -13,6 +13,7 @@ import {
 } from '@/services/practice';
 import type { BookLanguage } from '@/types/book';
 import { cn } from '@/utils/cn';
+import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import { MicBuffer } from '@/utils/micBuffer';
 
 type Status = 'speaking' | 'listening' | 'thinking' | 'paused' | 'error';
@@ -448,25 +449,7 @@ export function CallPanel({
       {tips.length ? (
         <ul className="practice-tips" aria-label={t('practice.call.tips')}>
           {tips.map((tip, index) => (
-            <li key={tip.id} className={cn('practice-tip', index > 0 && 'is-old')}>
-              <div className="flex items-start gap-2">
-                <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
-                <div className="min-w-0 flex-1 text-left">
-                  {index === 0 ? <p className="practice-label !text-accent">{t('practice.call.sayBetter')}</p> : null}
-                  <p className="practice-tip-text">{tip.better}</p>
-                  {index === 0 ? <p className="mt-0.5 truncate text-xs text-faint">{tip.said}</p> : null}
-                </div>
-                <button
-                  type="button"
-                  className="icon-btn icon-btn-sm shrink-0"
-                  onClick={() => say(tip.better, false)}
-                  aria-label={t('vocab.speak')}
-                  title={t('vocab.speak')}
-                >
-                  <Volume2 className="h-4 w-4" aria-hidden />
-                </button>
-              </div>
-            </li>
+            <TipItem key={tip.id} tip={tip} first={index === 0} language={language} onSpeak={() => say(tip.better, false)} />
           ))}
         </ul>
       ) : null}
@@ -485,5 +468,30 @@ export function CallPanel({
       </div>
       <p className="mt-3 text-center text-[0.6875rem] text-faint">{t('practice.call.note')}</p>
     </div>
+  );
+}
+
+/** A live tip: the better way to say it, with read-aloud and translate-on-tap. */
+function TipItem({ tip, first, language, onSpeak }: { tip: Tip; first: boolean; language: BookLanguage; onSpeak: () => void }) {
+  const { t } = useTranslation();
+  const line = useLineTranslation(tip.better, language);
+  return (
+    <li className={cn('practice-tip', !first && 'is-old')}>
+      <div className="flex items-start gap-2">
+        <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+        <div className="min-w-0 flex-1 text-left">
+          {first ? <p className="practice-label !text-accent">{t('practice.call.sayBetter')}</p> : null}
+          <p className="practice-tip-text">{tip.better}</p>
+          <TranslationText line={line} className="!mt-1 !border-0 !pt-0" />
+          {first ? <p className="mt-0.5 truncate text-xs text-faint">{tip.said}</p> : null}
+        </div>
+        <div className="flex shrink-0">
+          <TranslateButton line={line} />
+          <button type="button" className="icon-btn icon-btn-sm" onClick={onSpeak} aria-label={t('vocab.speak')} title={t('vocab.speak')}>
+            <Volume2 className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+      </div>
+    </li>
   );
 }

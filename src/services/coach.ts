@@ -147,3 +147,39 @@ export function savePracticeLanguage(language: BookLanguage) {
     /* ignore */
   }
 }
+
+// Translations stay in this browser too, so a second tap on the same line needs no request.
+const TRANSLATE_KEY = 'bookeep_coach_tr';
+const memory = new Map<string, string>();
+
+function readTranslations(): Record<string, string> {
+  try {
+    return JSON.parse(localStorage.getItem(TRANSLATE_KEY) ?? '{}') as Record<string, string>;
+  } catch {
+    return {};
+  }
+}
+
+export function cachedTranslation(text: string, language: BookLanguage, ui: UiLanguage) {
+  const key = `${language}:${ui}:${text}`;
+  return memory.get(key) ?? readTranslations()[key] ?? null;
+}
+
+export async function translateText(text: string, language: BookLanguage, ui: UiLanguage) {
+  const key = `${language}:${ui}:${text}`;
+  const known = cachedTranslation(text, language, ui);
+  if (known) return known;
+  const { translation } = await coachFetch<{ translation: string }>('translate', { method: 'POST', body: { text, language, ui } });
+  memory.set(key, translation);
+  try {
+    const all = readTranslations();
+    const keys = Object.keys(all);
+    // Keep the newest 300.
+    for (const old of keys.slice(0, Math.max(0, keys.length - 299))) delete all[old];
+    all[key] = translation;
+    localStorage.setItem(TRANSLATE_KEY, JSON.stringify(all));
+  } catch {
+    /* storage full: memory cache only */
+  }
+  return translation;
+}
