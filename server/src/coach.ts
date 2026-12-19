@@ -555,6 +555,7 @@ export async function translateHandler(req: Request, res: Response) {
 // Spoken replies for voice calls on iPhone/iPad, where the browser's own speech is muted by the
 // silent switch. Played on the page as a normal audio file. Recent lines are kept in memory.
 const TTS_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
+const TTS_MODELS = [...new Set([TTS_MODEL, 'gemini-2.5-flash-preview-tts', 'gemini-3.1-flash-tts-preview'])];
 const TTS_VOICE = process.env.GEMINI_TTS_VOICE || 'Kore';
 const spokenCache = new Map<string, Buffer>();
 
@@ -607,14 +608,30 @@ export async function speakHandler(req: Request, res: Response) {
     return;
   }
   try {
-    const response = await ai.models.generateContent({
-      model: TTS_MODEL,
-      contents: [{ role: 'user', parts: [{ text: `Say warmly and clearly, at a calm pace: ${text}` }] }],
-      config: {
-        responseModalities: ['AUDIO'],
-        speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } },
-      },
-    });
+    const ask = (model: string) =>
+      ai.models.generateContent({
+        model,
+        contents: [{ role: 'user', parts: [{ text: `Say warmly and clearly, at a calm pace: ${text}` }] }],
+        config: {
+          responseModalities: ['AUDIO'],
+          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } },
+        },
+      });
+    // Voice models are previews with small quotas of their own: when one says "enough" (or is
+    // gone), the next one speaks.
+    let response;
+    let lastError: unknown;
+    for (const model of TTS_MODELS) {
+      try {
+        response = await ask(model);
+        break;
+      } catch (error) {
+        lastError = error;
+        console.warn('Voice model failed', model, error instanceof ApiError ? `${error.status} ${error.message}` : error);
+        if (!(error instanceof ApiError) || ![404, 429, 500, 503].includes(error.status)) break;
+      }
+    }
+    if (!response) throw lastError;
     const usage = response.usageMetadata;
     if (usage) recordTokens(ctx.quotaKey, usage.promptTokenCount ?? 0, usage.candidatesTokenCount ?? 0);
     const part = response.candidates?.[0]?.content?.parts?.find((item) => item.inlineData?.data);

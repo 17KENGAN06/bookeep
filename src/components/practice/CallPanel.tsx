@@ -274,24 +274,46 @@ export function CallPanel({
       spoken.current = text;
       if (asPartner) setPartner(text);
       setStatus('speaking');
+      let watchdog: number | undefined;
       const done = () => {
+        window.clearTimeout(watchdog);
         stopSpeech.current = null;
         spokeUntil.current = Date.now() + ECHO_TAIL_MS;
         listenSince.current = performance.now();
         openEars();
         if (alive.current && status$.current === 'speaking') setStatus(micOn.current ? 'listening' : 'paused');
       };
+      // If the voice never starts or never reports its end (iPhone mutes the browser voice, a
+      // sound file fails to load), stop waiting so the call goes on listening.
+      const guard = (ms: number) => {
+        window.clearTimeout(watchdog);
+        watchdog = window.setTimeout(() => {
+          if (stopSpeech.current !== stop) return;
+          stop();
+          done();
+        }, ms + text.length * 70);
+      };
+      const stop = () => {
+        window.clearTimeout(watchdog);
+        stopInner();
+      };
+      let stopInner: () => void = () => undefined;
       if (!serverVoice.current) {
-        stopSpeech.current = speakText(text, language, done);
+        stopInner = speakText(text, language, done);
+        stopSpeech.current = stop;
+        guard(3000);
         return;
       }
       // iPhone/iPad: the line comes as a sound file; the browser voice is only the fallback.
       // A failed line falls back to the browser voice for that line only: the next one tries the
       // server again (one hiccup must not leave the rest of the call silent on iPhone).
-      let stopInner = speakViaServer(text, language, done, () => {
+      stopInner = speakViaServer(text, language, done, () => {
         stopInner = speakText(text, language, done);
+        guard(2000);
       });
-      stopSpeech.current = () => stopInner();
+      stopSpeech.current = stop;
+      // The server needs a few seconds to make the sound file.
+      guard(12000);
     },
     [language, quiet],
   );
