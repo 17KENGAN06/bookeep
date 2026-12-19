@@ -42,12 +42,18 @@ export type PracticeCorrection = {
 /** Suggestions are written one step above the learner's level. */
 export const UPPER_LEVEL: Record<PracticeLevel, string> = { A1: 'A2', A2: 'B1', B1: 'B2' };
 
+/** Levels the "say it better" suggestions can be written at. */
+export const SUGGEST_LEVELS = ['A2', 'B1', 'B2', 'C1'] as const;
+export type SuggestLevel = (typeof SUGGEST_LEVELS)[number];
+
 export type PracticeTurn = { role: 'user' | 'ai'; text: string };
 
 export type PracticeRequest = {
   language: BookLanguage;
   ui: UiLanguage;
   level: PracticeLevel;
+  /** Level of the suggestions; the server picks one above `level` when missing. */
+  target?: SuggestLevel;
   topic: PracticeTopic;
   bookTitle?: string;
   bookDescription?: string;

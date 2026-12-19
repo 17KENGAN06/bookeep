@@ -1056,7 +1056,10 @@
       "bookHint": "Omów fabułę i bohaterów książki z katalogu.",
       "noBooks": "W tym języku nie ma jeszcze książek.",
       "start": "Zacznij czat",
-      "how": "Partner pisze pierwszy. Odpowiadaj własnymi słowami, błędy są mile widziane."
+      "how": "Partner pisze pierwszy. Odpowiadaj własnymi słowami, błędy są mile widziane.",
+      "target": "Podpowiedzi na poziomie",
+      "targetSame": "Twój poziom: te same słowa, tylko poprawnie i naturalnie.",
+      "targetUp": "Wyższy poziom: bogatsze słowa i zwroty na zapas."
     },
     "topics": {
       "daily": "Codzienność",
@@ -1149,7 +1152,8 @@
       "voice": "Głos",
       "tips": "Podpowiedzi",
       "sayBetter": "Powiedz to lepiej",
-      "sendNow": "Wyślij teraz"
+      "sendNow": "Wyślij teraz",
+      "tipsAt": "Podpowiedzi: {{level}}"
     }
   }
 }

@@ -45,6 +45,8 @@ import {
   PRACTICE_TOPICS,
   PracticeError,
   UPPER_LEVEL,
+  SUGGEST_LEVELS,
+  type SuggestLevel,
   sendPractice,
   type PracticeCorrection,
   type PracticeErrorCode,
@@ -83,17 +85,23 @@ type ChatMessage = {
 type Session = {
   language: BookLanguage;
   level: PracticeLevel;
+  /** Level of the "say it better" suggestions (missing in older chats: one above `level`). */
+  target?: SuggestLevel;
   topic: PracticeTopic;
   book?: { slug: string; title: string; description: string; label: string };
   messages: ChatMessage[];
 };
 
-type Setup = Pick<Session, 'language' | 'level' | 'topic'> & {
+type Setup = Pick<Session, 'language' | 'level' | 'topic' | 'target'> & {
   bookSlug: string | null;
 };
 
 const MAX_STORED = 80;
 const HISTORY_TURNS = 16;
+
+function defaultTarget(level: PracticeLevel): SuggestLevel {
+  return UPPER_LEVEL[level] as SuggestLevel;
+}
 
 function storageKey(userId: string | undefined) {
   return `bookeep_practice_v1:${userId ?? 'local'}`;
@@ -184,6 +192,7 @@ function SetupView({ setup, setSetup, onStart }: { setup: Setup; setSetup: (next
     onStart({
       language: setup.language,
       level: setup.level,
+      target: setup.target ?? defaultTarget(setup.level),
       topic: setup.topic,
       book: chosenBook ? bookInfo(chosenBook, i18n.resolvedLanguage ?? 'en') : undefined,
       messages: [],
@@ -239,6 +248,31 @@ function SetupView({ setup, setSetup, onStart }: { setup: Setup; setSetup: (next
                 </button>
               ))}
             </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="practice-label mb-2.5">{t('practice.setup.target')}</legend>
+            <div className="seg" role="radiogroup" aria-label={t('practice.setup.target')}>
+              {SUGGEST_LEVELS.map((target) => (
+                <button
+                  key={target}
+                  type="button"
+                  role="radio"
+                  aria-checked={(setup.target ?? defaultTarget(setup.level)) === target}
+                  className="seg-item !px-3.5"
+                  onClick={() => setSetup({ ...setup, target })}
+                >
+                  {target}
+                </button>
+              ))}
+            </div>
+            <p className="mt-2 max-w-xs text-xs leading-snug text-faint">
+              {t(
+                SUGGEST_LEVELS.indexOf(setup.target ?? defaultTarget(setup.level)) <= SUGGEST_LEVELS.indexOf(setup.level as SuggestLevel)
+                  ? 'practice.setup.targetSame'
+                  : 'practice.setup.targetUp',
+              )}
+            </p>
           </fieldset>
         </div>
 
@@ -400,6 +434,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
           language: session.language,
           ui,
           level: session.level,
+          target: session.target ?? defaultTarget(session.level),
           topic: session.topic,
           bookTitle: session.book?.title,
           bookDescription: session.book?.description,
@@ -412,7 +447,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
         controller.signal,
       );
     },
-    [session.language, session.level, session.topic, session.book, ui],
+    [session.language, session.level, session.target, session.topic, session.book, ui],
   );
 
   // A new chat: the partner writes first. The opener has its own controller, so leaving the page
@@ -546,6 +581,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
           language: session.language,
           ui,
           level: session.level,
+          target: session.target ?? defaultTarget(session.level),
           topic: session.topic,
           bookTitle: session.book?.title,
           bookDescription: session.book?.description,
@@ -556,7 +592,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
         },
         signal,
       ),
-    [session.language, session.level, session.topic, session.book, ui],
+    [session.language, session.level, session.target, session.topic, session.book, ui],
   );
 
   const addVoiceTurn = useCallback(
@@ -614,6 +650,8 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             ask={askVoice}
             onTurn={addVoiceTurn}
             onClose={() => setCalling(false)}
+            target={session.target ?? defaultTarget(session.level)}
+            onTarget={(target) => setSession((current) => (current ? { ...current, target } : current))}
           />
         ) : null}
         <header className="practice-head">
@@ -621,7 +659,21 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             <p className="truncate text-[0.9375rem] font-semibold text-ink">{topicLabel}</p>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
               <span className="pill">{session.language === 'en' ? 'English' : 'Suomi'}</span>
-              <span className="pill pill-accent">{session.level}</span>
+              <span className="pill">{session.level}</span>
+              <label className="practice-target" title={t('practice.setup.target')}>
+                <span aria-hidden>→</span>
+                <select
+                  value={session.target ?? defaultTarget(session.level)}
+                  onChange={(event) => setSession((current) => (current ? { ...current, target: event.target.value as SuggestLevel } : current))}
+                  aria-label={t('practice.setup.target')}
+                >
+                  {SUGGEST_LEVELS.map((target) => (
+                    <option key={target} value={target}>
+                      {target}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {userCount ? (
                 <span className="ml-1 hidden sm:inline">
                   {t('practice.chat.stats', {
@@ -689,7 +741,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                   <CorrectionCard
                     original={item.text}
                     correction={item.correction}
-                    upperLevel={UPPER_LEVEL[session.level]}
+                    upperLevel={session.target ?? defaultTarget(session.level)}
                     language={session.language}
                     tipOnly={item.voice}
                   />

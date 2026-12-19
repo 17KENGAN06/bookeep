@@ -1008,7 +1008,10 @@
       "bookHint": "Discuti trama e personaggi di un libro del catalogo.",
       "noBooks": "Ancora nessun libro in questa lingua.",
       "start": "Inizia la chat",
-      "how": "Il partner scrive per primo. Rispondi con parole tue, gli errori sono benvenuti."
+      "how": "Il partner scrive per primo. Rispondi con parole tue, gli errori sono benvenuti.",
+      "target": "Suggerimenti al livello",
+      "targetSame": "Stesso livello: le tue parole, solo corrette e naturali.",
+      "targetUp": "Livello superiore: parole ed espressioni più ricche per crescere."
     },
     "topics": {
       "daily": "Vita quotidiana",
@@ -1101,7 +1104,8 @@
       "voice": "Voce",
       "tips": "Suggerimenti",
       "sayBetter": "Dillo meglio",
-      "sendNow": "Invia ora"
+      "sendNow": "Invia ora",
+      "tipsAt": "Suggerimenti: {{level}}"
     }
   }
 }

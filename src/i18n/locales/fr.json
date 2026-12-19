@@ -1008,7 +1008,10 @@
       "bookHint": "Discute de l'histoire et des personnages d'un livre du catalogue.",
       "noBooks": "Pas encore de livres dans cette langue.",
       "start": "Commencer le chat",
-      "how": "Le partenaire écrit en premier. Réponds avec tes mots, les erreurs sont les bienvenues."
+      "how": "Le partenaire écrit en premier. Réponds avec tes mots, les erreurs sont les bienvenues.",
+      "target": "Suggestions au niveau",
+      "targetSame": "Même niveau : tes mots, juste corrects et naturels.",
+      "targetUp": "Niveau supérieur : des mots et expressions plus riches pour progresser."
     },
     "topics": {
       "daily": "Vie quotidienne",
@@ -1101,7 +1104,8 @@
       "voice": "Voix",
       "tips": "Astuces",
       "sayBetter": "Pour mieux le dire",
-      "sendNow": "Envoyer maintenant"
+      "sendNow": "Envoyer maintenant",
+      "tipsAt": "Astuces : {{level}}"
     }
   }
 }

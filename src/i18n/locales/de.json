@@ -1008,7 +1008,10 @@
       "bookHint": "Sprich über Handlung und Figuren eines Buchs aus dem Katalog.",
       "noBooks": "In dieser Sprache gibt es noch keine Bücher.",
       "start": "Chat starten",
-      "how": "Der Partner schreibt zuerst. Antworte mit eigenen Worten, Fehler sind willkommen."
+      "how": "Der Partner schreibt zuerst. Antworte mit eigenen Worten, Fehler sind willkommen.",
+      "target": "Vorschläge auf Niveau",
+      "targetSame": "Gleiches Niveau: deine Wörter, nur korrekt und natürlich.",
+      "targetUp": "Höheres Niveau: reichere Wörter und Wendungen zum Hineinwachsen."
     },
     "topics": {
       "daily": "Alltag",
@@ -1101,7 +1104,8 @@
       "voice": "Stimme",
       "tips": "Tipps",
       "sayBetter": "Besser gesagt",
-      "sendNow": "Jetzt senden"
+      "sendNow": "Jetzt senden",
+      "tipsAt": "Tipps: {{level}}"
     }
   }
 }

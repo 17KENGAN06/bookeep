@@ -1058,7 +1058,10 @@
       "bookHint": "Discuss the story and characters of a book from the catalogue.",
       "noBooks": "No books in this language yet.",
       "start": "Start the chat",
-      "how": "The partner writes first. Reply in your own words, mistakes are welcome."
+      "how": "The partner writes first. Reply in your own words, mistakes are welcome.",
+      "target": "Suggestions at",
+      "targetSame": "Same level: your words, just correct and natural.",
+      "targetUp": "Higher level: richer words and phrases to grow into."
     },
     "topics": {
       "daily": "Everyday life",
@@ -1151,7 +1154,8 @@
       "voice": "Voice",
       "tips": "Tips",
       "sayBetter": "Say it better",
-      "sendNow": "Send now"
+      "sendNow": "Send now",
+      "tipsAt": "Tips: {{level}}"
     }
   }
 }

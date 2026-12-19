@@ -3,7 +3,14 @@ import { ArrowUp, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Volume2 
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
-import { PracticeError, type PracticeErrorCode, type PracticeResponse, type PracticeTurn } from '@/services/practice';
+import {
+  PracticeError,
+  SUGGEST_LEVELS,
+  type PracticeErrorCode,
+  type PracticeResponse,
+  type PracticeTurn,
+  type SuggestLevel,
+} from '@/services/practice';
 import type { BookLanguage } from '@/types/book';
 import { cn } from '@/utils/cn';
 import { MicBuffer } from '@/utils/micBuffer';
@@ -56,8 +63,13 @@ export function CallPanel({
   ask,
   onTurn,
   onClose,
+  target,
+  onTarget,
 }: {
   language: BookLanguage;
+  /** Level of the live tips, changeable during the call. */
+  target: SuggestLevel;
+  onTarget: (level: SuggestLevel) => void;
   title: string;
   /** The partner's last message, read aloud when the call starts. */
   firstLine: string | null;
@@ -76,6 +88,11 @@ export function CallPanel({
   const [voiceURI, setVoiceURI] = useState<string | null>(() => getVoicePref(language));
 
   const alive = useRef(true);
+  // The recogniser lives for the whole call, so it must always reach the newest callbacks.
+  const askRef = useRef(ask);
+  askRef.current = ask;
+  const onTurnRef = useRef(onTurn);
+  onTurnRef.current = onTurn;
   const status$ = useRef<Status>('thinking');
   const setStatus = (next: Status) => {
     status$.current = next;
@@ -155,7 +172,7 @@ export function CallPanel({
       lastAudio.current = audio;
       setStatus('thinking');
       setError(null);
-      ask(getHistory(), text, controller.signal, audio)
+      askRef.current(getHistory(), text, controller.signal, audio)
         .then((result) => {
           if (!alive.current || pending.current !== controller) return;
           pending.current = null;
@@ -171,7 +188,7 @@ export function CallPanel({
             const tip = { id: tipId.current, said, better };
             setTips((list) => [tip, ...list].slice(0, TIPS_SHOWN));
           }
-          onTurn(said, result.reply, better);
+          onTurnRef.current(said, result.reply, better);
           say(result.reply);
         })
         .catch((reason: unknown) => {
@@ -181,7 +198,7 @@ export function CallPanel({
           setStatus('error');
         });
     },
-    [ask, getHistory, onTurn, say],
+    [getHistory, say],
   );
 
   /** Sends everything heard in this turn (with its sound clip when there is one). */
@@ -365,8 +382,19 @@ export function CallPanel({
       <p className="practice-label">{t('practice.call.title')}</p>
       <p className="mt-1 max-w-full truncate text-sm font-semibold text-ink">{title}</p>
 
+      <div className="mt-3 flex max-w-full flex-wrap items-center justify-center gap-2">
+        <label className="practice-voice" title={t('practice.setup.target')}>
+          <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+          <select value={target} onChange={(event) => onTarget(event.target.value as SuggestLevel)} aria-label={t('practice.setup.target')}>
+            {SUGGEST_LEVELS.map((level) => (
+              <option key={level} value={level}>
+                {t('practice.call.tipsAt', { level })}
+              </option>
+            ))}
+          </select>
+        </label>
       {voices.length > 1 ? (
-        <label className="practice-voice mt-3">
+        <label className="practice-voice">
           <Volume2 className="h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
           <select value={voiceURI ?? ''} onChange={(event) => chooseVoice(event.target.value)} aria-label={t('practice.call.voice')}>
             {voices.map((voice) => (
@@ -378,6 +406,7 @@ export function CallPanel({
           </select>
         </label>
       ) : null}
+      </div>
 
       <button
         type="button"

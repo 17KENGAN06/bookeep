@@ -1008,7 +1008,10 @@
       "bookHint": "Juttele katalogin kirjan juonesta ja henkilöistä.",
       "noBooks": "Tällä kielellä ei ole vielä kirjoja.",
       "start": "Aloita keskustelu",
-      "how": "Kumppani kirjoittaa ensin. Vastaa omin sanoin, virheet ovat tervetulleita."
+      "how": "Kumppani kirjoittaa ensin. Vastaa omin sanoin, virheet ovat tervetulleita.",
+      "target": "Vinkkien taso",
+      "targetSame": "Oma taso: samat sanat, mutta oikein ja luontevasti.",
+      "targetUp": "Ylempi taso: rikkaampia sanoja ja fraaseja kasvun varaan."
     },
     "topics": {
       "daily": "Arki",
@@ -1101,7 +1104,8 @@
       "voice": "Ääni",
       "tips": "Vinkit",
       "sayBetter": "Sano se paremmin",
-      "sendNow": "Lähetä nyt"
+      "sendNow": "Lähetä nyt",
+      "tipsAt": "Vinkit: {{level}}"
     }
   }
 }
