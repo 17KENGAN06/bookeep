@@ -64,6 +64,8 @@ export type PracticeRequest = {
   mode?: 'voice';
   /** Voice call: the turn as base64 WAV, so the server hears it word for word. */
   audio?: string;
+  /** AI coach mini-dialog: the mistake type the talk should make the learner use. */
+  focus?: string;
 };
 
 export type PracticeResponse = {

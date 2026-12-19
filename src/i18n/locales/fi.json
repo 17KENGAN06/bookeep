@@ -28,7 +28,7 @@
     "login": "Kirjaudu",
     "subscribe": "Tilaus",
     "vocabulary": "Sanasto",
-    "practice": "Harjoittelu"
+    "practice": "AI-valmentaja"
   },
   "home": {
     "eyebrow": "Mukautukset · English · Suomi",
@@ -1106,6 +1106,150 @@
       "sayBetter": "Sano se paremmin",
       "sendNow": "Lähetä nyt",
       "tipsAt": "Vinkit: {{level}}"
+    }
+  },
+  "coach": {
+    "title": "AI-valmentaja",
+    "eyebrow": "AI-valmentaja",
+    "loading": "Ladataan edistymistäsi…",
+    "vocabSetDescription": "AI-valmentajasta tallennetut fraasit",
+    "save": "Sanastoon",
+    "saved": "Sanastossa",
+    "saveFailed": "Tallennus epäonnistui",
+    "youSaid": "Parempi tapa sanoa se, mitä kirjoitit",
+    "tabs": {
+      "overview": "Yleiskatsaus",
+      "talk": "Chat ja puhelu",
+      "drills": "Harjoitukset",
+      "test": "Tasotesti"
+    },
+    "dialog": {
+      "title": "Harjoitusdialogi"
+    },
+    "overview": {
+      "title": "Edistymisesi"
+    },
+    "profile": {
+      "title": "Profiilisi",
+      "estimate": "AI:n arvio viestiesi perusteella",
+      "estimateShort": "AI:",
+      "test": "Viimeisin tasotesti",
+      "testShort": "Testi:",
+      "strengths": "Sujuu hyvin",
+      "updated": "Päivitetty {{date}}",
+      "refresh": "Päivitä",
+      "soon": "Profiilia valmistellaan. Katso tätä sivua hetken päästä uudelleen.",
+      "empty": "Juttele AI:n kanssa chatissa tai puhelussa: noin 8 viestin jälkeen (nyt {{count}}) valmentaja kuvaa vahvuutesi ja heikot kohtasi."
+    },
+    "plan": {
+      "title": "Viikon suunnitelma",
+      "edit": "Muuta tavoitteita",
+      "done": "Valmis",
+      "calls": "puhelut",
+      "drills": "harjoitukset",
+      "messages": "viestit",
+      "note": "Viikko lasketaan maanantaista sunnuntaihin."
+    },
+    "weak": {
+      "title": "Heikot kohdat",
+      "notReady": "Tilastot näkyvät ensimmäisten viestien jälkeen.",
+      "count": "{{count}} kertaa · {{share}} % viesteistä",
+      "drill": "Harjoittele",
+      "dialog": "Dialogi",
+      "empty": "Toistuvia virheitä ei vielä ole. Jatka juttelua: valmentaja huomaa toistuvat virheet muutaman viestin jälkeen.",
+      "start": "Aloita chat"
+    },
+    "trend": {
+      "down": "harvemmin",
+      "up": "useammin",
+      "flat": "ei muutosta",
+      "new": "uusi"
+    },
+    "test": {
+      "title": "Tasotesti",
+      "lead": "15 kysymystä A1:stä C1:een, noin 5 minuuttia. Tee se kerran kuussa nähdäksesi edistymisen.",
+      "last": "Viimeisin tulos: {{level}} ({{date}}). Tee testi uudelleen kuukauden päästä.",
+      "start": "Tee testi",
+      "again": "Tee uudelleen",
+      "drillAccuracy": "Harjoitusten tarkkuus: {{value}} %",
+      "intro": "15 kysymystä, 3 jokaiselle tasolle A1–C1. Valitse sopiva vaihtoehto. Jos et tiedä, ohita: arvaaminen heikentää tuloksen tarkkuutta.",
+      "dontKnow": "En tiedä",
+      "result": "Tasosi",
+      "levelNote": "Lyhyt testi antaa suuntaa antavan arvion. Myös keskustelusi otetaan huomioon.",
+      "toOverview": "Yleiskatsaukseen",
+      "close": "Sulje"
+    },
+    "levelNames": {
+      "A1": "Alkeistaso",
+      "A2": "Perustaso",
+      "B1": "Keskitaso",
+      "B2": "Ylempi keskitaso",
+      "C1": "Edistynyt"
+    },
+    "drills": {
+      "title": "Harjoitukset",
+      "lead": "5–10 minuuttia yhteen heikkoon kohtaan: korjaa virhe, täytä aukko, käännä. Tai lyhyt dialogi, jossa AI saa sinut käyttämään tätä kielioppia.",
+      "yours": "Heikot kohtasi",
+      "all": "Muut aiheet",
+      "pick": "Valitse aihe",
+      "exercises": "8 tehtävää",
+      "dialogShort": "Dialogi",
+      "quit": "Lopeta",
+      "check": "Tarkista",
+      "next": "Seuraava",
+      "right": "Oikein!",
+      "wrong": "Ei aivan. Oikea vastaus:",
+      "iWasRight": "Myös minun vastaukseni on oikein",
+      "great": "Hienoa! Tämä aihe vahvistuu.",
+      "keepGoing": "Hyvää harjoitusta. Toista tämä päivän tai kahden päästä.",
+      "again": "Uudelleen",
+      "other": "Toinen aihe",
+      "kind": {
+        "fix": "Korjaa virhe",
+        "gap": "Täytä aukko",
+        "translate": "Käännä"
+      },
+      "placeholder": {
+        "fix": "Korjaa lause",
+        "gap": "Puuttuva sana",
+        "translate": "Käännöksesi"
+      }
+    },
+    "types": {
+      "tenses": "Aikamuodot",
+      "articles": "Artikkelit",
+      "prepositions": "Prepositiot",
+      "word_order": "Sanajärjestys",
+      "agreement": "He goes / they go",
+      "irregular_verbs": "Epäsäännölliset verbit",
+      "plurals": "Monikko",
+      "pronouns": "Pronominit",
+      "questions": "Kysymykset ja kiellot",
+      "vocabulary": "Sanavalinnat",
+      "spelling": "Oikeinkirjoitus",
+      "cases": "Sijamuodot",
+      "verb_forms": "Verbimuodot",
+      "consonant_gradation": "Astevaihtelu",
+      "possessive": "Possessiivisuffiksit",
+      "negation": "Kieltomuodot"
+    },
+    "typeHints": {
+      "tenses": "went / have gone / was going",
+      "articles": "a, an, the",
+      "prepositions": "in, on, at, to, for",
+      "word_order": "missä kukin sana on",
+      "agreement": "he works, they work",
+      "irregular_verbs": "buy → bought, go → went",
+      "plurals": "one child, two children",
+      "pronouns": "he / him, who / which",
+      "questions": "Do you…? I don't…",
+      "vocabulary": "luonteva sana ajatukselle",
+      "spelling": "sanojen oikea kirjoitusasu",
+      "cases": "talo, talon, taloa, talossa",
+      "verb_forms": "minä puhun, hän puhuu",
+      "consonant_gradation": "kukka → kukan, katu → kadun",
+      "possessive": "kirjani, kirjasi",
+      "negation": "en tiedä, ei ole"
     }
   }
 }

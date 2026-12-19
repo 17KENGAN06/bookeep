@@ -30,6 +30,10 @@ const ArticlePage = lazyPage(() => import('@/pages/ArticlePage').then((module) =
 const VocabularyPage = lazyPage(() => import('@/pages/VocabularyPage').then((module) => module.VocabularyPage));
 const VocabSetPage = lazyPage(() => import('@/pages/VocabSetPage').then((module) => module.VocabSetPage));
 const PracticePage = lazyPage(() => import('@/pages/PracticePage').then((module) => module.PracticePage));
+const CoachLayout = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachLayout));
+const CoachOverviewPage = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachOverviewPage));
+const CoachDrillsPage = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachDrillsPage));
+const CoachTestPage = lazyPage(() => import('@/pages/CoachPage').then((module) => module.CoachTestPage));
 const VocabStudyPage = lazyPage(() => import('@/pages/VocabStudyPage').then((module) => module.VocabStudyPage));
 
 function PageFallback() {
@@ -68,7 +72,13 @@ export function AppRoutes() {
           <Route path="/vocabulary/review" element={<VocabGate><VocabStudyPage /></VocabGate>} />
           <Route path="/vocabulary/sets/:setId" element={<VocabGate><VocabSetPage /></VocabGate>} />
           <Route path="/vocabulary/sets/:setId/:mode" element={<VocabGate><VocabStudyPage /></VocabGate>} />
-          <Route path="/practice" element={<PracticeGate><PracticePage /></PracticeGate>} />
+          <Route path="/coach" element={<PracticeGate><CoachLayout /></PracticeGate>}>
+            <Route index element={<CoachOverviewPage />} />
+            <Route path="chat" element={<PracticePage />} />
+            <Route path="drills" element={<CoachDrillsPage />} />
+            <Route path="test" element={<CoachTestPage />} />
+          </Route>
+          <Route path="/practice" element={<Navigate to="/coach/chat" replace />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/subscribe" element={<SubscribePage />} />

@@ -28,7 +28,7 @@
     "login": "Accedi",
     "subscribe": "Abbonamento",
     "vocabulary": "Vocabolario",
-    "practice": "Pratica"
+    "practice": "Coach IA"
   },
   "home": {
     "eyebrow": "Adattamenti · Inglese · Finlandese",
@@ -1106,6 +1106,150 @@
       "sayBetter": "Dillo meglio",
       "sendNow": "Invia ora",
       "tipsAt": "Suggerimenti: {{level}}"
+    }
+  },
+  "coach": {
+    "title": "Coach IA",
+    "eyebrow": "Coach IA",
+    "loading": "Caricamento dei tuoi progressi…",
+    "vocabSetDescription": "Frasi salvate dal coach IA",
+    "save": "Nel vocabolario",
+    "saved": "Salvato",
+    "saveFailed": "Salvataggio non riuscito",
+    "youSaid": "Un modo migliore di dire ciò che hai scritto",
+    "tabs": {
+      "overview": "Panoramica",
+      "talk": "Chat e chiamata",
+      "drills": "Esercizi",
+      "test": "Test di livello"
+    },
+    "dialog": {
+      "title": "Dialogo di allenamento"
+    },
+    "overview": {
+      "title": "I tuoi progressi"
+    },
+    "profile": {
+      "title": "Il tuo profilo",
+      "estimate": "Stima dell’IA dai tuoi messaggi",
+      "estimateShort": "AI:",
+      "test": "Ultimo test di livello",
+      "testShort": "Test:",
+      "strengths": "Ti riesce bene",
+      "updated": "Aggiornato il {{date}}",
+      "refresh": "Aggiorna",
+      "soon": "Il profilo è in preparazione. Torna un po’ più tardi.",
+      "empty": "Chatta o parla con l’IA: dopo circa 8 messaggi (finora {{count}}) il coach descriverà i tuoi punti forti e deboli."
+    },
+    "plan": {
+      "title": "Questa settimana",
+      "edit": "Cambia obiettivi",
+      "done": "Fatto",
+      "calls": "chiamate",
+      "drills": "esercizi",
+      "messages": "messaggi",
+      "note": "La settimana va dal lunedì alla domenica."
+    },
+    "weak": {
+      "title": "Punti deboli",
+      "notReady": "Le statistiche appariranno dopo i primi messaggi.",
+      "count": "{{count}} volte · {{share}}% dei messaggi",
+      "drill": "Allenati",
+      "dialog": "Dialogo",
+      "empty": "Ancora nessun errore ricorrente. Continua a chattare: il coach nota gli schemi dopo qualche messaggio.",
+      "start": "Inizia una chat"
+    },
+    "trend": {
+      "down": "meno spesso",
+      "up": "più spesso",
+      "flat": "invariato",
+      "new": "nuovo"
+    },
+    "test": {
+      "title": "Test di livello",
+      "lead": "15 domande da A1 a C1, circa 5 minuti. Fallo una volta al mese per vedere i progressi.",
+      "last": "Ultimo risultato: {{level}} ({{date}}). Ripetilo tra un mese.",
+      "start": "Fai il test",
+      "again": "Rifai",
+      "drillAccuracy": "Precisione negli esercizi: {{value}}%",
+      "intro": "15 domande, 3 per ogni livello da A1 a C1. Scegli l’opzione giusta. Se non lo sai, salta: tirare a indovinare rende il risultato meno preciso.",
+      "dontKnow": "Non lo so",
+      "result": "Il tuo livello",
+      "levelNote": "Un test breve dà una stima approssimativa. Contano anche le tue conversazioni.",
+      "toOverview": "Alla panoramica",
+      "close": "Chiudi"
+    },
+    "levelNames": {
+      "A1": "Principiante",
+      "A2": "Elementare",
+      "B1": "Intermedio",
+      "B2": "Intermedio superiore",
+      "C1": "Avanzato"
+    },
+    "drills": {
+      "title": "Esercizi",
+      "lead": "5–10 minuti su un punto debole: correggi l’errore, completa, traduci. Oppure un breve dialogo in cui l’IA ti fa usare quella grammatica.",
+      "yours": "I tuoi punti deboli",
+      "all": "Altri argomenti",
+      "pick": "Scegli un argomento",
+      "exercises": "8 esercizi",
+      "dialogShort": "Dialogo",
+      "quit": "Esci",
+      "check": "Controlla",
+      "next": "Avanti",
+      "right": "Giusto!",
+      "wrong": "Non proprio. Risposta corretta:",
+      "iWasRight": "Anche la mia risposta è corretta",
+      "great": "Ottimo! Questo argomento si rafforza.",
+      "keepGoing": "Buon allenamento. Ripetilo tra un giorno o due.",
+      "again": "Ancora",
+      "other": "Altro argomento",
+      "kind": {
+        "fix": "Correggi l’errore",
+        "gap": "Completa",
+        "translate": "Traduci"
+      },
+      "placeholder": {
+        "fix": "Correggi la frase",
+        "gap": "Parola mancante",
+        "translate": "La tua traduzione"
+      }
+    },
+    "types": {
+      "tenses": "Tempi verbali",
+      "articles": "Articoli",
+      "prepositions": "Preposizioni",
+      "word_order": "Ordine delle parole",
+      "agreement": "He goes / they go",
+      "irregular_verbs": "Verbi irregolari",
+      "plurals": "Plurale",
+      "pronouns": "Pronomi",
+      "questions": "Domande e negazioni",
+      "vocabulary": "Scelta delle parole",
+      "spelling": "Ortografia",
+      "cases": "Casi",
+      "verb_forms": "Forme verbali",
+      "consonant_gradation": "Alternanza consonantica",
+      "possessive": "Suffissi possessivi",
+      "negation": "Negazione"
+    },
+    "typeHints": {
+      "tenses": "went / have gone / was going",
+      "articles": "a, an, the",
+      "prepositions": "in, on, at, to, for",
+      "word_order": "dove va ogni parola",
+      "agreement": "he works, they work",
+      "irregular_verbs": "buy → bought, go → went",
+      "plurals": "one child, two children",
+      "pronouns": "he / him, who / which",
+      "questions": "Do you…? I don't…",
+      "vocabulary": "la parola naturale per l’idea",
+      "spelling": "scrivere bene le parole",
+      "cases": "talo, talon, taloa, talossa",
+      "verb_forms": "minä puhun, hän puhuu",
+      "consonant_gradation": "kukka → kukan, katu → kadun",
+      "possessive": "kirjani, kirjasi",
+      "negation": "en tiedä, ei ole"
     }
   }
 }

@@ -31,6 +31,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { useSearchParams } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { CallPanel, canCall } from '@/components/practice/CallPanel';
@@ -89,6 +90,8 @@ type Session = {
   target?: SuggestLevel;
   topic: PracticeTopic;
   book?: { slug: string; title: string; description: string; label: string };
+  /** AI coach mini-dialog: the grammar this chat trains (questions make the learner use it). */
+  focus?: string;
   messages: ChatMessage[];
 };
 
@@ -139,6 +142,16 @@ export function PracticePage() {
   useEffect(() => {
     setSession(loadJson<Session>(key));
   }, [key]);
+
+  // Coach mini-dialog: /coach/chat?focus=tenses&learn=en starts a fresh chat that trains one weak spot.
+  const [params, setParams] = useSearchParams();
+  const focusParam = params.get('focus');
+  useEffect(() => {
+    if (!focusParam) return;
+    const language: BookLanguage = params.get('learn') === 'fi' ? 'fi' : params.get('learn') === 'en' ? 'en' : setup.language;
+    setSession({ language, level: setup.level, target: setup.target, topic: 'free', focus: focusParam, messages: [] });
+    setParams({}, { replace: true });
+  }, [focusParam, params, setParams, setup.language, setup.level, setup.target]);
 
   useEffect(() => {
     try {
@@ -417,8 +430,9 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   const input = useRef<HTMLTextAreaElement>(null);
   const aborter = useRef<AbortController | null>(null);
 
-  const topicLabel =
-    session.topic === 'book' && session.book
+  const topicLabel = session.focus
+    ? t('coach.dialog.title')
+    : session.topic === 'book' && session.book
       ? session.book.label
       : session.topic === 'free'
         ? t('practice.setup.free')
@@ -443,11 +457,12 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             .slice(-HISTORY_TURNS)
             .map((item) => ({ role: item.role, text: item.text })),
           message,
+          focus: session.focus,
         },
         controller.signal,
       );
     },
-    [session.language, session.level, session.target, session.topic, session.book, ui],
+    [session.language, session.level, session.target, session.topic, session.book, session.focus, ui],
   );
 
   // A new chat: the partner writes first. The opener has its own controller, so leaving the page
@@ -589,10 +604,11 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
           message,
           mode: 'voice',
           audio,
+          focus: session.focus,
         },
         signal,
       ),
-    [session.language, session.level, session.target, session.topic, session.book, ui],
+    [session.language, session.level, session.target, session.topic, session.book, session.focus, ui],
   );
 
   const addVoiceTurn = useCallback(
@@ -657,9 +673,10 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
         <header className="practice-head">
           <div className="min-w-0">
             <p className="truncate text-[0.9375rem] font-semibold text-ink">{topicLabel}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+            <p className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted">
               <span className="pill">{session.language === 'en' ? 'English' : 'Suomi'}</span>
               <span className="pill">{session.level}</span>
+              {session.focus ? <span className="pill pill-accent">{t(`coach.types.${session.focus}`)}</span> : null}
               <label className="practice-target" title={t('practice.setup.target')}>
                 <span aria-hidden>→</span>
                 <select
@@ -744,6 +761,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                     upperLevel={session.target ?? defaultTarget(session.level)}
                     language={session.language}
                     tipOnly={item.voice}
+                    saveable
                   />
                 ) : null}
                 {item.failed ? (

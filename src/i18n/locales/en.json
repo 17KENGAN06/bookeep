@@ -28,7 +28,7 @@
     "login": "Sign in",
     "subscribe": "Subscription",
     "vocabulary": "Vocabulary",
-    "practice": "Practice"
+    "practice": "AI coach"
   },
   "home": {
     "eyebrow": "Adaptations · English · Finnish",
@@ -1156,6 +1156,150 @@
       "sayBetter": "Say it better",
       "sendNow": "Send now",
       "tipsAt": "Tips: {{level}}"
+    }
+  },
+  "coach": {
+    "title": "AI coach",
+    "eyebrow": "AI coach",
+    "loading": "Loading your progress…",
+    "vocabSetDescription": "Phrases saved from the AI coach",
+    "save": "To vocabulary",
+    "saved": "In vocabulary",
+    "saveFailed": "Couldn't save",
+    "youSaid": "A better way to say what you wrote",
+    "tabs": {
+      "overview": "Overview",
+      "talk": "Chat & call",
+      "drills": "Drills",
+      "test": "Level test"
+    },
+    "dialog": {
+      "title": "Practice dialog"
+    },
+    "overview": {
+      "title": "Your progress"
+    },
+    "profile": {
+      "title": "Your profile",
+      "estimate": "AI estimate from your messages",
+      "estimateShort": "AI:",
+      "test": "Last level test",
+      "testShort": "Test:",
+      "strengths": "Doing well",
+      "updated": "Updated {{date}}",
+      "refresh": "Refresh",
+      "soon": "Your profile is being prepared. Open this page again a little later.",
+      "empty": "Chat or talk with the AI: after about 8 messages ({{count}} so far) the coach will describe your strengths and weak spots."
+    },
+    "plan": {
+      "title": "This week",
+      "edit": "Change goals",
+      "done": "Done",
+      "calls": "calls",
+      "drills": "drills",
+      "messages": "messages",
+      "note": "The week runs Monday to Sunday."
+    },
+    "weak": {
+      "title": "Weak spots",
+      "notReady": "Statistics will appear after your first messages.",
+      "count": "{{count}} times · {{share}}% of messages",
+      "drill": "Drill",
+      "dialog": "Dialog",
+      "empty": "No repeated mistakes yet. Keep chatting: the coach notices patterns after a few messages.",
+      "start": "Start a chat"
+    },
+    "trend": {
+      "down": "less often",
+      "up": "more often",
+      "flat": "no change",
+      "new": "new"
+    },
+    "test": {
+      "title": "Level test",
+      "lead": "15 questions from A1 to C1, about 5 minutes. Take it once a month to see your progress.",
+      "last": "Last result: {{level}} ({{date}}). Take it again in a month to see your progress.",
+      "start": "Take the test",
+      "again": "Take again",
+      "drillAccuracy": "Drill accuracy: {{value}}%",
+      "intro": "15 questions, 3 for each level from A1 to C1. Pick the option that fits. If you don't know, skip: guessing makes the result less accurate.",
+      "dontKnow": "I don't know",
+      "result": "Your level",
+      "levelNote": "A short test gives a rough estimate. Your conversations count too.",
+      "toOverview": "To overview",
+      "close": "Close"
+    },
+    "levelNames": {
+      "A1": "Beginner",
+      "A2": "Elementary",
+      "B1": "Intermediate",
+      "B2": "Upper intermediate",
+      "C1": "Advanced"
+    },
+    "drills": {
+      "title": "Drills",
+      "lead": "5–10 minutes on one weak spot: fix the mistake, fill the gap, translate. Or a short dialog where the AI makes you use that grammar.",
+      "yours": "Your weak spots",
+      "all": "Other topics",
+      "pick": "Choose a topic",
+      "exercises": "8 exercises",
+      "dialogShort": "Dialog",
+      "quit": "Stop",
+      "check": "Check",
+      "next": "Next",
+      "right": "Correct!",
+      "wrong": "Not quite. Right answer:",
+      "iWasRight": "My answer is also correct",
+      "great": "Great work! This topic is getting stronger.",
+      "keepGoing": "Good practice. Repeat this drill in a day or two.",
+      "again": "Again",
+      "other": "Other topic",
+      "kind": {
+        "fix": "Fix the mistake",
+        "gap": "Fill the gap",
+        "translate": "Translate"
+      },
+      "placeholder": {
+        "fix": "Correct the sentence",
+        "gap": "Missing word(s)",
+        "translate": "Your translation"
+      }
+    },
+    "types": {
+      "tenses": "Verb tenses",
+      "articles": "Articles",
+      "prepositions": "Prepositions",
+      "word_order": "Word order",
+      "agreement": "He goes / they go",
+      "irregular_verbs": "Irregular verbs",
+      "plurals": "Plurals",
+      "pronouns": "Pronouns",
+      "questions": "Questions and negatives",
+      "vocabulary": "Word choice",
+      "spelling": "Spelling",
+      "cases": "Cases",
+      "verb_forms": "Verb forms",
+      "consonant_gradation": "Consonant gradation",
+      "possessive": "Possessive suffixes",
+      "negation": "Negation"
+    },
+    "typeHints": {
+      "tenses": "went / have gone / was going",
+      "articles": "a, an, the",
+      "prepositions": "in, on, at, to, for",
+      "word_order": "where each word goes",
+      "agreement": "he works, they work",
+      "irregular_verbs": "buy → bought, go → went",
+      "plurals": "one child, two children",
+      "pronouns": "he / him, who / which",
+      "questions": "Do you…? I don't…",
+      "vocabulary": "the natural word for the idea",
+      "spelling": "writing words correctly",
+      "cases": "talo, talon, taloa, talossa",
+      "verb_forms": "minä puhun, hän puhuu",
+      "consonant_gradation": "kukka → kukan, katu → kadun",
+      "possessive": "kirjani, kirjasi",
+      "negation": "en tiedä, ei ole"
     }
   }
 }

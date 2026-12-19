@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SpeakButton } from '@/components/vocab/kit';
+import { SaveToVocab } from '@/components/coach/SaveToVocab';
 import type { PracticeCorrection } from '@/services/practice';
 import type { BookLanguage } from '@/types/book';
 import { wordDiff } from '@/utils/wordDiff';
@@ -16,6 +17,7 @@ export function CorrectionCard({
   upperLevel,
   language,
   tipOnly,
+  saveable,
 }: {
   original: string;
   correction: PracticeCorrection;
@@ -24,6 +26,8 @@ export function CorrectionCard({
   language?: BookLanguage;
   /** Only the "say it better" part (tips from a voice call). */
   tipOnly?: boolean;
+  /** "To vocabulary" buttons on the better version and the phrases. */
+  saveable?: boolean;
 }) {
   const { t } = useTranslation();
   const changed = !correction.ok && correction.corrected.trim() !== original.trim();
@@ -44,6 +48,15 @@ export function CorrectionCard({
             <p className="practice-better-text flex-1">{correction.natural}</p>
             <SpeakButton text={correction.natural} className="-mr-1 -mt-1 shrink-0" language={language} />
           </div>
+          {saveable ? (
+            <SaveToVocab
+              term={correction.natural}
+              definition={original}
+              explanation={t('coach.youSaid')}
+              language={language ?? 'en'}
+              className="mt-2"
+            />
+          ) : null}
         </div>
       ) : null}
 
@@ -55,6 +68,7 @@ export function CorrectionCard({
               <li key={index} className="practice-phrase">
                 <span className="font-semibold text-ink">{item.phrase}</span>
                 {item.meaning ? <span className="text-muted">{item.meaning}</span> : null}
+                {saveable ? <SaveToVocab term={item.phrase} definition={item.meaning} language={language ?? 'en'} compact /> : null}
               </li>
             ))}
           </ul>

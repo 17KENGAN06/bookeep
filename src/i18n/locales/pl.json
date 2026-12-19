@@ -28,7 +28,7 @@
     "login": "Zaloguj się",
     "subscribe": "Subskrypcja",
     "vocabulary": "Słownik",
-    "practice": "Praktyka"
+    "practice": "Trener AI"
   },
   "home": {
     "eyebrow": "Adaptacje · Angielski · Fiński",
@@ -1154,6 +1154,150 @@
       "sayBetter": "Powiedz to lepiej",
       "sendNow": "Wyślij teraz",
       "tipsAt": "Podpowiedzi: {{level}}"
+    }
+  },
+  "coach": {
+    "title": "Trener AI",
+    "eyebrow": "Trener AI",
+    "loading": "Wczytujemy twoje postępy…",
+    "vocabSetDescription": "Zwroty zapisane z trenera AI",
+    "save": "Do słownika",
+    "saved": "W słowniku",
+    "saveFailed": "Nie udało się zapisać",
+    "youSaid": "Lepszy sposób, by powiedzieć to, co napisałeś",
+    "tabs": {
+      "overview": "Przegląd",
+      "talk": "Czat i rozmowa",
+      "drills": "Ćwiczenia",
+      "test": "Test poziomu"
+    },
+    "dialog": {
+      "title": "Dialog treningowy"
+    },
+    "overview": {
+      "title": "Twoje postępy"
+    },
+    "profile": {
+      "title": "Twoja charakterystyka",
+      "estimate": "Ocena AI na podstawie twoich wiadomości",
+      "estimateShort": "AI:",
+      "test": "Ostatni test poziomu",
+      "testShort": "Test:",
+      "strengths": "Dobrze ci idzie",
+      "updated": "Zaktualizowano {{date}}",
+      "refresh": "Odśwież",
+      "soon": "Charakterystyka jest przygotowywana. Zajrzyj tu trochę później.",
+      "empty": "Porozmawiaj z AI na czacie lub przez telefon: po około 8 wiadomościach (na razie {{count}}) trener opisze twoje mocne i słabe strony."
+    },
+    "plan": {
+      "title": "Plan na tydzień",
+      "edit": "Zmień cele",
+      "done": "Gotowe",
+      "calls": "rozmowy",
+      "drills": "ćwiczenia",
+      "messages": "wiadomości",
+      "note": "Tydzień liczy się od poniedziałku do niedzieli."
+    },
+    "weak": {
+      "title": "Słabe punkty",
+      "notReady": "Statystyki pojawią się po pierwszych wiadomościach.",
+      "count": "{{count}} razy · {{share}}% wiadomości",
+      "drill": "Ćwicz",
+      "dialog": "Dialog",
+      "empty": "Nie ma jeszcze powtarzających się błędów. Rozmawiaj dalej: trener zauważa wzorce po kilku wiadomościach.",
+      "start": "Zacznij czat"
+    },
+    "trend": {
+      "down": "rzadziej",
+      "up": "częściej",
+      "flat": "bez zmian",
+      "new": "nowe"
+    },
+    "test": {
+      "title": "Test poziomu",
+      "lead": "15 pytań od A1 do C1, około 5 minut. Rób go raz w miesiącu, by widzieć postępy.",
+      "last": "Ostatni wynik: {{level}} ({{date}}). Powtórz za miesiąc, by zobaczyć postępy.",
+      "start": "Zrób test",
+      "again": "Zrób ponownie",
+      "drillAccuracy": "Trafność w ćwiczeniach: {{value}}%",
+      "intro": "15 pytań, po 3 na każdy poziom od A1 do C1. Wybierz pasującą odpowiedź. Jeśli nie wiesz, pomiń: zgadywanie obniża dokładność wyniku.",
+      "dontKnow": "Nie wiem",
+      "result": "Twój poziom",
+      "levelNote": "Krótki test daje przybliżoną ocenę. Twoje rozmowy też się liczą.",
+      "toOverview": "Do przeglądu",
+      "close": "Zamknij"
+    },
+    "levelNames": {
+      "A1": "Początkujący",
+      "A2": "Podstawowy",
+      "B1": "Średnio zaawansowany",
+      "B2": "Wyższy średni",
+      "C1": "Zaawansowany"
+    },
+    "drills": {
+      "title": "Ćwiczenia",
+      "lead": "5–10 minut na jeden słaby punkt: popraw błąd, uzupełnij lukę, przetłumacz. Albo krótki dialog, w którym AI każe ci używać tej gramatyki.",
+      "yours": "Twoje słabe punkty",
+      "all": "Inne tematy",
+      "pick": "Wybierz temat",
+      "exercises": "8 zadań",
+      "dialogShort": "Dialog",
+      "quit": "Zakończ",
+      "check": "Sprawdź",
+      "next": "Dalej",
+      "right": "Dobrze!",
+      "wrong": "Nie całkiem. Poprawna odpowiedź:",
+      "iWasRight": "Moja odpowiedź też jest poprawna",
+      "great": "Świetnie! Ten temat jest coraz mocniejszy.",
+      "keepGoing": "Dobry trening. Powtórz to ćwiczenie za dzień lub dwa.",
+      "again": "Jeszcze raz",
+      "other": "Inny temat",
+      "kind": {
+        "fix": "Popraw błąd",
+        "gap": "Uzupełnij lukę",
+        "translate": "Przetłumacz"
+      },
+      "placeholder": {
+        "fix": "Popraw zdanie",
+        "gap": "Brakujące słowo",
+        "translate": "Twoje tłumaczenie"
+      }
+    },
+    "types": {
+      "tenses": "Czasy",
+      "articles": "Przedimki",
+      "prepositions": "Przyimki",
+      "word_order": "Szyk wyrazów",
+      "agreement": "He goes / they go",
+      "irregular_verbs": "Czasowniki nieregularne",
+      "plurals": "Liczba mnoga",
+      "pronouns": "Zaimki",
+      "questions": "Pytania i przeczenia",
+      "vocabulary": "Dobór słów",
+      "spelling": "Pisownia",
+      "cases": "Przypadki",
+      "verb_forms": "Formy czasowników",
+      "consonant_gradation": "Wymiana spółgłosek",
+      "possessive": "Sufiksy dzierżawcze",
+      "negation": "Przeczenie"
+    },
+    "typeHints": {
+      "tenses": "went / have gone / was going",
+      "articles": "a, an, the",
+      "prepositions": "in, on, at, to, for",
+      "word_order": "gdzie stoi każde słowo",
+      "agreement": "he works, they work",
+      "irregular_verbs": "buy → bought, go → went",
+      "plurals": "one child, two children",
+      "pronouns": "he / him, who / which",
+      "questions": "Do you…? I don't…",
+      "vocabulary": "naturalne słowo dla myśli",
+      "spelling": "poprawny zapis słów",
+      "cases": "talo, talon, taloa, talossa",
+      "verb_forms": "minä puhun, hän puhuu",
+      "consonant_gradation": "kukka → kukan, katu → kadun",
+      "possessive": "kirjani, kirjasi",
+      "negation": "en tiedä, ei ole"
     }
   }
 }
