@@ -18,6 +18,7 @@ import { lazyPage, loadReaderPage } from '@/routes/lazyPage';
 import { ProtectedAdminRoute } from '@/routes/ProtectedAdminRoute';
 import { RequireAuth } from '@/routes/RequireAuth';
 import { VocabGate } from '@/components/vocab/VocabGate';
+import { PracticeGate } from '@/components/practice/PracticeGate';
 
 const AdminLayout = lazyPage(() => import('@/components/admin/AdminLayout').then((module) => module.AdminLayout));
 const AdminBookFormPage = lazyPage(() => import('@/pages/admin/AdminBookFormPage').then((module) => module.AdminBookFormPage));
@@ -28,6 +29,7 @@ const ArticlesPage = lazyPage(() => import('@/pages/ArticlesPage').then((module)
 const ArticlePage = lazyPage(() => import('@/pages/ArticlePage').then((module) => module.ArticlePage));
 const VocabularyPage = lazyPage(() => import('@/pages/VocabularyPage').then((module) => module.VocabularyPage));
 const VocabSetPage = lazyPage(() => import('@/pages/VocabSetPage').then((module) => module.VocabSetPage));
+const PracticePage = lazyPage(() => import('@/pages/PracticePage').then((module) => module.PracticePage));
 const VocabStudyPage = lazyPage(() => import('@/pages/VocabStudyPage').then((module) => module.VocabStudyPage));
 
 function PageFallback() {
@@ -66,6 +68,7 @@ export function AppRoutes() {
           <Route path="/vocabulary/review" element={<VocabGate><VocabStudyPage /></VocabGate>} />
           <Route path="/vocabulary/sets/:setId" element={<VocabGate><VocabSetPage /></VocabGate>} />
           <Route path="/vocabulary/sets/:setId/:mode" element={<VocabGate><VocabStudyPage /></VocabGate>} />
+          <Route path="/practice" element={<PracticeGate><PracticePage /></PracticeGate>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/subscribe" element={<SubscribePage />} />

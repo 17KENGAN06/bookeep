@@ -3269,3 +3269,300 @@
     line-height: 1.7;
   }
 }
+
+/* ── Writing practice (chat with corrections) ───────────── */
+.practice-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-faint);
+}
+
+.practice-topic {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--app-ink);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.practice-topic:hover {
+  border-color: var(--app-line-strong);
+}
+.practice-topic[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--app-accent) 55%, var(--app-line));
+  background: var(--app-accent-soft);
+}
+
+.practice-book {
+  display: flex;
+  flex: 0 0 auto;
+  width: 9.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.practice-book:hover {
+  border-color: var(--app-line-strong);
+}
+.practice-book[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--app-accent) 55%, var(--app-line));
+  background: var(--app-accent-soft);
+}
+.practice-book-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.4375rem;
+  background: var(--app-bg-2);
+}
+
+.practice-shell {
+  display: flex;
+  flex-direction: column;
+  height: calc(100dvh - 4rem - env(safe-area-inset-top) - 2rem);
+  min-height: 26rem;
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: var(--radius-sheet);
+  background: var(--panel-fill);
+  box-shadow: var(--card-shadow);
+}
+@media (min-width: 640px) {
+  .practice-shell {
+    height: calc(100dvh - 4.5rem - 4rem);
+  }
+}
+
+.practice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.practice-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.875rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1rem;
+}
+@media (min-width: 640px) {
+  .practice-scroll {
+    padding: 1.5rem 1.5rem;
+  }
+}
+
+.practice-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.practice-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.practice-bubble {
+  max-width: min(36rem, 88%);
+  padding: 0.6875rem 0.9375rem;
+  border-radius: 1.0625rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.practice-bubble--ai {
+  align-self: flex-start;
+  border-bottom-left-radius: 0.3125rem;
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-line);
+  color: var(--app-ink);
+}
+.practice-bubble--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 0.3125rem;
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+  font-weight: 500;
+}
+
+.practice-feedback {
+  align-self: flex-end;
+  width: min(36rem, 92%);
+  padding: 0.75rem 0.9375rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--app-line);
+  background: var(--app-bg-2);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--app-ink);
+}
+.practice-feedback--ok {
+  border-color: color-mix(in oklab, var(--app-accent) 35%, var(--app-line));
+}
+
+.practice-diff {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.practice-diff del {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: color-mix(in oklab, var(--app-danger) 85%, var(--app-ink));
+  background: color-mix(in oklab, var(--app-danger) 14%, transparent);
+  border-radius: 0.25rem;
+  padding: 0 0.125rem;
+}
+.practice-diff ins {
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  border-radius: 0.25rem;
+  padding: 0 0.125rem;
+}
+
+.practice-mistake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
+}
+.practice-mistake-pair {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+.practice-wrong {
+  color: color-mix(in oklab, var(--app-danger) 85%, var(--app-ink));
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.practice-right {
+  color: var(--app-accent);
+}
+
+.practice-natural {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-top: 0.625rem;
+  border-top: 1px dashed var(--app-line);
+}
+.practice-natural svg {
+  transform: translateY(0.125rem);
+}
+
+.practice-error {
+  font-size: 0.8125rem;
+  color: var(--app-danger);
+}
+
+.practice-typing {
+  display: inline-flex;
+  gap: 0.3125rem;
+  padding: 0.875rem 1rem;
+}
+.practice-typing span {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--app-muted);
+  animation: practice-dot 1.2s infinite ease-in-out;
+}
+.practice-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.practice-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes practice-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.practice-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0 0.75rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border-radius: 1.125rem;
+  border: 1px solid var(--app-line-strong);
+  background: var(--app-surface-2);
+  transition: border-color var(--dur) var(--ease);
+}
+.practice-composer:focus-within {
+  border-color: color-mix(in oklab, var(--app-accent) 55%, var(--app-line-strong));
+}
+.practice-input {
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+  max-height: 10rem;
+  padding: 0.5rem 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--app-ink);
+}
+.practice-input::placeholder {
+  color: var(--app-faint);
+}
+.practice-send {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.practice-send:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.practice-send:not(:disabled):active {
+  transform: scale(0.94);
+}
+.practice-hint {
+  padding: 0.375rem 1rem 0.75rem;
+  font-size: 0.6875rem;
+  color: var(--app-faint);
+  text-align: center;
+}

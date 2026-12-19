@@ -27,7 +27,8 @@
     "goals": "Lukutavoitteet",
     "login": "Kirjaudu",
     "subscribe": "Tilaus",
-    "vocabulary": "Sanasto"
+    "vocabulary": "Sanasto",
+    "practice": "Harjoittelu"
   },
   "home": {
     "eyebrow": "Mukautukset · English · Suomi",
@@ -987,5 +988,85 @@
     "ctaButton": "Avaa luettelo",
     "notFound": "Artikkelia ei löytynyt",
     "notFoundText": "Artikkelia ei ole olemassa tai se on siirretty."
+  },
+  "practice": {
+    "title": "Kirjoitusharjoittelu",
+    "eyebrow": "Chat korjauksilla",
+    "lead": "Keskustele englanniksi tai suomeksi tekoälykumppanin kanssa. Jokainen viestisi palaa korjattuna, lyhyen selityksen ja luontevamman muotoilun kanssa.",
+    "levels": {
+      "A1": "Alkeet",
+      "A2": "Perustaso",
+      "B1": "Keskitaso"
+    },
+    "setup": {
+      "language": "Kieli",
+      "level": "Tasosi",
+      "topic": "Aihe",
+      "free": "Vapaa keskustelu",
+      "freeHint": "Puhutaan mistä vain",
+      "book": "Keskustele kirjasta",
+      "bookHint": "Juttele katalogin kirjan juonesta ja henkilöistä.",
+      "noBooks": "Tällä kielellä ei ole vielä kirjoja.",
+      "start": "Aloita keskustelu",
+      "how": "Kumppani kirjoittaa ensin. Vastaa omin sanoin, virheet ovat tervetulleita."
+    },
+    "topics": {
+      "daily": "Arki",
+      "travel": "Matkailu",
+      "food": "Ruoka",
+      "work": "Työ ja opiskelu",
+      "hobbies": "Harrastukset",
+      "films": "Elokuvat ja sarjat",
+      "shopping": "Ostokset",
+      "health": "Terveys ja mieliala",
+      "city": "Kotikaupunki",
+      "interview": "Työhaastattelu"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Lähetä",
+      "newChat": "Uusi keskustelu",
+      "confirmNew": "Aloitetaanko alusta? Tämä keskustelu poistetaan.",
+      "cancel": "Peruuta",
+      "thinking": "Kirjoittaa…",
+      "hint": "Enter lähettää · Shift + Enter uusi rivi",
+      "tooLong": "Liian pitkä: enintään {{max}} merkkiä viestissä.",
+      "stats": "Viestejä: {{count}} · korjauksia: {{mistakes}}"
+    },
+    "correction": {
+      "perfect": "Ei virheitä, hienoa!",
+      "corrected": "Korjattu",
+      "natural": "Luontevammin:"
+    },
+    "errors": {
+      "auth_required": "Kirjaudu sisään uudelleen.",
+      "subscription_required": "Kirjoitusharjoittelu kuuluu tilaukseen.",
+      "rate_limited": "Liian monta viestiä kerralla. Odota hetki ja yritä uudelleen.",
+      "daily_limit": "Päivän raja on täynnä. Palaa huomenna.",
+      "not_configured": "Harjoittelu ei ole vielä käytössä.",
+      "too_long": "Viesti on liian pitkä.",
+      "failed": "Lähetys epäonnistui. Tarkista yhteys ja yritä uudelleen.",
+      "retry": "Yritä uudelleen"
+    },
+    "locked": {
+      "eyebrow": "Tilaajille",
+      "title": "Kirjoitusharjoittelu kuuluu tilaukseen",
+      "text": "Keskustele tekoälykumppanin kanssa englanniksi tai suomeksi: se korjaa jokaisen viestin, selittää virheet ja näyttää, miten syntyperäinen puhuja sanoisi saman.",
+      "perks": {
+        "correct": "Korjaukset ja lyhyt selitys omalla kielelläsi",
+        "topics": "Vapaa keskustelu tai yksi 10 arkiaiheesta",
+        "books": "Keskustelu lukemistasi kirjoista"
+      },
+      "cta": "Katso tilaus",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend.",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I went to the movies with a friend.",
+        "why1": "Puhutaan viime viikonlopusta, joten mennyt aika",
+        "why2": "Paikkaan mennään »to«"
+      }
+    }
   }
 }

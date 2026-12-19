@@ -27,7 +27,8 @@
     "goals": "Leseziele",
     "login": "Anmelden",
     "subscribe": "Abo",
-    "vocabulary": "Vokabeln"
+    "vocabulary": "Vokabeln",
+    "practice": "Üben"
   },
   "home": {
     "eyebrow": "Vereinfacht · Englisch · Finnisch",
@@ -987,5 +988,85 @@
     "ctaButton": "Katalog öffnen",
     "notFound": "Artikel nicht gefunden",
     "notFoundText": "Diesen Artikel gibt es nicht oder er wurde verschoben."
+  },
+  "practice": {
+    "title": "Schreibtraining",
+    "eyebrow": "Chat mit Korrekturen",
+    "lead": "Chatte auf Englisch oder Finnisch mit einem KI-Partner. Jede Nachricht kommt korrigiert zurück, mit kurzer Begründung und einer natürlicheren Formulierung.",
+    "levels": {
+      "A1": "Anfänger",
+      "A2": "Grundstufe",
+      "B1": "Mittelstufe"
+    },
+    "setup": {
+      "language": "Sprache",
+      "level": "Dein Niveau",
+      "topic": "Thema",
+      "free": "Freier Chat",
+      "freeHint": "Über alles reden",
+      "book": "Über ein Buch sprechen",
+      "bookHint": "Sprich über Handlung und Figuren eines Buchs aus dem Katalog.",
+      "noBooks": "In dieser Sprache gibt es noch keine Bücher.",
+      "start": "Chat starten",
+      "how": "Der Partner schreibt zuerst. Antworte mit eigenen Worten, Fehler sind willkommen."
+    },
+    "topics": {
+      "daily": "Alltag",
+      "travel": "Reisen",
+      "food": "Essen & Kochen",
+      "work": "Arbeit & Studium",
+      "hobbies": "Hobbys",
+      "films": "Filme & Serien",
+      "shopping": "Einkaufen",
+      "health": "Gesundheit & Stimmung",
+      "city": "Meine Stadt",
+      "interview": "Vorstellungsgespräch"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Senden",
+      "newChat": "Neuer Chat",
+      "confirmNew": "Neu beginnen? Dieser Chat wird gelöscht.",
+      "cancel": "Abbrechen",
+      "thinking": "Schreibt…",
+      "hint": "Enter zum Senden · Umschalt + Enter für neue Zeile",
+      "tooLong": "Zu lang: höchstens {{max}} Zeichen pro Nachricht.",
+      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}"
+    },
+    "correction": {
+      "perfect": "Keine Fehler, super!",
+      "corrected": "Korrigiert",
+      "natural": "Natürlicher:"
+    },
+    "errors": {
+      "auth_required": "Bitte melde dich erneut an.",
+      "subscription_required": "Das Schreibtraining gehört zum Abo.",
+      "rate_limited": "Zu viele Nachrichten auf einmal. Warte kurz und versuche es erneut.",
+      "daily_limit": "Das Tageslimit ist erreicht. Komm morgen wieder.",
+      "not_configured": "Das Training ist noch nicht verfügbar.",
+      "too_long": "Die Nachricht ist zu lang.",
+      "failed": "Senden fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+      "retry": "Erneut versuchen"
+    },
+    "locked": {
+      "eyebrow": "Mit Abo",
+      "title": "Das Schreibtraining gehört zum Abo",
+      "text": "Chatte mit einem KI-Partner auf Englisch oder Finnisch: Jede Nachricht wird korrigiert, erklärt und so umformuliert, wie Muttersprachler es sagen würden.",
+      "perks": {
+        "correct": "Korrekturen mit kurzer Begründung in deiner Sprache",
+        "topics": "Freier Chat oder eins von 10 Alltagsthemen",
+        "books": "Gespräche über die Bücher, die du liest"
+      },
+      "cta": "Zum Abo",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend.",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I went to the movies with a friend.",
+        "why1": "Es geht um letztes Wochenende, also Vergangenheit",
+        "why2": "Zu einem Ort geht man „to“"
+      }
+    }
   }
 }

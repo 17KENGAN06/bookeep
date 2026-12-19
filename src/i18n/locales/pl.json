@@ -27,7 +27,8 @@
     "goals": "Cele czytania",
     "login": "Zaloguj się",
     "subscribe": "Subskrypcja",
-    "vocabulary": "Słownik"
+    "vocabulary": "Słownik",
+    "practice": "Praktyka"
   },
   "home": {
     "eyebrow": "Adaptacje · Angielski · Fiński",
@@ -1035,5 +1036,85 @@
     "ctaButton": "Otwórz katalog",
     "notFound": "Nie znaleziono artykułu",
     "notFoundText": "Ten artykuł nie istnieje lub został przeniesiony."
+  },
+  "practice": {
+    "title": "Ćwiczenie pisania",
+    "eyebrow": "Czat z poprawkami",
+    "lead": "Pisz po angielsku lub fińsku z partnerem AI. Każda twoja wiadomość wraca poprawiona, z krótkim wyjaśnieniem i bardziej naturalną wersją.",
+    "levels": {
+      "A1": "Początkujący",
+      "A2": "Podstawowy",
+      "B1": "Średni"
+    },
+    "setup": {
+      "language": "Język",
+      "level": "Twój poziom",
+      "topic": "Temat",
+      "free": "Wolny czat",
+      "freeHint": "Rozmowa o czymkolwiek",
+      "book": "Porozmawiaj o książce",
+      "bookHint": "Omów fabułę i bohaterów książki z katalogu.",
+      "noBooks": "W tym języku nie ma jeszcze książek.",
+      "start": "Zacznij czat",
+      "how": "Partner pisze pierwszy. Odpowiadaj własnymi słowami, błędy są mile widziane."
+    },
+    "topics": {
+      "daily": "Codzienność",
+      "travel": "Podróże",
+      "food": "Jedzenie",
+      "work": "Praca i nauka",
+      "hobbies": "Hobby",
+      "films": "Filmy i seriale",
+      "shopping": "Zakupy",
+      "health": "Zdrowie i nastrój",
+      "city": "Moje miasto",
+      "interview": "Rozmowa o pracę"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Wyślij",
+      "newChat": "Nowy czat",
+      "confirmNew": "Zacząć od nowa? Ten czat zostanie usunięty.",
+      "cancel": "Anuluj",
+      "thinking": "Pisze…",
+      "hint": "Enter — wyślij · Shift + Enter — nowa linia",
+      "tooLong": "Za długo: do {{max}} znaków w wiadomości.",
+      "stats": "Wiadomości: {{count}} · poprawek: {{mistakes}}"
+    },
+    "correction": {
+      "perfect": "Bez błędów, świetnie!",
+      "corrected": "Poprawione",
+      "natural": "Naturalniej:"
+    },
+    "errors": {
+      "auth_required": "Zaloguj się ponownie.",
+      "subscription_required": "Ćwiczenie pisania jest w subskrypcji.",
+      "rate_limited": "Za dużo wiadomości naraz. Odczekaj chwilę i spróbuj ponownie.",
+      "daily_limit": "Dzienny limit wyczerpany. Wróć jutro.",
+      "not_configured": "Praktyka nie jest jeszcze dostępna.",
+      "too_long": "Wiadomość jest za długa.",
+      "failed": "Nie udało się wysłać. Sprawdź połączenie i spróbuj ponownie.",
+      "retry": "Spróbuj ponownie"
+    },
+    "locked": {
+      "eyebrow": "W subskrypcji",
+      "title": "Ćwiczenie pisania jest w subskrypcji",
+      "text": "Pisz z partnerem AI po angielsku lub fińsku: poprawi każdą wiadomość, wyjaśni błędy i pokaże, jak powiedziałby to native speaker.",
+      "perks": {
+        "correct": "Poprawki z krótkim wyjaśnieniem w twoim języku",
+        "topics": "Wolny czat lub jeden z 10 codziennych tematów",
+        "books": "Rozmowy o książkach, które czytasz"
+      },
+      "cta": "Zobacz subskrypcję",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend.",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I went to the movies with a friend.",
+        "why1": "Chodzi o miniony weekend, więc czas przeszły",
+        "why2": "Idziemy „to” jakieś miejsce"
+      }
+    }
   }
 }

@@ -1,0 +1,113 @@
+import { env } from '@/config/env';
+import { getSupabaseClient } from '@/services/supabase';
+import type { BookLanguage, UiLanguage } from '@/types/book';
+
+export type PracticeLevel = 'A1' | 'A2' | 'B1';
+
+export const PRACTICE_LEVELS: PracticeLevel[] = ['A1', 'A2', 'B1'];
+
+/** Ready-made topics; "free" = no topic, "book" = a book from the catalog. */
+export const PRACTICE_TOPICS = [
+  'daily',
+  'travel',
+  'food',
+  'work',
+  'hobbies',
+  'films',
+  'shopping',
+  'health',
+  'city',
+  'interview',
+] as const;
+
+export type PracticeTopic = (typeof PRACTICE_TOPICS)[number] | 'free' | 'book';
+
+export type PracticeMistake = { wrong: string; right: string; why: string };
+
+export type PracticeCorrection = {
+  ok: boolean;
+  corrected: string;
+  natural: string;
+  mistakes: PracticeMistake[];
+  note: string;
+};
+
+export type PracticeTurn = { role: 'user' | 'ai'; text: string };
+
+export type PracticeRequest = {
+  language: BookLanguage;
+  ui: UiLanguage;
+  level: PracticeLevel;
+  topic: PracticeTopic;
+  bookTitle?: string;
+  bookDescription?: string;
+  history: PracticeTurn[];
+  /** Empty string: the AI writes the first message. */
+  message: string;
+};
+
+export type PracticeResponse = {
+  reply: string;
+  correction?: PracticeCorrection;
+  remaining?: number;
+};
+
+export type PracticeErrorCode =
+  | 'auth_required'
+  | 'subscription_required'
+  | 'rate_limited'
+  | 'daily_limit'
+  | 'not_configured'
+  | 'too_long'
+  | 'failed';
+
+export class PracticeError extends Error {
+  code: PracticeErrorCode;
+
+  constructor(code: PracticeErrorCode) {
+    super(code);
+    this.code = code;
+  }
+}
+
+export const PRACTICE_MAX_MESSAGE = 600;
+
+export async function sendPractice(request: PracticeRequest, signal?: AbortSignal): Promise<PracticeResponse> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const session = await getSupabaseClient()?.auth.getSession().catch(() => null);
+  const token = session?.data.session?.access_token;
+  if (!token) throw new PracticeError('auth_required');
+  headers.Authorization = `Bearer ${token}`;
+
+  let response: Response;
+  try {
+    response = await fetch(`${env.apiUrl}/api/practice`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(request),
+      signal,
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new PracticeError('failed');
+  }
+
+  if (!response.ok) {
+    const body = (await response.json().catch(() => null)) as { error?: string } | null;
+    const code = body?.error;
+    if (response.status === 401) throw new PracticeError('auth_required');
+    if (response.status === 403) throw new PracticeError('subscription_required');
+    if (response.status === 429) throw new PracticeError(code === 'daily_limit' ? 'daily_limit' : 'rate_limited');
+    if (response.status === 503) throw new PracticeError('not_configured');
+    if (code === 'too_long') throw new PracticeError('too_long');
+    throw new PracticeError('failed');
+  }
+
+  const data = (await response.json()) as Partial<PracticeResponse>;
+  if (typeof data.reply !== 'string' || !data.reply) throw new PracticeError('failed');
+  return {
+    reply: data.reply,
+    correction: data.correction,
+    remaining: typeof data.remaining === 'number' ? data.remaining : undefined,
+  };
+}

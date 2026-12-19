@@ -27,7 +27,8 @@
     "goals": "Reading goals",
     "login": "Sign in",
     "subscribe": "Subscription",
-    "vocabulary": "Vocabulary"
+    "vocabulary": "Vocabulary",
+    "practice": "Practice"
   },
   "home": {
     "eyebrow": "Adaptations · English · Finnish",
@@ -1037,5 +1038,85 @@
     "ctaButton": "Open the catalog",
     "notFound": "Article not found",
     "notFoundText": "This article does not exist or has moved."
+  },
+  "practice": {
+    "title": "Writing practice",
+    "eyebrow": "Chat with corrections",
+    "lead": "Chat in English or Finnish with an AI partner. Every message you send comes back corrected, with a short reason and a more natural way to say it.",
+    "levels": {
+      "A1": "Beginner",
+      "A2": "Elementary",
+      "B1": "Intermediate"
+    },
+    "setup": {
+      "language": "Language",
+      "level": "Your level",
+      "topic": "Topic",
+      "free": "Free chat",
+      "freeHint": "Talk about anything",
+      "book": "Talk about a book",
+      "bookHint": "Discuss the story and characters of a book from the catalogue.",
+      "noBooks": "No books in this language yet.",
+      "start": "Start the chat",
+      "how": "The partner writes first. Reply in your own words, mistakes are welcome."
+    },
+    "topics": {
+      "daily": "Everyday life",
+      "travel": "Travel",
+      "food": "Food & cooking",
+      "work": "Work & studies",
+      "hobbies": "Hobbies",
+      "films": "Films & series",
+      "shopping": "Shopping",
+      "health": "Health & mood",
+      "city": "My city",
+      "interview": "Job interview"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Send",
+      "newChat": "New chat",
+      "confirmNew": "Start over? This chat will be cleared.",
+      "cancel": "Cancel",
+      "thinking": "Writing…",
+      "hint": "Enter to send · Shift + Enter for a new line",
+      "tooLong": "Too long: up to {{max}} characters per message.",
+      "stats": "Messages: {{count}} · fixes: {{mistakes}}"
+    },
+    "correction": {
+      "perfect": "No mistakes, well done!",
+      "corrected": "Corrected",
+      "natural": "More natural:"
+    },
+    "errors": {
+      "auth_required": "Please sign in again.",
+      "subscription_required": "Writing practice comes with the subscription.",
+      "rate_limited": "Too many messages at once. Wait a moment and try again.",
+      "daily_limit": "You've reached today's limit. Come back tomorrow.",
+      "not_configured": "Practice isn't available yet.",
+      "too_long": "The message is too long.",
+      "failed": "Couldn't send. Check the connection and try again.",
+      "retry": "Try again"
+    },
+    "locked": {
+      "eyebrow": "With subscription",
+      "title": "Writing practice comes with the subscription",
+      "text": "Chat with an AI partner in English or Finnish and get every message corrected, explained and rephrased the way a native speaker would say it.",
+      "perks": {
+        "correct": "Corrections with a short reason in your language",
+        "topics": "Free chat or one of 10 everyday topics",
+        "books": "Discuss the books you're reading"
+      },
+      "cta": "See the subscription",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend.",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I went to the movies with a friend.",
+        "why1": "It's about last weekend, so the past form",
+        "why2": "We go to a place"
+      }
+    }
   }
 }

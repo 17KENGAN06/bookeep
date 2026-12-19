@@ -6,6 +6,7 @@ import { authEmailHookHandler } from './authEmailHook.js';
 import { contactHandler } from './contact.js';
 import { emailHealth } from './email.js';
 import { explainHandler } from './explain.js';
+import { practiceHandler } from './practice.js';
 
 const port = Number(process.env.PORT) || 4000;
 const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -54,6 +55,11 @@ app.get('/api/config', (_req, res) => {
 // Explains a selected word or phrase from a book, in simple English or Finnish.
 app.post('/api/explain', (req, res) => {
   void explainHandler(req, res);
+});
+
+// Writing practice chat with corrections (subscribers only; checked inside).
+app.post('/api/practice', (req, res) => {
+  void practiceHandler(req, res);
 });
 
 // Subscription: Stripe Checkout (with the free trial) and Stripe's billing portal.

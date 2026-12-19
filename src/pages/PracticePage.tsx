@@ -1,0 +1,584 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent, type SetStateAction } from 'react';
+import {
+  ArrowUp,
+  BookOpen,
+  Briefcase,
+  Building2,
+  Clapperboard,
+  Coffee,
+  HeartPulse,
+  MessageCircle,
+  Palette,
+  Plane,
+  RotateCcw,
+  ShoppingBag,
+  SquarePen,
+  UserRound,
+  UtensilsCrossed,
+  type LucideIcon,
+} from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Container } from '@/components/common/Container';
+import { DocumentTitle } from '@/components/common/DocumentTitle';
+import { CorrectionCard } from '@/components/practice/CorrectionCard';
+import { useAuth } from '@/hooks/useAuth';
+import { useBooks } from '@/hooks/useBooks';
+import {
+  PRACTICE_LEVELS,
+  PRACTICE_MAX_MESSAGE,
+  PRACTICE_TOPICS,
+  PracticeError,
+  sendPractice,
+  type PracticeCorrection,
+  type PracticeErrorCode,
+  type PracticeLevel,
+  type PracticeTopic,
+} from '@/services/practice';
+import type { Book, BookLanguage, UiLanguage } from '@/types/book';
+import { getLocalizedTitle } from '@/utils/bookCopy';
+import { coverUrl } from '@/utils/cover';
+import { cn } from '@/utils/cn';
+
+const TOPIC_ICONS: Record<(typeof PRACTICE_TOPICS)[number], LucideIcon> = {
+  daily: Coffee,
+  travel: Plane,
+  food: UtensilsCrossed,
+  work: Briefcase,
+  hobbies: Palette,
+  films: Clapperboard,
+  shopping: ShoppingBag,
+  health: HeartPulse,
+  city: Building2,
+  interview: UserRound,
+};
+
+type ChatMessage = {
+  id: string;
+  role: 'user' | 'ai';
+  text: string;
+  correction?: PracticeCorrection;
+  /** The send failed: the message can be sent again. */
+  failed?: PracticeErrorCode;
+};
+
+type Session = {
+  language: BookLanguage;
+  level: PracticeLevel;
+  topic: PracticeTopic;
+  book?: { slug: string; title: string; description: string; label: string };
+  messages: ChatMessage[];
+};
+
+type Setup = Pick<Session, 'language' | 'level' | 'topic'> & { bookSlug: string | null };
+
+const MAX_STORED = 80;
+const HISTORY_TURNS = 16;
+
+function storageKey(userId: string | undefined) {
+  return `bookeep_practice_v1:${userId ?? 'local'}`;
+}
+
+function loadJson<T>(key: string): T | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : null;
+  } catch {
+    return null;
+  }
+}
+
+function newId() {
+  return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+}
+
+export function PracticePage() {
+  const { t, i18n } = useTranslation();
+  const { user } = useAuth();
+  const ui = (i18n.resolvedLanguage ?? 'en') as UiLanguage;
+  const key = storageKey(user?.id);
+  const [session, setSession] = useState<Session | null>(() => loadJson<Session>(key));
+  const [setup, setSetup] = useState<Setup>(
+    () =>
+      loadJson<Setup>('bookeep_practice_setup') ?? {
+        language: 'en',
+        level: 'A2',
+        topic: 'free',
+        bookSlug: null,
+      },
+  );
+
+  useEffect(() => {
+    setSession(loadJson<Session>(key));
+  }, [key]);
+
+  useEffect(() => {
+    try {
+      if (session) localStorage.setItem(key, JSON.stringify({ ...session, messages: session.messages.slice(-MAX_STORED) }));
+      else localStorage.removeItem(key);
+    } catch {
+      /* storage full or blocked: the chat still works for this visit */
+    }
+  }, [key, session]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('bookeep_practice_setup', JSON.stringify(setup));
+    } catch {
+      /* ignore */
+    }
+  }, [setup]);
+
+  return (
+    <>
+      <DocumentTitle title={t('practice.title')} noindex />
+      {session ? (
+        <ChatView session={session} setSession={setSession} ui={ui} />
+      ) : (
+        <SetupView setup={setup} setSetup={setSetup} onStart={setSession} />
+      )}
+    </>
+  );
+}
+
+/* ── Setup ─────────────────────────────────────────────── */
+
+function SetupView({
+  setup,
+  setSetup,
+  onStart,
+}: {
+  setup: Setup;
+  setSetup: (next: Setup) => void;
+  onStart: (session: Session) => void;
+}) {
+  const { t, i18n } = useTranslation();
+  const { books, status } = useBooks();
+  const languageBooks = useMemo(() => books.filter((book) => book.language === setup.language), [books, setup.language]);
+  const chosenBook = setup.topic === 'book' ? languageBooks.find((book) => book.slug === setup.bookSlug) ?? null : null;
+  const canStart = setup.topic !== 'book' || Boolean(chosenBook);
+
+  const pick = (topic: PracticeTopic, bookSlug: string | null = null) => setSetup({ ...setup, topic, bookSlug });
+
+  const start = () => {
+    if (!canStart) return;
+    onStart({
+      language: setup.language,
+      level: setup.level,
+      topic: setup.topic,
+      book: chosenBook ? bookInfo(chosenBook, i18n.resolvedLanguage ?? 'en') : undefined,
+      messages: [],
+    });
+  };
+
+  return (
+    <Container className="max-w-5xl py-12 sm:py-16">
+      <p className="eyebrow">{t('practice.eyebrow')}</p>
+      <h1 className="display-title mt-4 !text-[clamp(2rem,4.5vw,3.25rem)]">{t('practice.title')}</h1>
+      <p className="lead mt-4 max-w-2xl">{t('practice.lead')}</p>
+
+      <div className="feature-panel mt-10 space-y-8 px-5 py-6 sm:px-8 sm:py-8">
+        <div className="flex flex-wrap gap-x-10 gap-y-6">
+          <fieldset>
+            <legend className="practice-label mb-2.5">{t('practice.setup.language')}</legend>
+            <div className="seg" role="radiogroup" aria-label={t('practice.setup.language')}>
+              {(['en', 'fi'] as const).map((language) => (
+                <button
+                  key={language}
+                  type="button"
+                  role="radio"
+                  aria-checked={setup.language === language}
+                  className="seg-item"
+                  onClick={() => setSetup({ ...setup, language, bookSlug: null, topic: setup.topic === 'book' ? 'free' : setup.topic })}
+                >
+                  {language === 'en' ? 'English' : 'Suomi'}
+                </button>
+              ))}
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend className="practice-label mb-2.5">{t('practice.setup.level')}</legend>
+            <div className="seg" role="radiogroup" aria-label={t('practice.setup.level')}>
+              {PRACTICE_LEVELS.map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  role="radio"
+                  aria-checked={setup.level === level}
+                  className="seg-item !px-3.5"
+                  onClick={() => setSetup({ ...setup, level })}
+                >
+                  {level} <span className="ml-1 hidden font-medium text-faint sm:inline">{t(`practice.levels.${level}`)}</span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        </div>
+
+        <div>
+          <p className="practice-label mb-3">{t('practice.setup.topic')}</p>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+            <TopicTile
+              icon={MessageCircle}
+              label={t('practice.setup.free')}
+              hint={t('practice.setup.freeHint')}
+              active={setup.topic === 'free'}
+              onClick={() => pick('free')}
+              wide
+            />
+            {PRACTICE_TOPICS.map((topic) => (
+              <TopicTile
+                key={topic}
+                icon={TOPIC_ICONS[topic]}
+                label={t(`practice.topics.${topic}`)}
+                active={setup.topic === topic}
+                onClick={() => pick(topic)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <p className="practice-label flex items-center gap-2">
+            <BookOpen className="h-3.5 w-3.5 text-accent" aria-hidden />
+            {t('practice.setup.book')}
+          </p>
+          <p className="mt-1 text-sm text-muted">{t('practice.setup.bookHint')}</p>
+          {status === 'loading' && !languageBooks.length ? (
+            <div className="mt-3 h-24 animate-pulse rounded-card bg-surface-2/60" />
+          ) : languageBooks.length ? (
+            <div className="mt-3 flex gap-2.5 overflow-x-auto pb-1" data-lenis-prevent>
+              {languageBooks.map((book) => (
+                <button
+                  key={book.id}
+                  type="button"
+                  aria-pressed={setup.topic === 'book' && setup.bookSlug === book.slug}
+                  onClick={() => pick('book', book.slug)}
+                  className="practice-book focus-ring"
+                >
+                  {book.cover_path || book.thumbnail_path ? (
+                    <img src={coverUrl(book, 160) ?? undefined} alt="" loading="lazy" className="practice-book-cover" />
+                  ) : (
+                    <span className="practice-book-cover grid place-items-center">
+                      <BookOpen className="h-5 w-5 text-faint" aria-hidden />
+                    </span>
+                  )}
+                  <span className="line-clamp-2 text-left text-[0.8125rem] font-semibold leading-snug text-ink">
+                    {getLocalizedTitle(book, i18n.resolvedLanguage ?? 'en')}
+                  </span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <p className="mt-3 text-sm text-faint">{t('practice.setup.noBooks')}</p>
+          )}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-4 border-t border-line pt-6">
+          <button type="button" className="btn btn-primary btn-lg" onClick={start} disabled={!canStart}>
+            {t('practice.setup.start')}
+          </button>
+          <p className="text-sm text-muted">{t('practice.setup.how')}</p>
+        </div>
+      </div>
+    </Container>
+  );
+}
+
+function bookInfo(book: Book, uiLanguage: string) {
+  const title = (book.language === 'fi' ? book.title_fi : book.title_en)?.trim() || book.title_original;
+  const description = ((book.language === 'fi' ? book.description_fi : book.description_en) ?? book.description_en ?? '').trim();
+  return { slug: book.slug, title, description: description.slice(0, 900), label: getLocalizedTitle(book, uiLanguage) };
+}
+
+function TopicTile({
+  icon: Icon,
+  label,
+  hint,
+  active,
+  onClick,
+  wide,
+}: {
+  icon: LucideIcon;
+  label: string;
+  hint?: string;
+  active: boolean;
+  onClick: () => void;
+  wide?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn('practice-topic focus-ring', wide && 'col-span-2 sm:col-span-1')}
+    >
+      <Icon className="h-4 w-4 shrink-0 text-accent" aria-hidden />
+      <span className="min-w-0">
+        <span className="block truncate">{label}</span>
+        {hint ? <span className="block truncate text-xs font-medium text-faint">{hint}</span> : null}
+      </span>
+    </button>
+  );
+}
+
+/* ── Chat ──────────────────────────────────────────────── */
+
+function ChatView({
+  session,
+  setSession,
+  ui,
+}: {
+  session: Session;
+  setSession: Dispatch<SetStateAction<Session | null>>;
+  ui: UiLanguage;
+}) {
+  const { t } = useTranslation();
+  const [draft, setDraft] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [openError, setOpenError] = useState<PracticeErrorCode | null>(null);
+  const [confirmNew, setConfirmNew] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const aborter = useRef<AbortController | null>(null);
+
+  const topicLabel =
+    session.topic === 'book' && session.book
+      ? session.book.label
+      : session.topic === 'free'
+        ? t('practice.setup.free')
+        : t(`practice.topics.${session.topic}`);
+
+  const request = useCallback(
+    (history: ChatMessage[], message: string) => {
+      aborter.current?.abort();
+      const controller = new AbortController();
+      aborter.current = controller;
+      return sendPractice(
+        {
+          language: session.language,
+          ui,
+          level: session.level,
+          topic: session.topic,
+          bookTitle: session.book?.title,
+          bookDescription: session.book?.description,
+          history: history
+            .filter((item) => !item.failed)
+            .slice(-HISTORY_TURNS)
+            .map((item) => ({ role: item.role, text: item.text })),
+          message,
+        },
+        controller.signal,
+      );
+    },
+    [session.language, session.level, session.topic, session.book, ui],
+  );
+
+  // A new chat: the partner writes first.
+  const opened = useRef(false);
+  const open = useCallback(async () => {
+    setBusy(true);
+    setOpenError(null);
+    try {
+      const result = await request([], '');
+      setSession((current) =>
+        current ? { ...current, messages: [{ id: newId(), role: 'ai', text: result.reply }] } : current,
+      );
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      setOpenError(error instanceof PracticeError ? error.code : 'failed');
+    } finally {
+      setBusy(false);
+    }
+  }, [request, setSession]);
+
+  useEffect(() => {
+    if (opened.current || session.messages.length) return;
+    opened.current = true;
+    void open();
+  }, [open, session.messages.length]);
+
+  useEffect(() => () => aborter.current?.abort(), []);
+
+  // Keep the newest message in view.
+  useEffect(() => {
+    const element = scroller.current;
+    if (element) element.scrollTo({ top: element.scrollHeight, behavior: 'smooth' });
+  }, [session.messages, busy]);
+
+  const send = async (text: string, retryId?: string) => {
+    const message = text.trim();
+    if (!message || busy) return;
+    const id = retryId ?? newId();
+    const before = session.messages.filter((item) => item.id !== id);
+    setSession({ ...session, messages: [...before, { id, role: 'user', text: message }] });
+    if (!retryId) setDraft('');
+    setBusy(true);
+    try {
+      const result = await request(before, message);
+      setSession((current) =>
+        current
+          ? {
+              ...current,
+              messages: [
+                ...current.messages.map((item) => (item.id === id ? { ...item, correction: result.correction, failed: undefined } : item)),
+                { id: newId(), role: 'ai', text: result.reply },
+              ],
+            }
+          : current,
+      );
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return;
+      const code = error instanceof PracticeError ? error.code : 'failed';
+      setSession((current) =>
+        current ? { ...current, messages: current.messages.map((item) => (item.id === id ? { ...item, failed: code } : item)) } : current,
+      );
+    } finally {
+      setBusy(false);
+      input.current?.focus();
+    }
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void send(draft);
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      void send(draft);
+    }
+  };
+
+  // Grow the box with the text, up to a few lines.
+  useEffect(() => {
+    const element = input.current;
+    if (!element) return;
+    element.style.height = 'auto';
+    element.style.height = `${Math.min(element.scrollHeight, 160)}px`;
+  }, [draft]);
+
+  const restart = () => {
+    aborter.current?.abort();
+    setSession(null);
+  };
+
+  const tooLong = draft.length > PRACTICE_MAX_MESSAGE;
+  const mistakesTotal = session.messages.reduce((sum, item) => sum + (item.correction?.mistakes.length ?? 0), 0);
+  const userCount = session.messages.filter((item) => item.role === 'user' && item.correction).length;
+
+  return (
+    <Container className="max-w-3xl py-4 sm:py-8">
+      <div className="practice-shell">
+        <header className="practice-head">
+          <div className="min-w-0">
+            <p className="truncate text-[0.9375rem] font-semibold text-ink">{topicLabel}</p>
+            <p className="mt-0.5 flex items-center gap-1.5 text-xs text-muted">
+              <span className="pill">{session.language === 'en' ? 'English' : 'Suomi'}</span>
+              <span className="pill pill-accent">{session.level}</span>
+              {userCount ? (
+                <span className="ml-1 hidden sm:inline">{t('practice.chat.stats', { count: userCount, mistakes: mistakesTotal })}</span>
+              ) : null}
+            </p>
+          </div>
+          {confirmNew ? (
+            <div className="flex shrink-0 items-center gap-1.5">
+              <span className="hidden text-xs text-muted sm:inline">{t('practice.chat.confirmNew')}</span>
+              <button type="button" className="btn btn-sm btn-primary" onClick={restart}>
+                {t('practice.chat.newChat')}
+              </button>
+              <button type="button" className="btn btn-sm btn-ghost" onClick={() => setConfirmNew(false)}>
+                {t('practice.chat.cancel')}
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              className="btn btn-sm btn-secondary shrink-0"
+              onClick={() => (session.messages.some((item) => item.role === 'user') ? setConfirmNew(true) : restart())}
+            >
+              <SquarePen className="h-4 w-4" aria-hidden />
+              {t('practice.chat.newChat')}
+            </button>
+          )}
+        </header>
+
+        <div ref={scroller} className="practice-scroll" data-lenis-prevent aria-live="polite">
+          {session.messages.map((item) =>
+            item.role === 'ai' ? (
+              <div key={item.id} className="practice-bubble practice-bubble--ai">
+                {item.text}
+              </div>
+            ) : (
+              <div key={item.id} className="practice-turn">
+                <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>{item.text}</div>
+                {item.correction ? <CorrectionCard original={item.text} correction={item.correction} /> : null}
+                {item.failed ? (
+                  <p className="practice-error">
+                    {t(`practice.errors.${item.failed}`)}
+                    {item.failed !== 'subscription_required' && item.failed !== 'daily_limit' ? (
+                      <button type="button" className="text-link ml-2 inline-flex items-center gap-1" onClick={() => void send(item.text, item.id)} disabled={busy}>
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                        {t('practice.errors.retry')}
+                      </button>
+                    ) : null}
+                  </p>
+                ) : null}
+              </div>
+            ),
+          )}
+          {busy ? (
+            <div className="practice-bubble practice-bubble--ai practice-typing" aria-label={t('practice.chat.thinking')}>
+              <span />
+              <span />
+              <span />
+            </div>
+          ) : null}
+          {openError ? (
+            <p className="practice-error self-start">
+              {t(`practice.errors.${openError}`)}
+              <button type="button" className="text-link ml-2 inline-flex items-center gap-1" onClick={() => void open()}>
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                {t('practice.errors.retry')}
+              </button>
+            </p>
+          ) : null}
+        </div>
+
+        <form className="practice-composer" onSubmit={submit}>
+          <label htmlFor="practice-input" className="sr-only">
+            {t('practice.chat.send')}
+          </label>
+          <textarea
+            id="practice-input"
+            ref={input}
+            rows={1}
+            value={draft}
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onKeyDown}
+            placeholder={t(session.language === 'en' ? 'practice.chat.placeholderEn' : 'practice.chat.placeholderFi')}
+            className="practice-input"
+            lang={session.language}
+            spellCheck={false}
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="sentences"
+            data-lenis-prevent
+          />
+          <button
+            type="submit"
+            className="practice-send focus-ring"
+            disabled={busy || !draft.trim() || tooLong || !session.messages.length}
+            aria-label={t('practice.chat.send')}
+          >
+            <ArrowUp className="h-5 w-5" aria-hidden />
+          </button>
+        </form>
+        <p className={cn('practice-hint', tooLong && 'text-danger')}>
+          {tooLong ? t('practice.chat.tooLong', { max: PRACTICE_MAX_MESSAGE }) : t('practice.chat.hint')}
+        </p>
+      </div>
+    </Container>
+  );
+}

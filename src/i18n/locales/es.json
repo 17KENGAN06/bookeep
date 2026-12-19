@@ -27,7 +27,8 @@
     "goals": "Metas de lectura",
     "login": "Iniciar sesión",
     "subscribe": "Suscripción",
-    "vocabulary": "Vocabulario"
+    "vocabulary": "Vocabulario",
+    "practice": "Práctica"
   },
   "home": {
     "eyebrow": "Adaptaciones · Inglés · Finés",
@@ -987,5 +988,85 @@
     "ctaButton": "Abrir el catálogo",
     "notFound": "Artículo no encontrado",
     "notFoundText": "Este artículo no existe o se ha movido."
+  },
+  "practice": {
+    "title": "Práctica de escritura",
+    "eyebrow": "Chat con correcciones",
+    "lead": "Chatea en inglés o finés con un compañero de IA. Cada mensaje vuelve corregido, con una breve explicación y una forma más natural de decirlo.",
+    "levels": {
+      "A1": "Principiante",
+      "A2": "Básico",
+      "B1": "Intermedio"
+    },
+    "setup": {
+      "language": "Idioma",
+      "level": "Tu nivel",
+      "topic": "Tema",
+      "free": "Chat libre",
+      "freeHint": "Hablar de cualquier cosa",
+      "book": "Hablar de un libro",
+      "bookHint": "Comenta la trama y los personajes de un libro del catálogo.",
+      "noBooks": "Todavía no hay libros en este idioma.",
+      "start": "Empezar el chat",
+      "how": "El compañero escribe primero. Responde con tus palabras, los errores son bienvenidos."
+    },
+    "topics": {
+      "daily": "Vida diaria",
+      "travel": "Viajes",
+      "food": "Comida y cocina",
+      "work": "Trabajo y estudios",
+      "hobbies": "Aficiones",
+      "films": "Películas y series",
+      "shopping": "Compras",
+      "health": "Salud y ánimo",
+      "city": "Mi ciudad",
+      "interview": "Entrevista de trabajo"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Enviar",
+      "newChat": "Nuevo chat",
+      "confirmNew": "¿Empezar de nuevo? Este chat se borrará.",
+      "cancel": "Cancelar",
+      "thinking": "Escribiendo…",
+      "hint": "Intro para enviar · Mayús + Intro para nueva línea",
+      "tooLong": "Demasiado largo: hasta {{max}} caracteres por mensaje.",
+      "stats": "Mensajes: {{count}} · correcciones: {{mistakes}}"
+    },
+    "correction": {
+      "perfect": "¡Sin errores, muy bien!",
+      "corrected": "Corregido",
+      "natural": "Más natural:"
+    },
+    "errors": {
+      "auth_required": "Vuelve a iniciar sesión.",
+      "subscription_required": "La práctica de escritura está incluida en la suscripción.",
+      "rate_limited": "Demasiados mensajes seguidos. Espera un momento y vuelve a intentarlo.",
+      "daily_limit": "Has llegado al límite de hoy. Vuelve mañana.",
+      "not_configured": "La práctica aún no está disponible.",
+      "too_long": "El mensaje es demasiado largo.",
+      "failed": "No se pudo enviar. Revisa la conexión y vuelve a intentarlo.",
+      "retry": "Reintentar"
+    },
+    "locked": {
+      "eyebrow": "Con suscripción",
+      "title": "La práctica de escritura está incluida en la suscripción",
+      "text": "Chatea con un compañero de IA en inglés o finés: corrige cada mensaje, explica los errores y te muestra cómo lo diría un nativo.",
+      "perks": {
+        "correct": "Correcciones con una breve explicación en tu idioma",
+        "topics": "Chat libre o uno de 10 temas cotidianos",
+        "books": "Conversaciones sobre los libros que lees"
+      },
+      "cta": "Ver la suscripción",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend.",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I went to the movies with a friend.",
+        "why1": "Hablamos del fin de semana pasado, así que pasado",
+        "why2": "Se va «to» un lugar"
+      }
+    }
   }
 }

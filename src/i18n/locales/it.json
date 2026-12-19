@@ -27,7 +27,8 @@
     "goals": "Obiettivi di lettura",
     "login": "Accedi",
     "subscribe": "Abbonamento",
-    "vocabulary": "Vocabolario"
+    "vocabulary": "Vocabolario",
+    "practice": "Pratica"
   },
   "home": {
     "eyebrow": "Adattamenti · Inglese · Finlandese",
@@ -987,5 +988,85 @@
     "ctaButton": "Apri il catalogo",
     "notFound": "Articolo non trovato",
     "notFoundText": "Questo articolo non esiste o è stato spostato."
+  },
+  "practice": {
+    "title": "Pratica di scrittura",
+    "eyebrow": "Chat con correzioni",
+    "lead": "Chatta in inglese o in finlandese con un partner IA. Ogni messaggio torna corretto, con una breve spiegazione e una forma più naturale.",
+    "levels": {
+      "A1": "Principiante",
+      "A2": "Elementare",
+      "B1": "Intermedio"
+    },
+    "setup": {
+      "language": "Lingua",
+      "level": "Il tuo livello",
+      "topic": "Argomento",
+      "free": "Chat libera",
+      "freeHint": "Parlare di tutto",
+      "book": "Parla di un libro",
+      "bookHint": "Discuti trama e personaggi di un libro del catalogo.",
+      "noBooks": "Ancora nessun libro in questa lingua.",
+      "start": "Inizia la chat",
+      "how": "Il partner scrive per primo. Rispondi con parole tue, gli errori sono benvenuti."
+    },
+    "topics": {
+      "daily": "Vita quotidiana",
+      "travel": "Viaggi",
+      "food": "Cibo e cucina",
+      "work": "Lavoro e studio",
+      "hobbies": "Hobby",
+      "films": "Film e serie",
+      "shopping": "Shopping",
+      "health": "Salute e umore",
+      "city": "La mia città",
+      "interview": "Colloquio di lavoro"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Invia",
+      "newChat": "Nuova chat",
+      "confirmNew": "Ricominciare? Questa chat verrà cancellata.",
+      "cancel": "Annulla",
+      "thinking": "Sta scrivendo…",
+      "hint": "Invio per inviare · Maiusc + Invio per andare a capo",
+      "tooLong": "Troppo lungo: massimo {{max}} caratteri per messaggio.",
+      "stats": "Messaggi: {{count}} · correzioni: {{mistakes}}"
+    },
+    "correction": {
+      "perfect": "Nessun errore, bravo!",
+      "corrected": "Corretto",
+      "natural": "Più naturale:"
+    },
+    "errors": {
+      "auth_required": "Accedi di nuovo.",
+      "subscription_required": "La pratica di scrittura è inclusa nell'abbonamento.",
+      "rate_limited": "Troppi messaggi insieme. Aspetta un momento e riprova.",
+      "daily_limit": "Hai raggiunto il limite di oggi. Torna domani.",
+      "not_configured": "La pratica non è ancora disponibile.",
+      "too_long": "Il messaggio è troppo lungo.",
+      "failed": "Invio non riuscito. Controlla la connessione e riprova.",
+      "retry": "Riprova"
+    },
+    "locked": {
+      "eyebrow": "Con abbonamento",
+      "title": "La pratica di scrittura è inclusa nell'abbonamento",
+      "text": "Chatta con un partner IA in inglese o in finlandese: ogni messaggio viene corretto, spiegato e riformulato come lo direbbe un madrelingua.",
+      "perks": {
+        "correct": "Correzioni con una breve spiegazione nella tua lingua",
+        "topics": "Chat libera o uno dei 10 temi quotidiani",
+        "books": "Discussioni sui libri che stai leggendo"
+      },
+      "cta": "Vedi l'abbonamento",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend.",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I went to the movies with a friend.",
+        "why1": "Si parla dello scorso weekend, quindi passato",
+        "why2": "Si va «to» un luogo"
+      }
+    }
   }
 }
