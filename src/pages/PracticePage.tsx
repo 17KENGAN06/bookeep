@@ -89,6 +89,8 @@ type ChatMessage = {
   failed?: PracticeErrorCode;
   /** Said during a voice call (no correction for these). */
   voice?: boolean;
+  /** A1–A2: the partner's line in the site language, shown under it. */
+  translation?: string;
 };
 
 type Session = {
@@ -502,7 +504,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
           current && !current.messages.length
             ? {
                 ...current,
-                messages: [{ id: newId(), role: 'ai', text: result.reply }],
+                messages: [{ id: newId(), role: 'ai', text: result.reply, translation: result.replyTranslation }],
               }
             : current,
         );
@@ -562,7 +564,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                       }
                     : item,
                 ),
-                { id: newId(), role: 'ai', text: result.reply },
+                { id: newId(), role: 'ai', text: result.reply, translation: result.replyTranslation },
               ],
             }
           : current,
@@ -636,7 +638,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   );
 
   const addVoiceTurn = useCallback(
-    (said: string, reply: string, better: string) => {
+    (said: string, reply: string, better: string, translation?: string) => {
       setSession((current) =>
         current
           ? {
@@ -658,7 +660,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                       }
                     : undefined,
                 },
-                { id: newId(), role: 'ai', text: reply, voice: true },
+                { id: newId(), role: 'ai', text: reply, voice: true, translation },
               ],
             }
           : current,
@@ -667,7 +669,8 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
     [setSession],
   );
 
-  const lastAiLine = [...session.messages].reverse().find((item) => item.role === 'ai')?.text ?? null;
+  const lastAi = [...session.messages].reverse().find((item) => item.role === 'ai');
+  const lastAiLine = lastAi?.text ?? null;
 
   const restart = () => {
     aborter.current?.abort();
@@ -686,6 +689,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             language={session.language}
             title={topicLabel}
             firstLine={lastAiLine}
+            firstTranslation={lastAi?.translation}
             getHistory={callHistory}
             ask={askVoice}
             onTurn={addVoiceTurn}
@@ -793,7 +797,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
         <div ref={scroller} className="practice-scroll" data-lenis-prevent aria-live="polite">
           {session.messages.map((item) =>
             item.role === 'ai' ? (
-              <AiLine key={item.id} text={item.text} language={session.language} />
+              <AiLine key={item.id} text={item.text} language={session.language} translation={item.translation} />
             ) : (
               <div key={item.id} className="practice-turn">
                 <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>
@@ -910,8 +914,8 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
 }
 
 /** A partner message with read-aloud and translate-on-tap. */
-function AiLine({ text, language }: { text: string; language: BookLanguage }) {
-  const line = useLineTranslation(text, language);
+function AiLine({ text, language, translation }: { text: string; language: BookLanguage; translation?: string }) {
+  const line = useLineTranslation(text, language, translation);
   return (
     <div className="practice-ai-row">
       <div className="practice-bubble practice-bubble--ai">

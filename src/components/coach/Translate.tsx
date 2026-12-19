@@ -9,11 +9,12 @@ import { cn } from '@/utils/cn';
  * Translation on demand into the site language: nothing is requested until the learner taps,
  * and a line translated once is remembered.
  */
-export function useLineTranslation(text: string, language: BookLanguage) {
+export function useLineTranslation(text: string, language: BookLanguage, given?: string) {
   const { i18n } = useTranslation();
   const ui = (i18n.resolvedLanguage ?? 'en') as UiLanguage;
-  const [open, setOpen] = useState(false);
-  const [translation, setTranslation] = useState<string | null>(null);
+  // A translation that came with the line (beginners) is shown straight away.
+  const [open, setOpen] = useState(Boolean(given));
+  const [translation, setTranslation] = useState<string | null>(given ?? null);
   const [state, setState] = useState<'idle' | 'loading' | 'error'>('idle');
   // Translating into the language being learned makes no sense: no button then.
   const available = ui !== language && Boolean(text.trim());

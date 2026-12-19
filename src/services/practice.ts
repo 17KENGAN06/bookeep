@@ -43,7 +43,7 @@ export type PracticeCorrection = {
 export const UPPER_LEVEL: Record<PracticeLevel, string> = { A1: 'A2', A2: 'B1', B1: 'B2' };
 
 /** Levels the "say it better" suggestions can be written at. */
-export const SUGGEST_LEVELS = ['A2', 'B1', 'B2', 'C1'] as const;
+export const SUGGEST_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'] as const;
 export type SuggestLevel = (typeof SUGGEST_LEVELS)[number];
 
 export type PracticeTurn = { role: 'user' | 'ai'; text: string };
@@ -75,6 +75,8 @@ export type PracticeResponse = {
   /** Voice call: the learner's words as heard from the audio, mistakes kept. */
   heard?: string;
   correction?: PracticeCorrection;
+  /** A1–A2: the partner's line in the site language. */
+  replyTranslation?: string;
   remaining?: number;
 };
 
@@ -137,6 +139,7 @@ export async function sendPractice(request: PracticeRequest, signal?: AbortSigna
     better: typeof data.better === 'string' ? data.better : undefined,
     heard: typeof data.heard === 'string' ? data.heard : undefined,
     correction: data.correction,
+    replyTranslation: typeof data.replyTranslation === 'string' && data.replyTranslation ? data.replyTranslation : undefined,
     remaining: typeof data.remaining === 'number' ? data.remaining : undefined,
   };
 }

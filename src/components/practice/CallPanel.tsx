@@ -87,6 +87,7 @@ export function CallPanel({
   language,
   title,
   firstLine,
+  firstTranslation,
   getHistory,
   ask,
   onTurn,
@@ -101,15 +102,18 @@ export function CallPanel({
   title: string;
   /** The partner's last message, read aloud when the call starts. */
   firstLine: string | null;
+  /** A1–A2: the first line in the site language. */
+  firstTranslation?: string;
   getHistory: () => PracticeTurn[];
   ask: (history: PracticeTurn[], message: string, signal: AbortSignal, audio?: string) => Promise<PracticeResponse>;
-  onTurn: (said: string, reply: string, better: string) => void;
+  onTurn: (said: string, reply: string, better: string, translation?: string) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const [status, setStatusState] = useState<Status>('thinking');
   const [heard, setHeard] = useState('');
   const [partner, setPartner] = useState(firstLine ?? '');
+  const [partnerTranslation, setPartnerTranslation] = useState(firstTranslation ?? '');
   const [tips, setTips] = useState<Tip[]>([]);
   const [error, setError] = useState<PracticeErrorCode | 'mic_denied' | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => voicesFor(language));
@@ -293,7 +297,8 @@ export function CallPanel({
           tipId.current += 1;
           const tip = { id: tipId.current, said, better };
           setTips((list) => [tip, ...list].slice(0, TIPS_KEPT));
-          onTurnRef.current(said, result.reply, better);
+          onTurnRef.current(said, result.reply, better, result.replyTranslation);
+          setPartnerTranslation(result.replyTranslation ?? '');
           say(result.reply);
         })
         .catch((reason: unknown) => {
@@ -610,6 +615,7 @@ export function CallPanel({
 
       <div className="practice-call-captions">
         {partner ? <p className="practice-call-partner">{partner}</p> : null}
+        {partner && partnerTranslation ? <p className="practice-call-translation">{partnerTranslation}</p> : null}
         {heard && (status === 'listening' || status === 'thinking') ? <p className="practice-call-you">{heard}</p> : null}
         {heard && status === 'listening' ? (
           <button type="button" className="btn btn-sm btn-secondary mx-auto" onClick={commit}>

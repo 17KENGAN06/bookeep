@@ -490,6 +490,21 @@ export async function practiceHandler(req: Request, res: Response) {
   // Weak spots steer the talk; a drill dialog uses the one type it was opened for.
   const focus = opening ? [] : drillFocus ? [drillFocus] : await weakSpots(user.id, language).catch(() => [] as string[]);
 
+  // Beginners (A1–A2) get each partner line translated into the site language in the same answer.
+  const withTranslation = (level === 'A1' || level === 'A2') && (ui as string) !== language;
+  const baseSchema = (opening ? OPENER_SCHEMA : voice ? VOICE_SCHEMA : REPLY_SCHEMA) as { properties: Record<string, unknown> };
+  const schema = withTranslation
+    ? { ...baseSchema, properties: { ...baseSchema.properties, replyTranslation: { type: 'string' } } }
+    : baseSchema;
+  const basePrompt = opening
+    ? openerPrompt(language, level, topic, title, description, drillFocus)
+    : voice
+      ? voicePrompt(language, level, target, topic, title, description, focus, Boolean(drillFocus))
+      : systemPrompt(language, ui, level, target, topic, title, description, focus, Boolean(drillFocus));
+  const translationNote = withTranslation
+    ? `\nAlso return "replyTranslation": your "reply" translated into natural, simple ${LANGUAGE_NAME[ui]}, so a beginner understands the question.`
+    : '';
+
   try {
     const request = {
       model: MODEL,
@@ -498,13 +513,9 @@ export async function practiceHandler(req: Request, res: Response) {
         ? 'Start the conversation.'
         : contents(voice ? history.slice(-10) : history, message, audio),
       config: {
-        systemInstruction: opening
-          ? openerPrompt(language, level, topic, title, description, drillFocus)
-          : voice
-            ? voicePrompt(language, level, target, topic, title, description, focus, Boolean(drillFocus))
-            : systemPrompt(language, ui, level, target, topic, title, description, focus, Boolean(drillFocus)),
+        systemInstruction: basePrompt + translationNote,
         responseMimeType: 'application/json',
-        responseJsonSchema: opening ? OPENER_SCHEMA : voice ? VOICE_SCHEMA : REPLY_SCHEMA,
+        responseJsonSchema: schema,
         maxOutputTokens: voice || opening ? 512 : 2048,
         thinkingConfig: { thinkingLevel: voice ? ThinkingLevel.MINIMAL : ThinkingLevel.LOW },
       },
@@ -554,6 +565,7 @@ export async function practiceHandler(req: Request, res: Response) {
       reply,
       ...(correction ? { correction } : {}),
       ...(voice ? voiceExtras(data, message) : {}),
+      ...(withTranslation && str(data.replyTranslation, 2000) ? { replyTranslation: str(data.replyTranslation, 2000) } : {}),
       ...(used !== null ? { remaining: Math.max(0, DAILY_LIMIT - used) } : {}),
     });
   } catch (error) {

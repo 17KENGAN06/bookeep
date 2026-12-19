@@ -4253,3 +4253,9 @@
     margin-top: 1.25rem;
   }
 }
+.practice-call-translation {
+  margin-top: -0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--app-muted);
+}
