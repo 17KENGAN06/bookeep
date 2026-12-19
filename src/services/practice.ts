@@ -54,6 +54,8 @@ export type PracticeRequest = {
   history: PracticeTurn[];
   /** Empty string: the AI writes the first message. */
   message: string;
+  /** "voice": call mode, a short spoken reply and no correction (cheaper). */
+  mode?: 'voice';
 };
 
 export type PracticeResponse = {

@@ -91,6 +91,41 @@ export function speak(text: string, rate = 0.95) {
   synth.speak(utterance);
 }
 
+/**
+ * Reads text aloud in a given language and reports when it is done (also on error, and after a
+ * safety timeout: some browsers forget to fire "end"). Returns a function that stops it.
+ */
+export function speakText(text: string, language: BookLanguage, onEnd: () => void, rate = 0.97) {
+  if (!canSpeak()) {
+    onEnd();
+    return () => undefined;
+  }
+  const synth = window.speechSynthesis;
+  synth.cancel();
+  let done = false;
+  const finish = () => {
+    if (done) return;
+    done = true;
+    window.clearTimeout(timer);
+    onEnd();
+  };
+  const utterance = new SpeechSynthesisUtterance(text);
+  utterance.lang = VOICE_LANG[language];
+  utterance.rate = rate;
+  const voice = voiceFor(language);
+  if (voice) utterance.voice = voice;
+  utterance.onend = finish;
+  utterance.onerror = finish;
+  const words = text.split(/\s+/).length;
+  const timer = window.setTimeout(finish, 4000 + words * 600);
+  synth.speak(utterance);
+  return () => {
+    done = true;
+    window.clearTimeout(timer);
+    synth.cancel();
+  };
+}
+
 export function SpeakButton({ text, className, size = 'sm' }: { text: string; className?: string; size?: 'sm' | 'md' }) {
   const { t } = useTranslation();
   if (!canSpeak()) return null;

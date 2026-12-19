@@ -3651,3 +3651,144 @@
     font-size: 0.8125rem;
   }
 }
+
+/* Voice call overlay inside the practice chat */
+.practice-shell {
+  position: relative;
+}
+.practice-call {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding: 2rem 1.25rem 1.25rem;
+  text-align: center;
+  background:
+    radial-gradient(60% 45% at 50% 32%, color-mix(in oklab, var(--app-accent) 10%, transparent), transparent 70%),
+    var(--panel-fill, var(--app-bg-2));
+  background-color: var(--app-bg-2);
+  animation: practice-call-in 260ms var(--ease-lux, ease) both;
+}
+@keyframes practice-call-in {
+  from {
+    opacity: 0;
+  }
+}
+.practice-orb {
+  position: relative;
+  display: grid;
+  width: 9.5rem;
+  height: 9.5rem;
+  margin-top: 2.25rem;
+  place-items: center;
+  border-radius: 999px;
+}
+.practice-orb::before,
+.practice-orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--app-accent) 16%, transparent);
+  opacity: 0;
+}
+.practice-orb-core {
+  position: relative;
+  display: grid;
+  width: 6.5rem;
+  height: 6.5rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--app-on-accent);
+  background: var(--app-accent);
+  box-shadow: 0 0 40px color-mix(in oklab, var(--app-accent) 35%, transparent);
+  transition: transform 300ms var(--ease), background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.practice-orb.is-listening::before {
+  animation: practice-ring 1.6s infinite ease-out;
+}
+.practice-orb.is-listening::after {
+  animation: practice-ring 1.6s 0.8s infinite ease-out;
+}
+.practice-orb.is-speaking .practice-orb-core {
+  animation: practice-breathe 1.1s infinite ease-in-out;
+}
+.practice-orb.is-thinking .practice-orb-core {
+  animation: practice-breathe 2.2s infinite ease-in-out;
+  opacity: 0.75;
+}
+.practice-orb.is-paused .practice-orb-core,
+.practice-orb.is-error .practice-orb-core {
+  color: var(--app-ink);
+  background: var(--app-surface-2);
+  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+}
+@keyframes practice-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes practice-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+.practice-call-status {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.practice-call-captions {
+  display: flex;
+  width: 100%;
+  max-width: 32rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+.practice-call-partner {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--app-ink);
+}
+.practice-call-you {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--app-accent);
+}
+.practice-hangup {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.375rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--app-danger);
+  transition: filter var(--dur) var(--ease);
+}
+.practice-hangup:hover {
+  filter: brightness(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-orb::before,
+  .practice-orb::after,
+  .practice-orb-core {
+    animation: none !important;
+  }
+}

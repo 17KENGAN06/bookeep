@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // The Web Speech API is not in every TypeScript DOM lib yet: the small part used here.
 type RecognitionResult = { isFinal: boolean; 0: { transcript: string } };
 type RecognitionEvent = { resultIndex: number; results: ArrayLike<RecognitionResult> };
-type Recognition = {
+export type Recognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
@@ -16,7 +16,7 @@ type Recognition = {
 };
 type RecognitionCtor = new () => Recognition;
 
-function recognitionCtor(): RecognitionCtor | null {
+export function recognitionCtor(): RecognitionCtor | null {
   if (typeof window === 'undefined') return null;
   const scope = window as unknown as { SpeechRecognition?: RecognitionCtor; webkitSpeechRecognition?: RecognitionCtor };
   return scope.SpeechRecognition ?? scope.webkitSpeechRecognition ?? null;

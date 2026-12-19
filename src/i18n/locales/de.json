@@ -1082,6 +1082,22 @@
         "meaning2": "ins Kino gehen",
         "minor": "Kleinigkeiten: Punkt am Ende"
       }
+    },
+    "call": {
+      "title": "Sprachanruf",
+      "start": "Anrufen",
+      "talk": "Tippen zum Sprechen",
+      "pause": "Pause",
+      "end": "Auflegen",
+      "spoken": "Gesprochen",
+      "note": "Browserstimme. Während des Anrufs keine Korrekturen, das Gespräch bleibt im Chat.",
+      "status": {
+        "speaking": "Spricht… tippen zum Unterbrechen",
+        "listening": "Ich höre zu… sprich jetzt",
+        "thinking": "Denkt nach…",
+        "paused": "Pause. Tippe auf das Mikrofon zum Sprechen",
+        "error": "Etwas ist schiefgelaufen"
+      }
     }
   }
 }

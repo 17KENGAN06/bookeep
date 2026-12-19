@@ -1082,6 +1082,22 @@
         "meaning2": "andare a vedere un film",
         "minor": "Piccolezze: punto alla fine"
       }
+    },
+    "call": {
+      "title": "Chiamata vocale",
+      "start": "Chiama",
+      "talk": "Tocca per parlare",
+      "pause": "Pausa",
+      "end": "Termina",
+      "spoken": "Detto a voce",
+      "note": "Voce del browser. Nessuna correzione durante la chiamata, la conversazione resta nella chat.",
+      "status": {
+        "speaking": "Sta parlando… tocca per interrompere",
+        "listening": "Ti ascolto… parla",
+        "thinking": "Sta pensando…",
+        "paused": "In pausa. Tocca il microfono per parlare",
+        "error": "Qualcosa è andato storto"
+      }
     }
   }
 }

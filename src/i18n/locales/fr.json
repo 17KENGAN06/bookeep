@@ -1082,6 +1082,22 @@
         "meaning2": "aller voir un film",
         "minor": "Détails : point à la fin"
       }
+    },
+    "call": {
+      "title": "Appel vocal",
+      "start": "Appeler",
+      "talk": "Touche pour parler",
+      "pause": "Pause",
+      "end": "Raccrocher",
+      "spoken": "Dit à voix haute",
+      "note": "Voix du navigateur. Pas de corrections pendant l'appel, la conversation reste dans le chat.",
+      "status": {
+        "speaking": "Parle… touche pour interrompre",
+        "listening": "J'écoute… parle",
+        "thinking": "Réfléchit…",
+        "paused": "En pause. Touche le micro pour parler",
+        "error": "Un problème est survenu"
+      }
     }
   }
 }

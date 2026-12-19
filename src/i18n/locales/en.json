@@ -1132,6 +1132,22 @@
         "meaning2": "go to the cinema",
         "minor": "Small things: full stop at the end"
       }
+    },
+    "call": {
+      "title": "Voice call",
+      "start": "Call",
+      "talk": "Tap to talk",
+      "pause": "Pause listening",
+      "end": "End call",
+      "spoken": "Said by voice",
+      "note": "Browser voice. No corrections during the call; the conversation stays in the chat.",
+      "status": {
+        "speaking": "Speaking… tap to cut in",
+        "listening": "Listening… speak now",
+        "thinking": "Thinking…",
+        "paused": "Paused. Tap the mic to talk",
+        "error": "Something went wrong"
+      }
     }
   }
 }

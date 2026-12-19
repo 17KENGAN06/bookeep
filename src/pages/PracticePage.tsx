@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent, type SetStateAction } from 'react';
 import {
   ArrowUp,
+  Phone,
   Mic,
   Square,
   BookOpen,
@@ -22,6 +23,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
+import { CallPanel, canCall } from '@/components/practice/CallPanel';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
 import { SpeakButton } from '@/components/vocab/kit';
 import { useDictation } from '@/hooks/useDictation';
@@ -64,6 +66,8 @@ type ChatMessage = {
   correction?: PracticeCorrection;
   /** The send failed: the message can be sent again. */
   failed?: PracticeErrorCode;
+  /** Said during a voice call (no correction for these). */
+  voice?: boolean;
 };
 
 type Session = {
@@ -356,6 +360,10 @@ function ChatView({
   const [busy, setBusy] = useState(false);
   const [openError, setOpenError] = useState<PracticeErrorCode | null>(null);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [calling, setCalling] = useState(false);
+  const callable = useMemo(() => canCall(), []);
+  const sessionRef = useRef(session);
+  sessionRef.current = session;
   const scroller = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
   const aborter = useRef<AbortController | null>(null);
@@ -486,6 +494,51 @@ function ChatView({
     element.style.height = `${Math.min(element.scrollHeight, 160)}px`;
   }, [draft]);
 
+  const callHistory = useCallback(
+    () =>
+      sessionRef.current.messages
+        .filter((item) => !item.failed)
+        .slice(-HISTORY_TURNS)
+        .map((item) => ({ role: item.role, text: item.text })),
+    [],
+  );
+
+  const askVoice = useCallback(
+    (history: { role: 'user' | 'ai'; text: string }[], message: string) =>
+      sendPractice({
+        language: session.language,
+        ui,
+        level: session.level,
+        topic: session.topic,
+        bookTitle: session.book?.title,
+        bookDescription: session.book?.description,
+        history,
+        message,
+        mode: 'voice',
+      }),
+    [session.language, session.level, session.topic, session.book, ui],
+  );
+
+  const addVoiceTurn = useCallback(
+    (said: string, reply: string) => {
+      setSession((current) =>
+        current
+          ? {
+              ...current,
+              messages: [
+                ...current.messages,
+                { id: newId(), role: 'user', text: said, voice: true },
+                { id: newId(), role: 'ai', text: reply, voice: true },
+              ],
+            }
+          : current,
+      );
+    },
+    [setSession],
+  );
+
+  const lastAiLine = [...session.messages].reverse().find((item) => item.role === 'ai')?.text ?? null;
+
   const restart = () => {
     aborter.current?.abort();
     setSession(null);
@@ -498,6 +551,17 @@ function ChatView({
   return (
     <Container className="max-w-3xl py-4 sm:py-8">
       <div className="practice-shell">
+        {calling ? (
+          <CallPanel
+            language={session.language}
+            title={topicLabel}
+            firstLine={lastAiLine}
+            getHistory={callHistory}
+            ask={askVoice}
+            onTurn={addVoiceTurn}
+            onClose={() => setCalling(false)}
+          />
+        ) : null}
         <header className="practice-head">
           <div className="min-w-0">
             <p className="truncate text-[0.9375rem] font-semibold text-ink">{topicLabel}</p>
@@ -509,6 +573,21 @@ function ChatView({
               ) : null}
             </p>
           </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+          {callable && !confirmNew ? (
+            <button
+              type="button"
+              className="btn btn-sm btn-primary"
+              onClick={() => {
+                if (dictation.listening) dictation.cancel();
+                setCalling(true);
+              }}
+              disabled={busy || !session.messages.length}
+            >
+              <Phone className="h-4 w-4" aria-hidden />
+              <span className="max-sm:sr-only">{t('practice.call.start')}</span>
+            </button>
+          ) : null}
           {confirmNew ? (
             <div className="flex shrink-0 items-center gap-1.5">
               <span className="hidden text-xs text-muted sm:inline">{t('practice.chat.confirmNew')}</span>
@@ -529,6 +608,7 @@ function ChatView({
               <span className="max-sm:sr-only">{t('practice.chat.newChat')}</span>
             </button>
           )}
+          </div>
         </header>
 
         <div ref={scroller} className="practice-scroll" data-lenis-prevent aria-live="polite">
@@ -540,7 +620,10 @@ function ChatView({
               </div>
             ) : (
               <div key={item.id} className="practice-turn">
-                <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>{item.text}</div>
+                <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>
+                  {item.voice ? <Mic className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px opacity-70" aria-label={t('practice.call.spoken')} /> : null}
+                  {item.text}
+                </div>
                 {item.correction ? <CorrectionCard original={item.text} correction={item.correction} upperLevel={UPPER_LEVEL[session.level]} /> : null}
                 {item.failed ? (
                   <p className="practice-error">
