@@ -1139,6 +1139,12 @@
           "paused": "Pausa",
           "error": "Algo salió mal"
         }
+      },
+      "voiceSource": {
+        "label": "Voz",
+        "ai": "Voz de IA",
+        "system": "Voz del dispositivo",
+        "iosHint": "En iPhone la voz del dispositivo no suena en modo silencio: cambia el interruptor lateral."
       }
     }
   },

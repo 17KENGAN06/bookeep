@@ -1139,6 +1139,12 @@
           "paused": "Tauko",
           "error": "Jokin meni pieleen"
         }
+      },
+      "voiceSource": {
+        "label": "Ääni",
+        "ai": "Tekoälyn ääni",
+        "system": "Laitteen ääni",
+        "iosHint": "iPhonessa laitteen ääni ei kuulu äänettömässä tilassa: käännä sivukytkintä."
       }
     }
   },

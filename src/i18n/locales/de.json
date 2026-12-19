@@ -1139,6 +1139,12 @@
           "paused": "Pause",
           "error": "Etwas ist schiefgelaufen"
         }
+      },
+      "voiceSource": {
+        "label": "Stimme",
+        "ai": "KI-Stimme",
+        "system": "Gerätestimme",
+        "iosHint": "Auf dem iPhone ist die Gerätestimme im Stumm-Modus nicht zu hören: Seitenschalter umlegen."
       }
     }
   },

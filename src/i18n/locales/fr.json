@@ -1139,6 +1139,12 @@
           "paused": "Pause",
           "error": "Un problème est survenu"
         }
+      },
+      "voiceSource": {
+        "label": "Voix",
+        "ai": "Voix IA",
+        "system": "Voix de l'appareil",
+        "iosHint": "Sur iPhone, la voix de l'appareil est muette en mode silencieux : bascule le bouton latéral."
       }
     }
   },

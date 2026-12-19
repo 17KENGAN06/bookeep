@@ -1189,6 +1189,12 @@
           "paused": "Paused",
           "error": "Something went wrong"
         }
+      },
+      "voiceSource": {
+        "label": "Voice",
+        "ai": "AI voice",
+        "system": "Device voice",
+        "iosHint": "On iPhone the device voice is silent in silent mode: flip the side switch."
       }
     }
   },

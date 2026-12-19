@@ -1187,6 +1187,12 @@
           "paused": "Pauza",
           "error": "Coś poszło nie tak"
         }
+      },
+      "voiceSource": {
+        "label": "Głos",
+        "ai": "Głos AI",
+        "system": "Głos urządzenia",
+        "iosHint": "Na iPhonie głos urządzenia nie gra w trybie cichym: przełącz boczny przełącznik."
       }
     }
   },

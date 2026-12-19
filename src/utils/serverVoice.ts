@@ -22,9 +22,30 @@ function getPlayer() {
   return player;
 }
 
-/** Call in the tap that opens the call. */
+export type VoiceSource = 'ai' | 'system';
+const SOURCE_KEY = 'bookeep_call_voice_source';
+
+/** The learner's choice; by default the AI voice on iPhone/iPad (the system one is often muted there). */
+export function readVoiceSource(): VoiceSource {
+  try {
+    const value = localStorage.getItem(SOURCE_KEY);
+    if (value === 'ai' || value === 'system') return value;
+  } catch {
+    /* ignore */
+  }
+  return needsServerVoice() ? 'ai' : 'system';
+}
+
+export function saveVoiceSource(value: VoiceSource) {
+  try {
+    localStorage.setItem(SOURCE_KEY, value);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Call in the tap that opens the call (iOS only lets an audio element play after a tap). */
 export function unlockServerVoice() {
-  if (!needsServerVoice()) return;
   const audio = getPlayer();
   audio.src = SILENT_WAV;
   void audio.play().catch(() => undefined);

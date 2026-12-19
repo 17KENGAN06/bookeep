@@ -1139,6 +1139,12 @@
           "paused": "Pausa",
           "error": "Qualcosa è andato storto"
         }
+      },
+      "voiceSource": {
+        "label": "Voce",
+        "ai": "Voce IA",
+        "system": "Voce del dispositivo",
+        "iosHint": "Su iPhone la voce del dispositivo non si sente in modalità silenziosa: sposta l'interruttore laterale."
       }
     }
   },
