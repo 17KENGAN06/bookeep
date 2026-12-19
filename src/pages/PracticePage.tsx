@@ -374,29 +374,37 @@ function ChatView({
     [session.language, session.level, session.topic, session.book, ui],
   );
 
-  // A new chat: the partner writes first.
-  const opened = useRef(false);
-  const open = useCallback(async () => {
-    setBusy(true);
-    setOpenError(null);
-    try {
-      const result = await request([], '');
-      setSession((current) =>
-        current ? { ...current, messages: [{ id: newId(), role: 'ai', text: result.reply }] } : current,
-      );
-    } catch (error) {
-      if (error instanceof DOMException && error.name === 'AbortError') return;
-      setOpenError(error instanceof PracticeError ? error.code : 'failed');
-    } finally {
-      setBusy(false);
-    }
-  }, [request, setSession]);
+  // A new chat: the partner writes first. The opener has its own controller, so leaving the page
+  // (or React's dev double-mount) cancels only this request and the next mount starts it again.
+  const open = useCallback(
+    async (signal: { cancelled: boolean }) => {
+      setBusy(true);
+      setOpenError(null);
+      try {
+        const result = await request([], '');
+        if (signal.cancelled) return;
+        setSession((current) =>
+          current && !current.messages.length ? { ...current, messages: [{ id: newId(), role: 'ai', text: result.reply }] } : current,
+        );
+      } catch (error) {
+        if (signal.cancelled || (error instanceof DOMException && error.name === 'AbortError')) return;
+        setOpenError(error instanceof PracticeError ? error.code : 'failed');
+      } finally {
+        if (!signal.cancelled) setBusy(false);
+      }
+    },
+    [request, setSession],
+  );
 
+  const needsOpener = session.messages.length === 0;
   useEffect(() => {
-    if (opened.current || session.messages.length) return;
-    opened.current = true;
-    void open();
-  }, [open, session.messages.length]);
+    if (!needsOpener) return;
+    const signal = { cancelled: false };
+    void open(signal);
+    return () => {
+      signal.cancelled = true;
+    };
+  }, [needsOpener, open]);
 
   useEffect(() => () => aborter.current?.abort(), []);
 
@@ -408,7 +416,7 @@ function ChatView({
 
   const send = async (text: string, retryId?: string) => {
     const message = text.trim();
-    if (!message || busy) return;
+    if (!message || busy || !session.messages.length) return;
     const id = retryId ?? newId();
     const before = session.messages.filter((item) => item.id !== id);
     setSession({ ...session, messages: [...before, { id, role: 'user', text: message }] });
@@ -435,7 +443,7 @@ function ChatView({
       );
     } finally {
       setBusy(false);
-      input.current?.focus();
+      input.current?.focus({ preventScroll: true });
     }
   };
 
@@ -538,7 +546,7 @@ function ChatView({
           {openError ? (
             <p className="practice-error self-start">
               {t(`practice.errors.${openError}`)}
-              <button type="button" className="text-link ml-2 inline-flex items-center gap-1" onClick={() => void open()}>
+              <button type="button" className="text-link ml-2 inline-flex items-center gap-1" onClick={() => void open({ cancelled: false })}>
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                 {t('practice.errors.retry')}
               </button>
@@ -575,7 +583,7 @@ function ChatView({
             <ArrowUp className="h-5 w-5" aria-hidden />
           </button>
         </form>
-        <p className={cn('practice-hint', tooLong && 'text-danger')}>
+        <p className={cn('practice-hint', tooLong ? 'text-danger' : 'max-sm:hidden')}>
           {tooLong ? t('practice.chat.tooLong', { max: PRACTICE_MAX_MESSAGE }) : t('practice.chat.hint')}
         </p>
       </div>

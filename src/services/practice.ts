@@ -1,4 +1,4 @@
-import { env } from '@/config/env';
+import { env, isSupabaseConfigured } from '@/config/env';
 import { getSupabaseClient } from '@/services/supabase';
 import type { BookLanguage, UiLanguage } from '@/types/book';
 
@@ -76,8 +76,9 @@ export async function sendPractice(request: PracticeRequest, signal?: AbortSigna
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const session = await getSupabaseClient()?.auth.getSession().catch(() => null);
   const token = session?.data.session?.access_token;
-  if (!token) throw new PracticeError('auth_required');
-  headers.Authorization = `Bearer ${token}`;
+  // Local preview without Supabase has no session; the server still refuses requests without one.
+  if (!token && isSupabaseConfigured()) throw new PracticeError('auth_required');
+  if (token) headers.Authorization = `Bearer ${token}`;
 
   let response: Response;
   try {

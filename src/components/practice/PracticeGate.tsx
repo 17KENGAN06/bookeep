@@ -27,9 +27,11 @@ export function PracticeGate({ children }: { children: ReactNode }) {
       <Container className="max-w-5xl py-14 sm:py-20">
         <div className="feature-panel grid gap-10 px-6 py-10 sm:px-10 sm:py-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.95fr)] lg:items-center">
           <div>
-            <span aria-hidden className="icon-tile mb-6 text-accent">
-              <MessageCircle />
-            </span>
+            <div className="mb-6">
+              <span aria-hidden className="icon-tile text-accent">
+                <MessageCircle />
+              </span>
+            </div>
             <p className="eyebrow">{t('practice.locked.eyebrow')}</p>
             <h1 className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{t('practice.locked.title')}</h1>
             <p className="mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-[0.9375rem]">{t('practice.locked.text')}</p>
