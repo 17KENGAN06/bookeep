@@ -1032,12 +1032,22 @@
       "thinking": "Schreibt…",
       "hint": "Enter zum Senden · Umschalt + Enter für neue Zeile",
       "tooLong": "Zu lang: höchstens {{max}} Zeichen pro Nachricht.",
-      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}"
+      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}",
+      "mic": "Diktieren",
+      "micStop": "Diktat beenden",
+      "listening": "Ich höre zu… sprich, dann Stopp drücken oder senden",
+      "micErrors": {
+        "denied": "Erlaube das Mikrofon im Browser, um zu diktieren.",
+        "no_speech": "Nichts gehört. Versuch es noch einmal.",
+        "failed": "Diktieren funktioniert in diesem Browser nicht."
+      }
     },
     "correction": {
       "perfect": "Keine Fehler, super!",
       "corrected": "Korrigiert",
-      "natural": "Natürlicher:"
+      "natural": "Natürlicher:",
+      "better": "Besser gesagt",
+      "phrases": "Nützliche Wendungen"
     },
     "errors": {
       "auth_required": "Bitte melde dich erneut an.",
@@ -1054,18 +1064,23 @@
       "title": "Das Schreibtraining gehört zum Abo",
       "text": "Chatte mit einem KI-Partner auf Englisch oder Finnisch: Jede Nachricht wird korrigiert, erklärt und so umformuliert, wie Muttersprachler es sagen würden.",
       "perks": {
-        "correct": "Korrekturen mit kurzer Begründung in deiner Sprache",
+        "correct": "Eine stärkere Formulierung eine Stufe höher und kurze Korrekturen",
         "topics": "Freier Chat oder eins von 10 Alltagsthemen",
         "books": "Gespräche über die Bücher, die du liest"
       },
       "cta": "Zum Abo",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "Es geht um letztes Wochenende, also Vergangenheit",
-        "why2": "Zu einem Ort geht man „to“"
+        "why2": "Zu einem Ort geht man „to“",
+        "phrase1": "catch up with a friend",
+        "meaning1": "Freunde nach langer Zeit treffen",
+        "phrase2": "go to see a film",
+        "meaning2": "ins Kino gehen",
+        "minor": "Kleinigkeiten: Punkt am Ende"
       }
     }
   }

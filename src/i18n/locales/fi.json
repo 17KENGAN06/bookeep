@@ -1032,12 +1032,22 @@
       "thinking": "Kirjoittaa…",
       "hint": "Enter lähettää · Shift + Enter uusi rivi",
       "tooLong": "Liian pitkä: enintään {{max}} merkkiä viestissä.",
-      "stats": "Viestejä: {{count}} · korjauksia: {{mistakes}}"
+      "stats": "Viestejä: {{count}} · korjauksia: {{mistakes}}",
+      "mic": "Sanele",
+      "micStop": "Lopeta sanelu",
+      "listening": "Kuuntelen… puhu ja paina sitten stop tai lähetä",
+      "micErrors": {
+        "denied": "Salli mikrofoni selaimessa saneluun.",
+        "no_speech": "En kuullut mitään. Yritä uudelleen.",
+        "failed": "Sanelu ei toimi tässä selaimessa."
+      }
     },
     "correction": {
       "perfect": "Ei virheitä, hienoa!",
       "corrected": "Korjattu",
-      "natural": "Luontevammin:"
+      "natural": "Luontevammin:",
+      "better": "Sano se paremmin",
+      "phrases": "Hyödyllisiä fraaseja"
     },
     "errors": {
       "auth_required": "Kirjaudu sisään uudelleen.",
@@ -1054,18 +1064,23 @@
       "title": "Kirjoitusharjoittelu kuuluu tilaukseen",
       "text": "Keskustele tekoälykumppanin kanssa englanniksi tai suomeksi: se korjaa jokaisen viestin, selittää virheet ja näyttää, miten syntyperäinen puhuja sanoisi saman.",
       "perks": {
-        "correct": "Korjaukset ja lyhyt selitys omalla kielelläsi",
+        "correct": "Taitavampi tapa sanoa sama tasoa ylempänä sekä lyhyet korjaukset",
         "topics": "Vapaa keskustelu tai yksi 10 arkiaiheesta",
         "books": "Keskustelu lukemistasi kirjoista"
       },
       "cta": "Katso tilaus",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "Puhutaan viime viikonlopusta, joten mennyt aika",
-        "why2": "Paikkaan mennään »to«"
+        "why2": "Paikkaan mennään »to«",
+        "phrase1": "catch up with a friend",
+        "meaning1": "tavata ystäviä pitkästä aikaa",
+        "phrase2": "go to see a film",
+        "meaning2": "mennä elokuviin",
+        "minor": "Pikkuasiat: piste loppuun"
       }
     }
   }

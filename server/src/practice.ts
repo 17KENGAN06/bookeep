@@ -64,8 +64,10 @@ const TOPICS: Record<string, string> = {
 const STYLE: Record<Level, string> = {
   A1: 'A1: very short sentences (under 8 words), only the most common words, present tense. One simple question at a time.',
   A2: 'A2: short simple sentences (under 14 words), everyday words, no idioms. Two or three sentences per reply.',
-  B1: 'B1: clear natural everyday language, two to four sentences. Common phrases are fine, avoid rare words.',
+  B1: 'B1: natural, lively everyday language with useful expressions and phrasal verbs a B1–B2 learner can pick up, two to four sentences. Avoid rare or bookish words.',
 };
+
+const UPPER: Record<Level, string> = { A1: 'A2', A2: 'B1', B1: 'B2' };
 
 type Turn = { role: 'user' | 'ai'; text: string };
 
@@ -82,11 +84,18 @@ type PracticeBody = {
 
 type Mistake = { wrong: string; right: string; why: string };
 
+type Phrase = { phrase: string; meaning: string };
+
 type Correction = {
   ok: boolean;
   corrected: string;
+  /** The whole message said the way a stronger speaker would (one level up). */
   natural: string;
+  /** Ready-made phrases one level up that fit what the learner wanted to say. */
+  phrases: Phrase[];
   mistakes: Mistake[];
+  /** Small things (capitals, full stops, hyphens) in one line, so they don't drown the real points. */
+  minor: string;
   /** One short line of praise or a tip, in the site language. */
   note: string;
 };
@@ -179,22 +188,23 @@ function topicLine(topic: string, bookTitle: string, bookDescription: string, la
 function systemPrompt(language: Language, ui: Target, level: Level, topic: string, title: string, description: string) {
   const learning = LANGUAGE_NAME[language];
   const site = LANGUAGE_NAME[ui];
+  // Suggestions are one step above the learner: that is where they grow.
+  const upper = UPPER[level];
   return [
     `You are a warm, patient conversation partner on Bookeep, helping a learner practise written ${learning}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
     '',
     'For the learner\'s LAST message, return JSON with "correction" and "reply".',
     '',
-    '"correction" checks only the last learner message:',
-    `- "corrected": the same message with grammar, spelling, word choice and punctuation fixed. Keep their meaning, words and style; change as little as possible. Leave capital letters and small punctuation alone in very casual chat unless it is clearly wrong.`,
-    `- "ok": true if nothing needed fixing (then "corrected" equals the message and "mistakes" is empty).`,
-    `- "mistakes": each real error, at most 5, most important first: "wrong" = the exact wrong words from the message, "right" = the fixed words, "why" = a very short friendly reason in ${site} (under 15 words, no grammar jargon if a simple word works).`,
-    `- "natural": how a native speaker would naturally say the same thing at about ${level === 'A1' ? 'A2' : 'B1'} level. Use an empty string if "corrected" already sounds natural.`,
-    `- "note": one short encouraging line in ${site} (under 12 words), e.g. praise for a good phrase or one tip.`,
-    language === 'fi'
-      ? '- If the learner writes in Finnish but uses the wrong case or verb form, fix it. Accept everyday spoken forms (puhekieli) only if the learner clearly chose them.'
-      : '- Accept both British and American spelling.',
-    `- If the message is not in ${learning} (for example in ${site}), set "corrected" to how it would be said in ${learning}, "ok" false, and no mistakes list; the note gently asks them to try in ${learning}.`,
+    '"correction" looks at the last learner message. The goal is to help them sound better and richer, not to hunt for tiny errors.',
+    `- "corrected": the same message with real errors fixed (grammar, wrong words, spelling, and also capitals and punctuation). Keep their meaning, words and style; change as little as possible.`,
+    `- "ok": true only if nothing at all needed fixing (then "corrected" equals the message, "mistakes" is empty and "minor" is "").`,
+    `- "mistakes": only errors that matter for meaning or sound clearly wrong (verb forms, word order, wrong word, missing words), at most 3, most important first. "wrong" = the exact words from the message, "right" = the fix, "why" = a very short friendly reason in ${site} (under 12 words, no grammar jargon).`,
+    `- "minor": capital letters, a missing full stop or comma, hyphens, apostrophes and similar small things are NOT listed in "mistakes". Mention them together in ONE short line in ${site} (under 12 words), e.g. "Small things: capital I, full stop at the end". Empty string if there are none.`,
+    `- "natural": the most useful part. Rewrite the whole message the way a confident speaker at ${upper} level would say it: richer words, natural phrases and linking words, still clear and friendly, about the same length or a bit longer. Keep the meaning. It must be noticeably better than "corrected", not just the same sentence fixed.`,
+    `- "phrases": 2 or 3 useful ${upper}-level expressions (2–6 words each) that the learner could have used for what they wanted to say, ideally the ones used in "natural". "phrase" in ${learning}; "meaning" = a short explanation or translation in ${site} (under 10 words).`,
+    `- "note": one short encouraging line in ${site} (under 12 words): praise something they did well. Not about small errors.`,
+    `- If the message is not in ${learning} (for example in ${site}), set "corrected" and "natural" to how it would be said in ${learning}, "ok" false, no mistakes; the note gently asks them to try in ${learning}.`,
     '',
     `"reply" is your next chat message, ONLY in ${learning}:`,
     `- ${STYLE[level]}`,
@@ -235,10 +245,19 @@ const REPLY_SCHEMA = {
             required: ['wrong', 'right', 'why'],
           },
         },
+        minor: { type: 'string' },
         natural: { type: 'string' },
+        phrases: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { phrase: { type: 'string' }, meaning: { type: 'string' } },
+            required: ['phrase', 'meaning'],
+          },
+        },
         note: { type: 'string' },
       },
-      required: ['ok', 'corrected', 'mistakes', 'natural', 'note'],
+      required: ['ok', 'corrected', 'mistakes', 'minor', 'natural', 'phrases', 'note'],
     },
     reply: { type: 'string' },
   },
@@ -268,12 +287,23 @@ function parseCorrection(value: unknown, message: string): Correction {
         .filter((item) => item.wrong || item.right)
     : [];
   const natural = str(data.natural, 1200);
+  const phrases = Array.isArray(data.phrases)
+    ? data.phrases
+        .slice(0, 3)
+        .map((item) => {
+          const row = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+          return { phrase: str(row.phrase, 120), meaning: str(row.meaning, 200) };
+        })
+        .filter((item) => item.phrase)
+    : [];
   const ok = data.ok === true && corrected.trim() === message.trim();
   return {
     ok,
     corrected,
     natural: natural && natural !== corrected ? natural : '',
-    mistakes: ok ? [] : mistakes,
+    phrases,
+    mistakes: ok ? [] : mistakes.slice(0, 3),
+    minor: ok ? '' : str(data.minor, 300),
     note: str(data.note, 300),
   };
 }

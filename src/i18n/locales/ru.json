@@ -1136,12 +1136,22 @@
       "thinking": "Печатает…",
       "hint": "Enter — отправить · Shift + Enter — новая строка",
       "tooLong": "Слишком длинно: до {{max}} символов в сообщении.",
-      "stats": "Сообщений: {{count}} · исправлений: {{mistakes}}"
+      "stats": "Сообщений: {{count}} · исправлений: {{mistakes}}",
+      "mic": "Надиктовать",
+      "micStop": "Остановить диктовку",
+      "listening": "Слушаю… говори, потом нажми стоп или отправь",
+      "micErrors": {
+        "denied": "Разреши микрофон в браузере, чтобы диктовать.",
+        "no_speech": "Ничего не услышал. Попробуй ещё раз.",
+        "failed": "Диктовка не работает в этом браузере."
+      }
     },
     "correction": {
       "perfect": "Без ошибок, отлично!",
       "corrected": "Исправлено",
-      "natural": "Естественнее:"
+      "natural": "Естественнее:",
+      "better": "Как сказать лучше",
+      "phrases": "Полезные фразы"
     },
     "errors": {
       "auth_required": "Войди в аккаунт ещё раз.",
@@ -1158,18 +1168,23 @@
       "title": "Практика письма доступна по подписке",
       "text": "Переписывайся с ИИ-собеседником на английском или финском: каждое сообщение он исправит, объяснит ошибки и покажет, как сказал бы носитель.",
       "perks": {
-        "correct": "Исправления с коротким объяснением на твоём языке",
+        "correct": "Более сильная формулировка на уровень выше и короткие исправления",
         "topics": "Свободный чат или одна из 10 жизненных тем",
         "books": "Обсуждение книг, которые ты читаешь"
       },
       "cta": "Посмотреть подписку",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "Речь о прошлых выходных, нужно прошедшее время",
-        "why2": "Идём «to» какое-то место"
+        "why2": "Идём «to» какое-то место",
+        "phrase1": "catch up with a friend",
+        "meaning1": "увидеться с друзьями после перерыва",
+        "phrase2": "go to see a film",
+        "meaning2": "сходить в кино",
+        "minor": "Мелочи: точка в конце"
       }
     }
   }

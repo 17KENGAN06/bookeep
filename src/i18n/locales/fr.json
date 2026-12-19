@@ -1032,12 +1032,22 @@
       "thinking": "Écrit…",
       "hint": "Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne",
       "tooLong": "Trop long : {{max}} caractères maximum par message.",
-      "stats": "Messages : {{count}} · corrections : {{mistakes}}"
+      "stats": "Messages : {{count}} · corrections : {{mistakes}}",
+      "mic": "Dicter",
+      "micStop": "Arrêter la dictée",
+      "listening": "J'écoute… parle, puis appuie sur stop ou envoie",
+      "micErrors": {
+        "denied": "Autorise le micro dans le navigateur pour dicter.",
+        "no_speech": "Rien entendu. Réessaie.",
+        "failed": "La dictée ne fonctionne pas dans ce navigateur."
+      }
     },
     "correction": {
       "perfect": "Aucune erreur, bravo !",
       "corrected": "Corrigé",
-      "natural": "Plus naturel :"
+      "natural": "Plus naturel :",
+      "better": "Pour mieux le dire",
+      "phrases": "Expressions utiles"
     },
     "errors": {
       "auth_required": "Reconnecte-toi, s'il te plaît.",
@@ -1054,18 +1064,23 @@
       "title": "La pratique de l'écrit est incluse dans l'abonnement",
       "text": "Discute avec un partenaire IA en anglais ou en finnois : chaque message est corrigé, expliqué et reformulé comme le dirait un natif.",
       "perks": {
-        "correct": "Des corrections avec une courte explication dans ta langue",
+        "correct": "Une formulation plus riche, un niveau au-dessus, et de courtes corrections",
         "topics": "Chat libre ou l'un des 10 sujets du quotidien",
         "books": "Des discussions sur les livres que tu lis"
       },
       "cta": "Voir l'abonnement",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "On parle du week-end dernier, donc le passé",
-        "why2": "On va « to » un lieu"
+        "why2": "On va « to » un lieu",
+        "phrase1": "catch up with a friend",
+        "meaning1": "revoir des amis après longtemps",
+        "phrase2": "go to see a film",
+        "meaning2": "aller voir un film",
+        "minor": "Détails : point à la fin"
       }
     }
   }

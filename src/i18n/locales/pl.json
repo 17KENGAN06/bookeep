@@ -1080,12 +1080,22 @@
       "thinking": "Pisze…",
       "hint": "Enter — wyślij · Shift + Enter — nowa linia",
       "tooLong": "Za długo: do {{max}} znaków w wiadomości.",
-      "stats": "Wiadomości: {{count}} · poprawek: {{mistakes}}"
+      "stats": "Wiadomości: {{count}} · poprawek: {{mistakes}}",
+      "mic": "Dyktuj",
+      "micStop": "Zatrzymaj dyktowanie",
+      "listening": "Słucham… mów, potem naciśnij stop lub wyślij",
+      "micErrors": {
+        "denied": "Zezwól na mikrofon w przeglądarce, aby dyktować.",
+        "no_speech": "Nic nie usłyszałem. Spróbuj ponownie.",
+        "failed": "Dyktowanie nie działa w tej przeglądarce."
+      }
     },
     "correction": {
       "perfect": "Bez błędów, świetnie!",
       "corrected": "Poprawione",
-      "natural": "Naturalniej:"
+      "natural": "Naturalniej:",
+      "better": "Powiedz to lepiej",
+      "phrases": "Przydatne zwroty"
     },
     "errors": {
       "auth_required": "Zaloguj się ponownie.",
@@ -1102,18 +1112,23 @@
       "title": "Ćwiczenie pisania jest w subskrypcji",
       "text": "Pisz z partnerem AI po angielsku lub fińsku: poprawi każdą wiadomość, wyjaśni błędy i pokaże, jak powiedziałby to native speaker.",
       "perks": {
-        "correct": "Poprawki z krótkim wyjaśnieniem w twoim języku",
+        "correct": "Mocniejsza wersja o poziom wyżej i krótkie poprawki",
         "topics": "Wolny czat lub jeden z 10 codziennych tematów",
         "books": "Rozmowy o książkach, które czytasz"
       },
       "cta": "Zobacz subskrypcję",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "Chodzi o miniony weekend, więc czas przeszły",
-        "why2": "Idziemy „to” jakieś miejsce"
+        "why2": "Idziemy „to” jakieś miejsce",
+        "phrase1": "catch up with a friend",
+        "meaning1": "spotkać się z przyjaciółmi po przerwie",
+        "phrase2": "go to see a film",
+        "meaning2": "pójść do kina",
+        "minor": "Drobiazgi: kropka na końcu"
       }
     }
   }

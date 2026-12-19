@@ -3566,3 +3566,80 @@
   color: var(--app-faint);
   text-align: center;
 }
+
+.practice-better-text {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--app-ink);
+  overflow-wrap: anywhere;
+}
+.practice-phrase {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--app-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-accent) 22%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.practice-fixes {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--app-line);
+  font-size: 0.8125rem;
+}
+.practice-fixes .practice-diff {
+  font-size: 0.875rem;
+}
+.practice-mic {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--app-muted);
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.practice-mic:hover {
+  color: var(--app-ink);
+  background: var(--app-surface);
+}
+.practice-mic:disabled {
+  opacity: 0.35;
+}
+.practice-mic.is-listening {
+  color: var(--app-on-accent);
+  background: var(--app-danger);
+  animation: practice-pulse 1.4s infinite ease-in-out;
+}
+@keyframes practice-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--app-danger) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--app-danger) 0%, transparent);
+  }
+}
+.practice-ai-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  max-width: min(38.5rem, 94%);
+}
+.practice-ai-row .practice-bubble {
+  max-width: 100%;
+}
+.practice-speak {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+.practice-ai-row:hover .practice-speak,
+.practice-speak:focus-visible {
+  opacity: 1;
+}

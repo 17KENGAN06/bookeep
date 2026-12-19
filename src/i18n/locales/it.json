@@ -1032,12 +1032,22 @@
       "thinking": "Sta scrivendo…",
       "hint": "Invio per inviare · Maiusc + Invio per andare a capo",
       "tooLong": "Troppo lungo: massimo {{max}} caratteri per messaggio.",
-      "stats": "Messaggi: {{count}} · correzioni: {{mistakes}}"
+      "stats": "Messaggi: {{count}} · correzioni: {{mistakes}}",
+      "mic": "Detta",
+      "micStop": "Ferma la dettatura",
+      "listening": "Ti ascolto… parla, poi premi stop o invia",
+      "micErrors": {
+        "denied": "Consenti il microfono nel browser per dettare.",
+        "no_speech": "Non ho sentito nulla. Riprova.",
+        "failed": "La dettatura non funziona in questo browser."
+      }
     },
     "correction": {
       "perfect": "Nessun errore, bravo!",
       "corrected": "Corretto",
-      "natural": "Più naturale:"
+      "natural": "Più naturale:",
+      "better": "Dillo meglio",
+      "phrases": "Espressioni utili"
     },
     "errors": {
       "auth_required": "Accedi di nuovo.",
@@ -1054,18 +1064,23 @@
       "title": "La pratica di scrittura è inclusa nell'abbonamento",
       "text": "Chatta con un partner IA in inglese o in finlandese: ogni messaggio viene corretto, spiegato e riformulato come lo direbbe un madrelingua.",
       "perks": {
-        "correct": "Correzioni con una breve spiegazione nella tua lingua",
+        "correct": "Una formulazione più ricca, un livello sopra, e brevi correzioni",
         "topics": "Chat libera o uno dei 10 temi quotidiani",
         "books": "Discussioni sui libri che stai leggendo"
       },
       "cta": "Vedi l'abbonamento",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "Si parla dello scorso weekend, quindi passato",
-        "why2": "Si va «to» un luogo"
+        "why2": "Si va «to» un luogo",
+        "phrase1": "catch up with a friend",
+        "meaning1": "rivedere gli amici dopo tanto",
+        "phrase2": "go to see a film",
+        "meaning2": "andare a vedere un film",
+        "minor": "Piccolezze: punto alla fine"
       }
     }
   }

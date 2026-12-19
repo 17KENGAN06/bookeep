@@ -1082,12 +1082,22 @@
       "thinking": "Writing…",
       "hint": "Enter to send · Shift + Enter for a new line",
       "tooLong": "Too long: up to {{max}} characters per message.",
-      "stats": "Messages: {{count}} · fixes: {{mistakes}}"
+      "stats": "Messages: {{count}} · fixes: {{mistakes}}",
+      "mic": "Dictate",
+      "micStop": "Stop dictation",
+      "listening": "Listening… speak, then press stop or send",
+      "micErrors": {
+        "denied": "Allow the microphone in the browser to dictate.",
+        "no_speech": "Didn't hear anything. Try again.",
+        "failed": "Dictation isn't working in this browser."
+      }
     },
     "correction": {
       "perfect": "No mistakes, well done!",
       "corrected": "Corrected",
-      "natural": "More natural:"
+      "natural": "More natural:",
+      "better": "Say it better",
+      "phrases": "Useful phrases"
     },
     "errors": {
       "auth_required": "Please sign in again.",
@@ -1104,18 +1114,23 @@
       "title": "Writing practice comes with the subscription",
       "text": "Chat with an AI partner in English or Finnish and get every message corrected, explained and rephrased the way a native speaker would say it.",
       "perks": {
-        "correct": "Corrections with a short reason in your language",
+        "correct": "A stronger way to say it, one level up, plus short corrections",
         "topics": "Free chat or one of 10 everyday topics",
         "books": "Discuss the books you're reading"
       },
       "cta": "See the subscription",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "It's about last weekend, so the past form",
-        "why2": "We go to a place"
+        "why2": "We go to a place",
+        "phrase1": "catch up with a friend",
+        "meaning1": "meet friends after a long time",
+        "phrase2": "go to see a film",
+        "meaning2": "go to the cinema",
+        "minor": "Small things: full stop at the end"
       }
     }
   }

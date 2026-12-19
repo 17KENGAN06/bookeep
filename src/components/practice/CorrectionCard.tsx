@@ -1,76 +1,101 @@
 import { useMemo } from 'react';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { SpeakButton } from '@/components/vocab/kit';
 import type { PracticeCorrection } from '@/services/practice';
 import { wordDiff } from '@/utils/wordDiff';
 
-/** Feedback under a learner message: the fix with changes marked, why, and a more natural way to say it. */
-export function CorrectionCard({ original, correction }: { original: string; correction: PracticeCorrection }) {
+/**
+ * Feedback under a learner message. The richer way to say it comes first (that is where they grow);
+ * the fixes follow, compact, with small things like capitals folded into one line.
+ */
+export function CorrectionCard({
+  original,
+  correction,
+  upperLevel,
+}: {
+  original: string;
+  correction: PracticeCorrection;
+  /** Level the suggestions are written at, shown as a badge (e.g. "B2"). */
+  upperLevel?: string;
+}) {
   const { t } = useTranslation();
-  const parts = useMemo(
-    () => (correction.ok ? [] : wordDiff(original, correction.corrected)),
-    [original, correction.ok, correction.corrected],
-  );
-
-  if (correction.ok) {
-    return (
-      <div className="practice-feedback practice-feedback--ok">
-        <p className="flex items-center gap-2 font-semibold text-accent">
-          <Check className="h-4 w-4" aria-hidden />
-          {t('practice.correction.perfect')}
-        </p>
-        {correction.note ? <p className="mt-1 text-muted">{correction.note}</p> : null}
-        {correction.natural ? (
-          <p className="practice-natural mt-2">
-            <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
-            <span>
-              <span className="practice-label">{t('practice.correction.natural')}</span> {correction.natural}
-            </span>
-          </p>
-        ) : null}
-      </div>
-    );
-  }
+  const changed = !correction.ok && correction.corrected.trim() !== original.trim();
+  const parts = useMemo(() => (changed ? wordDiff(original, correction.corrected) : []), [changed, original, correction.corrected]);
+  const phrases = correction.phrases ?? [];
+  const hasFixes = changed || correction.mistakes.length > 0 || Boolean(correction.minor);
 
   return (
     <div className="practice-feedback">
-      <p className="practice-label">{t('practice.correction.corrected')}</p>
-      <p className="practice-diff mt-1">
-        {parts.map((part, index) =>
-          part.type === 'same' ? (
-            <span key={index}>{part.text}</span>
-          ) : part.type === 'removed' ? (
-            <del key={index}>{part.text}</del>
-          ) : (
-            <ins key={index}>{part.text}</ins>
-          ),
-        )}
-      </p>
-
-      {correction.mistakes.length ? (
-        <ul className="mt-3 space-y-1.5">
-          {correction.mistakes.map((mistake, index) => (
-            <li key={index} className="practice-mistake">
-              <span className="practice-mistake-pair">
-                <span className="practice-wrong">{mistake.wrong}</span>
-                <ArrowRight className="h-3 w-3 shrink-0 text-faint" aria-hidden />
-                <span className="practice-right">{mistake.right}</span>
-              </span>
-              {mistake.why ? <span className="text-muted">{mistake.why}</span> : null}
-            </li>
-          ))}
-        </ul>
-      ) : null}
-
       {correction.natural ? (
-        <p className="practice-natural mt-3">
-          <Sparkles className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
-          <span>
-            <span className="practice-label">{t('practice.correction.natural')}</span> {correction.natural}
-          </span>
-        </p>
+        <div className="practice-better">
+          <p className="practice-label flex items-center gap-1.5 !text-accent">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            {t('practice.correction.better')}
+            {upperLevel ? <span className="pill pill-accent !min-h-[1.125rem] !min-w-0 !px-1.5 !text-[0.625rem]">{upperLevel}</span> : null}
+          </p>
+          <div className="mt-1.5 flex items-start gap-2">
+            <p className="practice-better-text flex-1">{correction.natural}</p>
+            <SpeakButton text={correction.natural} className="-mr-1 -mt-1 shrink-0" />
+          </div>
+        </div>
       ) : null}
-      {correction.note ? <p className="mt-2 text-muted">{correction.note}</p> : null}
+
+      {phrases.length ? (
+        <div className={correction.natural ? 'mt-3' : undefined}>
+          <p className="practice-label">{t('practice.correction.phrases')}</p>
+          <ul className="mt-1.5 flex flex-wrap gap-1.5">
+            {phrases.map((item, index) => (
+              <li key={index} className="practice-phrase">
+                <span className="font-semibold text-ink">{item.phrase}</span>
+                {item.meaning ? <span className="text-muted">{item.meaning}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      <div className={correction.natural || phrases.length ? 'practice-fixes' : undefined}>
+        {correction.ok || !hasFixes ? (
+          <p className="flex items-center gap-2 font-semibold text-accent">
+            <Check className="h-4 w-4" aria-hidden />
+            {t('practice.correction.perfect')}
+          </p>
+        ) : (
+          <>
+            <p className="practice-label">{t('practice.correction.corrected')}</p>
+            {changed ? (
+              <p className="practice-diff mt-1">
+                {parts.map((part, index) =>
+                  part.type === 'same' ? (
+                    <span key={index}>{part.text}</span>
+                  ) : part.type === 'removed' ? (
+                    <del key={index}>{part.text}</del>
+                  ) : (
+                    <ins key={index}>{part.text}</ins>
+                  ),
+                )}
+              </p>
+            ) : null}
+            {correction.mistakes.length ? (
+              <ul className="mt-2 space-y-1">
+                {correction.mistakes.map((mistake, index) => (
+                  <li key={index} className="practice-mistake">
+                    <span className="practice-mistake-pair">
+                      <span className="practice-wrong">{mistake.wrong}</span>
+                      <ArrowRight className="h-3 w-3 shrink-0 text-faint" aria-hidden />
+                      <span className="practice-right">{mistake.right}</span>
+                    </span>
+                    {mistake.why ? <span className="text-muted">{mistake.why}</span> : null}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {correction.minor ? <p className="mt-1.5 text-[0.8125rem] text-faint">{correction.minor}</p> : null}
+          </>
+        )}
+        {correction.note ? <p className="mt-2 text-muted">{correction.note}</p> : null}
+      </div>
     </div>
   );
 }

@@ -24,13 +24,23 @@ export type PracticeTopic = (typeof PRACTICE_TOPICS)[number] | 'free' | 'book';
 
 export type PracticeMistake = { wrong: string; right: string; why: string };
 
+export type PracticePhrase = { phrase: string; meaning: string };
+
 export type PracticeCorrection = {
   ok: boolean;
   corrected: string;
+  /** The whole message said one level up (B1 learner -> B2 wording). */
   natural: string;
+  /** Useful expressions one level up (missing in chats saved before they existed). */
+  phrases?: PracticePhrase[];
   mistakes: PracticeMistake[];
+  /** Capitals, full stops and similar small things, in one line. */
+  minor?: string;
   note: string;
 };
+
+/** Suggestions are written one step above the learner's level. */
+export const UPPER_LEVEL: Record<PracticeLevel, string> = { A1: 'A2', A2: 'B1', B1: 'B2' };
 
 export type PracticeTurn = { role: 'user' | 'ai'; text: string };
 

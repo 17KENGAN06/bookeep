@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type Dispatch, type FormEvent, type KeyboardEvent, type SetStateAction } from 'react';
 import {
   ArrowUp,
+  Mic,
+  Square,
   BookOpen,
   Briefcase,
   Building2,
@@ -21,6 +23,8 @@ import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
+import { SpeakButton } from '@/components/vocab/kit';
+import { useDictation } from '@/hooks/useDictation';
 import { useAuth } from '@/hooks/useAuth';
 import { useBooks } from '@/hooks/useBooks';
 import {
@@ -28,6 +32,7 @@ import {
   PRACTICE_MAX_MESSAGE,
   PRACTICE_TOPICS,
   PracticeError,
+  UPPER_LEVEL,
   sendPractice,
   type PracticeCorrection,
   type PracticeErrorCode,
@@ -335,6 +340,19 @@ function ChatView({
 }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
+  // Voice input: what was typed before the mic was pressed stays, the spoken words go after it.
+  const dictationBase = useRef('');
+  const dictation = useDictation(session.language === 'fi' ? 'fi-FI' : 'en-US', (heard) => {
+    setDraft(dictationBase.current ? `${dictationBase.current} ${heard}` : heard);
+  });
+  const toggleMic = () => {
+    if (dictation.listening) {
+      dictation.stop();
+      return;
+    }
+    dictationBase.current = draft.trim();
+    dictation.start();
+  };
   const [busy, setBusy] = useState(false);
   const [openError, setOpenError] = useState<PracticeErrorCode | null>(null);
   const [confirmNew, setConfirmNew] = useState(false);
@@ -417,6 +435,7 @@ function ChatView({
   const send = async (text: string, retryId?: string) => {
     const message = text.trim();
     if (!message || busy || !session.messages.length) return;
+    if (dictation.listening) dictation.cancel();
     const id = retryId ?? newId();
     const before = session.messages.filter((item) => item.id !== id);
     setSession({ ...session, messages: [...before, { id, role: 'user', text: message }] });
@@ -515,13 +534,14 @@ function ChatView({
         <div ref={scroller} className="practice-scroll" data-lenis-prevent aria-live="polite">
           {session.messages.map((item) =>
             item.role === 'ai' ? (
-              <div key={item.id} className="practice-bubble practice-bubble--ai">
-                {item.text}
+              <div key={item.id} className="practice-ai-row">
+                <div className="practice-bubble practice-bubble--ai">{item.text}</div>
+                <SpeakButton text={item.text} className="practice-speak" />
               </div>
             ) : (
               <div key={item.id} className="practice-turn">
                 <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>{item.text}</div>
-                {item.correction ? <CorrectionCard original={item.text} correction={item.correction} /> : null}
+                {item.correction ? <CorrectionCard original={item.text} correction={item.correction} upperLevel={UPPER_LEVEL[session.level]} /> : null}
                 {item.failed ? (
                   <p className="practice-error">
                     {t(`practice.errors.${item.failed}`)}
@@ -574,6 +594,19 @@ function ChatView({
             autoCapitalize="sentences"
             data-lenis-prevent
           />
+          {dictation.supported ? (
+            <button
+              type="button"
+              className={cn('practice-mic focus-ring', dictation.listening && 'is-listening')}
+              onClick={toggleMic}
+              disabled={busy && !dictation.listening}
+              aria-pressed={dictation.listening}
+              aria-label={t(dictation.listening ? 'practice.chat.micStop' : 'practice.chat.mic')}
+              title={t(dictation.listening ? 'practice.chat.micStop' : 'practice.chat.mic')}
+            >
+              {dictation.listening ? <Square className="h-4 w-4 fill-current" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
+            </button>
+          ) : null}
           <button
             type="submit"
             className="practice-send focus-ring"
@@ -583,8 +616,14 @@ function ChatView({
             <ArrowUp className="h-5 w-5" aria-hidden />
           </button>
         </form>
-        <p className={cn('practice-hint', tooLong ? 'text-danger' : 'max-sm:hidden')}>
-          {tooLong ? t('practice.chat.tooLong', { max: PRACTICE_MAX_MESSAGE }) : t('practice.chat.hint')}
+        <p className={cn('practice-hint', tooLong || dictation.error ? 'text-danger' : dictation.listening ? 'text-ink' : 'max-sm:hidden')}>
+          {tooLong
+            ? t('practice.chat.tooLong', { max: PRACTICE_MAX_MESSAGE })
+            : dictation.error
+              ? t(`practice.chat.micErrors.${dictation.error}`)
+              : dictation.listening
+                ? t('practice.chat.listening')
+                : t('practice.chat.hint')}
         </p>
       </div>
     </Container>

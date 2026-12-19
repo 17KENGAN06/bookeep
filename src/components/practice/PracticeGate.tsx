@@ -56,14 +56,20 @@ export function PracticeGate({ children }: { children: ReactNode }) {
             <div className="practice-bubble practice-bubble--user">{t('practice.locked.sample.user')}</div>
             <CorrectionCard
               original={t('practice.locked.sample.user')}
+              upperLevel="B2"
               correction={{
                 ok: false,
                 corrected: t('practice.locked.sample.corrected'),
                 natural: t('practice.locked.sample.natural'),
+                phrases: [
+                  { phrase: t('practice.locked.sample.phrase1'), meaning: t('practice.locked.sample.meaning1') },
+                  { phrase: t('practice.locked.sample.phrase2'), meaning: t('practice.locked.sample.meaning2') },
+                ],
                 mistakes: [
                   { wrong: 'go', right: 'went', why: t('practice.locked.sample.why1') },
                   { wrong: 'in', right: 'to', why: t('practice.locked.sample.why2') },
                 ],
+                minor: t('practice.locked.sample.minor'),
                 note: '',
               }}
             />

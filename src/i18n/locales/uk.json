@@ -1136,12 +1136,22 @@
       "thinking": "Друкує…",
       "hint": "Enter — надіслати · Shift + Enter — новий рядок",
       "tooLong": "Задовго: до {{max}} символів у повідомленні.",
-      "stats": "Повідомлень: {{count}} · виправлень: {{mistakes}}"
+      "stats": "Повідомлень: {{count}} · виправлень: {{mistakes}}",
+      "mic": "Надиктувати",
+      "micStop": "Зупинити диктування",
+      "listening": "Слухаю… говори, потім натисни стоп або надішли",
+      "micErrors": {
+        "denied": "Дозволь мікрофон у браузері, щоб диктувати.",
+        "no_speech": "Нічого не почув. Спробуй ще раз.",
+        "failed": "Диктування не працює в цьому браузері."
+      }
     },
     "correction": {
       "perfect": "Без помилок, чудово!",
       "corrected": "Виправлено",
-      "natural": "Природніше:"
+      "natural": "Природніше:",
+      "better": "Як сказати краще",
+      "phrases": "Корисні фрази"
     },
     "errors": {
       "auth_required": "Увійди в акаунт ще раз.",
@@ -1158,18 +1168,23 @@
       "title": "Практика письма доступна за підпискою",
       "text": "Листуйся з ШІ-співрозмовником англійською або фінською: кожне повідомлення він виправить, пояснить помилки й покаже, як сказав би носій.",
       "perks": {
-        "correct": "Виправлення з коротким поясненням твоєю мовою",
+        "correct": "Сильніше формулювання на рівень вище й короткі виправлення",
         "topics": "Вільний чат або одна з 10 життєвих тем",
         "books": "Обговорення книжок, які ти читаєш"
       },
       "cta": "Переглянути підписку",
       "sample": {
         "ai": "Hi! What did you do last weekend?",
-        "user": "Last weekend I go in the cinema with my friend.",
+        "user": "Last weekend I go in the cinema with my friend",
         "corrected": "Last weekend I went to the cinema with my friend.",
-        "natural": "Last weekend I went to the movies with a friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
         "why1": "Ідеться про минулі вихідні, потрібен минулий час",
-        "why2": "Ідемо «to» якесь місце"
+        "why2": "Ідемо «to» якесь місце",
+        "phrase1": "catch up with a friend",
+        "meaning1": "побачитися з друзями після перерви",
+        "phrase2": "go to see a film",
+        "meaning2": "сходити в кіно",
+        "minor": "Дрібниці: крапка в кінці"
       }
     }
   }
