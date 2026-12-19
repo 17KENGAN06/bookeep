@@ -1,6 +1,6 @@
 import { ApiError, GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { Request, Response } from 'express';
-import { getAdminClient, hasActiveSubscription, userFromRequest } from './supabaseAdmin.js';
+import { getAdminClient, hasActiveSubscription, isAdmin, userFromRequest } from './supabaseAdmin.js';
 
 // The alias always points at Google's current Flash model; set GEMINI_MODEL to pin one.
 const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
@@ -276,14 +276,16 @@ export async function explainHandler(req: Request, res: Response) {
     return;
   }
 
-  if (!allow(req.ip ?? 'unknown')) {
+  // Admins have no limits.
+  const admin = user ? await isAdmin(user.id) : false;
+  if (!admin && !allow(req.ip ?? 'unknown')) {
     res.status(429).json({ error: 'rate_limited' });
     return;
   }
 
   const quotaKey = user ? `u:${user.id}` : `ip:${req.ip ?? 'unknown'}`;
   const limit = DAILY_LIMIT[tier];
-  const used = await takeQuota(quotaKey, limit);
+  const used = admin ? null : await takeQuota(quotaKey, limit);
   if (used === -1) {
     res.status(429).json({ error: 'daily_limit', limit, tier });
     return;

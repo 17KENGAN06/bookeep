@@ -2,7 +2,7 @@ import { ApiError, ThinkingLevel } from '@google/genai';
 import type { Request, Response } from 'express';
 import { userFromRequest, getAdminClient } from './supabaseAdmin.js';
 import { CATEGORIES, CATEGORY_HINT, forgetWeakSpots, isCategory, logPractice, type CoachLanguage } from './coachShared.js';
-import { DAILY_LIMIT, LANGUAGE_NAME, MODEL, TARGETS, allow, getClient, recordTokens, subscribed, takeQuota, type Target } from './practice.js';
+import { DAILY_LIMIT, LANGUAGE_NAME, MODEL, TARGETS, allow, getClient, isAdmin, recordTokens, subscribed, takeQuota, type Target } from './practice.js';
 
 // AI coach: weak-spot profile, drills and a level test. Subscribers only, like the practice chat.
 // Model calls are few and small: one profile summary a week, one drill or test per click.
@@ -11,7 +11,7 @@ const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1'] as const;
 type Cefr = (typeof LEVELS)[number];
 const DAY = 86_400_000;
 
-type Ctx = { userId: string; language: CoachLanguage; ui: Target; quotaKey: string };
+type Ctx = { userId: string; language: CoachLanguage; ui: Target; quotaKey: string; admin: boolean };
 
 async function context(req: Request, res: Response, source: Record<string, unknown>): Promise<Ctx | null> {
   const user = await userFromRequest(req).catch(() => null);
@@ -25,11 +25,12 @@ async function context(req: Request, res: Response, source: Record<string, unkno
   }
   const language: CoachLanguage = source.language === 'fi' ? 'fi' : 'en';
   const ui: Target = TARGETS.includes(source.ui as Target) ? (source.ui as Target) : 'en';
-  return { userId: user.id, language, ui, quotaKey: `practice:u:${user.id}` };
+  return { userId: user.id, language, ui, quotaKey: `practice:u:${user.id}`, admin: await isAdmin(user.id) };
 }
 
 /** Rate limits shared with the practice chat; false = answered with an error. */
 async function spend(ctx: Ctx, res: Response) {
+  if (ctx.admin) return true;
   if (!allow(ctx.quotaKey)) {
     res.status(429).json({ error: 'rate_limited' });
     return false;
@@ -253,7 +254,7 @@ export async function overviewHandler(req: Request, res: Response) {
   const stats = aggregate(rows, ctx.language, tz);
 
   const age = profile?.summary_at ? Date.now() - Date.parse(profile.summary_at) : Infinity;
-  const wanted = req.query.refresh === '1' ? age > DAY : age > 7 * DAY || (profile?.summary_lang && profile.summary_lang !== ctx.ui && age > DAY);
+  const wanted = req.query.refresh === '1' ? ctx.admin || age > DAY : age > 7 * DAY || (profile?.summary_lang && profile.summary_lang !== ctx.ui && age > DAY);
   let refreshed = false;
   if (wanted && stats.turns >= 8 && getClient() && (await spend(ctx, res))) {
     try {
@@ -509,7 +510,7 @@ export async function translateHandler(req: Request, res: Response) {
     res.status(503).json({ error: 'not_configured' });
     return;
   }
-  if (!allow(ctx.quotaKey)) {
+  if (!ctx.admin && !allow(ctx.quotaKey)) {
     res.status(429).json({ error: 'rate_limited' });
     return;
   }
@@ -601,8 +602,7 @@ export async function speakHandler(req: Request, res: Response) {
     res.status(503).json({ error: 'not_configured' });
     return;
   }
-  // A reply is spoken sentence by sentence, so a call asks for a few clips per turn.
-  if (!allow(`speak:u:${ctx.userId}`, 150)) {
+  if (!ctx.admin && !allow(`speak:u:${ctx.userId}`, 150)) {
     res.status(429).json({ error: 'rate_limited' });
     return;
   }

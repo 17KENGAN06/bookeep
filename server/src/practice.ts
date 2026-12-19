@@ -1,6 +1,7 @@
 import { ApiError, GoogleGenAI, ThinkingLevel } from '@google/genai';
 import type { Request, Response } from 'express';
-import { getAdminClient, hasActiveSubscription, userFromRequest } from './supabaseAdmin.js';
+import { getAdminClient, hasActiveSubscription, isAdmin, userFromRequest } from './supabaseAdmin.js';
+export { isAdmin };
 import { CATEGORIES, CATEGORY_HINT, isCategory, logPractice, weakSpots, type LogExample } from './coachShared.js';
 
 // Writing practice: a chat in English or Finnish where every learner message comes back corrected.
@@ -518,11 +519,13 @@ export async function practiceHandler(req: Request, res: Response) {
   }
 
   const quotaKey = `practice:u:${user.id}`;
-  if (!allow(quotaKey)) {
+  // Admins have no limits.
+  const admin = await isAdmin(user.id);
+  if (!admin && !allow(quotaKey)) {
     res.status(429).json({ error: 'rate_limited' });
     return;
   }
-  const used = await takeQuota(quotaKey);
+  const used = admin ? null : await takeQuota(quotaKey);
   if (used === -1) {
     res.status(429).json({ error: 'daily_limit', limit: DAILY_LIMIT });
     return;

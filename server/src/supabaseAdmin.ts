@@ -50,6 +50,21 @@ export async function userFromRequest(req: Request): Promise<User | null> {
   return user;
 }
 
+const adminCache = new Map<string, { ok: boolean; at: number }>();
+
+/** Site admins (public.admins). They have no usage limits. Cached for 5 minutes. */
+export async function isAdmin(userId: string): Promise<boolean> {
+  const cached = adminCache.get(userId);
+  if (cached && Date.now() - cached.at < 5 * 60_000) return cached.ok;
+  const supabase = getAdminClient();
+  if (!supabase) return false;
+  const { data, error } = await supabase.from('admins').select('user_id').eq('user_id', userId).maybeSingle();
+  if (error) return false;
+  if (adminCache.size > 1000) adminCache.clear();
+  adminCache.set(userId, { ok: Boolean(data), at: Date.now() });
+  return Boolean(data);
+}
+
 const ACTIVE = ['trialing', 'active', 'past_due'];
 const GRACE_MS = 24 * 60 * 60 * 1000;
 
