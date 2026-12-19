@@ -3332,8 +3332,9 @@
 .practice-shell {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - 4rem - env(safe-area-inset-top) - 2rem);
-  min-height: 26rem;
+  /* Fits under the site header and the coach tabs, so only the messages scroll. */
+  height: calc(100dvh - 4rem - 4.5rem - 2.25rem);
+  min-height: 24rem;
   overflow: hidden;
   border: 1px solid var(--app-line);
   border-radius: var(--radius-sheet);
@@ -3342,7 +3343,7 @@
 }
 @media (min-width: 640px) {
   .practice-shell {
-    height: calc(100dvh - 4.5rem - 4rem);
+    height: calc(100dvh - 4.5rem - 5rem - 4rem);
   }
 }
 
@@ -4189,12 +4190,66 @@
   filter: brightness(1.08);
 }
 /* The call's tips list: every turn's card, newest on top, older ones scroll. */
-.practice-tips {
-  max-height: min(16rem, 34vh);
+/* One scroll area in the call: the tips list takes the free height, everything else stays put. */
+.practice-call {
+  overflow: hidden;
+}
+.practice-call > * {
+  flex-shrink: 0;
+}
+.practice-call > .practice-tips {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0.125rem;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 1.25rem), transparent);
+}
+.practice-call > .practice-tips + * {
+  margin-top: 0.75rem;
 }
 .practice-tip.is-fine:not(.is-old) {
   background: transparent;
+}
+/* The call takes the whole screen, so nothing behind it scrolls. */
+.practice-call {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100dvh;
+  border-radius: 0;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background-color: var(--app-bg);
+}
+@media (min-width: 640px) {
+  .practice-call {
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+  }
+}
+@media (max-height: 760px) {
+  .practice-call .practice-orb-core {
+    width: 5rem;
+    height: 5rem;
+  }
+  .practice-call .practice-call-status {
+    margin-top: 0.875rem;
+  }
+}
+@media (max-width: 639px) {
+  .practice-call .practice-tip-text {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .practice-call-partner {
+    font-size: 1.0625rem;
+  }
+}
+@media (max-height: 760px) {
+  .practice-call .practice-orb {
+    width: 7rem;
+    height: 7rem;
+    margin-top: 1.25rem;
+  }
 }

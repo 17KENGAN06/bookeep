@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowUp, Check, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
@@ -153,6 +154,7 @@ export function CallPanel({
   const lastAudio = useRef<string | undefined>(undefined);
   // Phones: mic closed while the partner speaks.
   const halfDuplex = useRef(takesTurns()).current;
+
   const [pause, setPauseState] = useState<Pause>(readPause);
   const pause$ = useRef(pause);
   const setPause = (next: Pause) => {
@@ -445,6 +447,33 @@ export function CallPanel({
     }
   }, []);
 
+  // Keep the screen on during the call: a locked phone stops the page, the mic and the voice.
+  useEffect(() => {
+    type Sentinel = { release: () => Promise<void> };
+    const nav = navigator as Navigator & { wakeLock?: { request: (type: 'screen') => Promise<Sentinel> } };
+    if (!nav.wakeLock) return;
+    let lock: Sentinel | null = null;
+    let gone = false;
+    const take = () => {
+      if (gone || document.visibilityState !== 'visible') return;
+      nav.wakeLock
+        ?.request('screen')
+        .then((sentinel) => {
+          if (gone) void sentinel.release().catch(() => undefined);
+          else lock = sentinel;
+        })
+        .catch(() => undefined);
+    };
+    take();
+    // The lock drops when the page is hidden; take it again on return.
+    document.addEventListener('visibilitychange', take);
+    return () => {
+      gone = true;
+      document.removeEventListener('visibilitychange', take);
+      void lock?.release().catch(() => undefined);
+    };
+  }, []);
+
   // Start: mic on, then read the partner's last line (the tap that opened the call lets it speak).
   useEffect(() => {
     alive.current = true;
@@ -512,7 +541,7 @@ export function CallPanel({
     onClose();
   };
 
-  return (
+  const panel = (
     <div className="practice-call" role="dialog" aria-modal="true" aria-label={t('practice.call.title')} data-lenis-prevent>
       <p className="practice-label">{t('practice.call.title')}</p>
       <p className="mt-1 max-w-full truncate text-sm font-semibold text-ink">{title}</p>
@@ -616,9 +645,11 @@ export function CallPanel({
           <span>{t('practice.call.end')}</span>
         </button>
       </div>
-      <p className="mt-3 text-center text-[0.6875rem] text-faint">{t('practice.call.note')}</p>
+      <p className="mt-3 text-center text-[0.6875rem] text-faint max-sm:hidden">{t('practice.call.note')}</p>
     </div>
   );
+  // The call covers the whole screen, above the site header: nothing behind it scrolls.
+  return createPortal(panel, document.body);
 }
 
 /** A live tip: the better way to say it, with read-aloud and translate-on-tap. */
