@@ -1159,7 +1159,9 @@
         "short": "Szybka odpowiedź",
         "normal": "Zwykła pauza",
         "long": "Długa pauza"
-      }
+      },
+      "soundsNatural": "Brzmi naturalnie",
+      "youSaid": "Powiedziałeś:"
     }
   },
   "coach": {

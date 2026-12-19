@@ -4188,3 +4188,13 @@
 .btn-danger:hover {
   filter: brightness(1.08);
 }
+/* The call's tips list: every turn's card, newest on top, older ones scroll. */
+.practice-tips {
+  max-height: min(16rem, 34vh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.125rem;
+}
+.practice-tip.is-fine:not(.is-old) {
+  background: transparent;
+}

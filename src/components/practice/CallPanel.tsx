@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ArrowUp, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
+import { ArrowUp, Check, Ellipsis, Mic, MicOff, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
@@ -41,8 +41,8 @@ function readPause(): Pause {
 }
 /** The mic can still hear the tail of our own voice for a moment after it stops. */
 const ECHO_TAIL_MS = 900;
-/** How many "say it better" tips stay on screen during the call. */
-const TIPS_SHOWN = 3;
+/** "Say it better" tips kept in the call's list (scrollable, newest first). */
+const TIPS_KEPT = 40;
 
 /** A voice call is possible when the browser can both hear (speech recognition) and speak. */
 export function canCall() {
@@ -264,11 +264,11 @@ export function CallPanel({
           // What the server heard in the audio keeps the learner's own mistakes.
           const said = result.heard?.trim() || text;
           const better = result.better?.trim() ?? '';
-          if (better) {
-            tipId.current += 1;
-            const tip = { id: tipId.current, said, better };
-            setTips((list) => [tip, ...list].slice(0, TIPS_SHOWN));
-          }
+          // Every turn gets its own card, so the top one always belongs to the last thing said
+          // ("sounds natural" when there was nothing to improve).
+          tipId.current += 1;
+          const tip = { id: tipId.current, said, better };
+          setTips((list) => [tip, ...list].slice(0, TIPS_KEPT));
           onTurnRef.current(said, result.reply, better);
           say(result.reply);
         })
@@ -545,7 +545,13 @@ export function CallPanel({
       {tips.length ? (
         <ul className="practice-tips" aria-label={t('practice.call.tips')}>
           {tips.map((tip, index) => (
-            <TipItem key={tip.id} tip={tip} first={index === 0} language={language} onSpeak={() => say(tip.better, false)} />
+            <TipItem
+              key={tip.id}
+              tip={tip}
+              first={index === 0 && status !== 'thinking'}
+              language={language}
+              onSpeak={() => say(tip.better || tip.said, false)}
+            />
           ))}
         </ul>
       ) : null}
@@ -570,16 +576,26 @@ export function CallPanel({
 /** A live tip: the better way to say it, with read-aloud and translate-on-tap. */
 function TipItem({ tip, first, language, onSpeak }: { tip: Tip; first: boolean; language: BookLanguage; onSpeak: () => void }) {
   const { t } = useTranslation();
-  const line = useLineTranslation(tip.better, language);
+  const line = useLineTranslation(tip.better || tip.said, language);
   return (
-    <li className={cn('practice-tip', !first && 'is-old')}>
+    <li className={cn('practice-tip', !first && 'is-old', !tip.better && 'is-fine')}>
       <div className="flex items-start gap-2">
-        <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+        {tip.better ? (
+          <Sparkles className="mt-1 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+        ) : (
+          <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden />
+        )}
         <div className="min-w-0 flex-1 text-left">
-          {first ? <p className="practice-label !text-accent">{t('practice.call.sayBetter')}</p> : null}
-          <p className="practice-tip-text">{tip.better}</p>
+          {first ? (
+            <p className="practice-label !text-accent">{tip.better ? t('practice.call.sayBetter') : t('practice.call.soundsNatural')}</p>
+          ) : null}
+          <p className="practice-tip-text">{tip.better || tip.said}</p>
           <TranslationText line={line} className="!mt-1 !border-0 !pt-0" />
-          {first ? <p className="mt-0.5 truncate text-xs text-faint">{tip.said}</p> : null}
+          {tip.better ? (
+            <p className={cn('mt-0.5 text-xs text-faint', first ? '' : 'truncate')}>
+              {t('practice.call.youSaid')} {tip.said}
+            </p>
+          ) : null}
         </div>
         <div className="flex shrink-0">
           <TranslateButton line={line} />

@@ -1111,7 +1111,9 @@
         "short": "Nopea vastaus",
         "normal": "Tavallinen tauko",
         "long": "Pitkä tauko"
-      }
+      },
+      "soundsNatural": "Kuulostaa luontevalta",
+      "youSaid": "Sanoit:"
     }
   },
   "coach": {

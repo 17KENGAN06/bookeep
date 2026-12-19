@@ -1111,7 +1111,9 @@
         "short": "Schnelle Antwort",
         "normal": "Normale Pause",
         "long": "Lange Pause"
-      }
+      },
+      "soundsNatural": "Klingt natürlich",
+      "youSaid": "Du hast gesagt:"
     }
   },
   "coach": {

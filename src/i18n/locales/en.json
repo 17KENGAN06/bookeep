@@ -1161,7 +1161,9 @@
         "short": "Quick reply",
         "normal": "Normal pause",
         "long": "Long pause"
-      }
+      },
+      "soundsNatural": "Sounds natural",
+      "youSaid": "You said:"
     }
   },
   "coach": {
