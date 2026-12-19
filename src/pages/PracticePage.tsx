@@ -37,7 +37,7 @@ import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { CallPanel, canCall } from '@/components/practice/CallPanel';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
-import { SpeakButton } from '@/components/vocab/kit';
+import { SpeakButton, unlockSpeech } from '@/components/vocab/kit';
 import { useDictation } from '@/hooks/useDictation';
 import { useAuth } from '@/hooks/useAuth';
 import { useBooks } from '@/hooks/useBooks';
@@ -709,6 +709,8 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                 className="btn btn-sm btn-primary"
                 onClick={() => {
                   if (dictation.listening) dictation.cancel();
+                  // Inside the tap: lets phones (iOS) play the partner's voice later.
+                  unlockSpeech();
                   setCalling(true);
                 }}
                 disabled={busy || !session.messages.length}

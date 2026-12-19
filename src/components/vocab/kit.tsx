@@ -123,13 +123,30 @@ export function speak(text: string, rate = 0.95, forced?: BookLanguage) {
  * Reads text aloud in a given language and reports when it is done (also on error, and after a
  * safety timeout: some browsers forget to fire "end"). Returns a function that stops it.
  */
+/**
+ * Phones (iOS Safari above all) only let a page talk after it spoke inside a tap. Call this in the
+ * tap that opens a voice call, so the partner's later lines are heard.
+ */
+export function unlockSpeech() {
+  if (!canSpeak()) return;
+  try {
+    const utterance = new SpeechSynthesisUtterance(' ');
+    utterance.volume = 0;
+    window.speechSynthesis.speak(utterance);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function speakText(text: string, language: BookLanguage, onEnd: () => void, rate = 0.97) {
   if (!canSpeak()) {
     onEnd();
     return () => undefined;
   }
   const synth = window.speechSynthesis;
-  synth.cancel();
+  // Some Android builds drop an utterance queued right after cancel(): wait a moment then.
+  const busy = synth.speaking || synth.pending;
+  if (busy) synth.cancel();
   let done = false;
   const finish = () => {
     if (done) return;
@@ -146,7 +163,8 @@ export function speakText(text: string, language: BookLanguage, onEnd: () => voi
   utterance.onerror = finish;
   const words = text.split(/\s+/).length;
   const timer = window.setTimeout(finish, 4000 + words * 600);
-  synth.speak(utterance);
+  if (busy) window.setTimeout(() => !done && synth.speak(utterance), 80);
+  else synth.speak(utterance);
   return () => {
     done = true;
     window.clearTimeout(timer);

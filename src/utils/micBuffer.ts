@@ -17,16 +17,24 @@ export class MicBuffer {
   private processor: ScriptProcessorNode | null = null;
   private chunks: Chunk[] = [];
   private rate = 48_000;
+  /** Bumped by stop(), so a start() still waiting for the mic gives it back instead of running on. */
+  private generation = 0;
 
   /** Starts listening. Resolves false when the browser refuses (the call still works without it). */
   async start(): Promise<boolean> {
     if (this.context) return true;
+    const generation = ++this.generation;
     try {
       const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioCtx || !navigator.mediaDevices?.getUserMedia) return false;
-      this.stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
       });
+      if (generation !== this.generation || this.context) {
+        stream.getTracks().forEach((track) => track.stop());
+        return false;
+      }
+      this.stream = stream;
       const context = new AudioCtx();
       if (context.state === 'suspended') await context.resume().catch(() => undefined);
       this.context = context;
@@ -59,6 +67,7 @@ export class MicBuffer {
   }
 
   stop() {
+    this.generation += 1;
     this.processor?.disconnect();
     this.processor = null;
     this.stream?.getTracks().forEach((track) => track.stop());

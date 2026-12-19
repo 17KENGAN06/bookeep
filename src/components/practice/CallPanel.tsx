@@ -48,6 +48,15 @@ function isEcho(heard: string, spoken: string) {
 type Tip = { id: number; said: string; better: string };
 
 /**
+ * Phones can't play speech while the microphone is open (iOS mutes it or sends it to the earpiece,
+ * Android's recogniser takes the audio focus). There the call takes turns: the mic closes while the
+ * partner talks and opens again right after; a tap on the orb cuts the partner off.
+ */
+function takesTurns() {
+  return typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse)').matches);
+}
+
+/**
  * Voice call. The browser turns speech into text, the partner answers with a short text plus a
  * one-line "say it better" for the learner's words (cheap: no full correction), and the browser
  * reads the answer aloud.
@@ -125,6 +134,34 @@ export function CallPanel({
   const turnAudioStart = useRef<number | null>(null);
   const listenSince = useRef(performance.now());
   const lastAudio = useRef<string | undefined>(undefined);
+  // Phones: mic closed while the partner speaks.
+  const halfDuplex = useRef(takesTurns()).current;
+  const deaf = useRef(false);
+  const startEngineRef = useRef<() => void>(() => undefined);
+
+  const closeEars = () => {
+    if (!halfDuplex) return;
+    deaf.current = true;
+    window.clearTimeout(silenceTimer.current);
+    const rec = engine.current;
+    engine.current = null;
+    if (rec) {
+      rec.onresult = null;
+      rec.onend = null;
+      rec.onerror = null;
+      rec.abort();
+    }
+    mic.current?.stop();
+  };
+
+  const openEars = () => {
+    if (!halfDuplex || !deaf.current) return;
+    deaf.current = false;
+    if (!alive.current) return;
+    listenSince.current = performance.now();
+    if (micOn.current) startEngineRef.current();
+    void mic.current?.start();
+  };
 
   // Keep the voice list fresh: browsers load voices late.
   useEffect(() => {
@@ -139,17 +176,20 @@ export function CallPanel({
     return () => window.speechSynthesis.removeEventListener('voiceschanged', refresh);
   }, [language]);
 
-  const quiet = useCallback(() => {
-    if (stopSpeech.current) listenSince.current = performance.now();
+  const quiet = useCallback((reopen = true) => {
+    const wasSpeaking = Boolean(stopSpeech.current);
+    if (wasSpeaking) listenSince.current = performance.now();
     stopSpeech.current?.();
     stopSpeech.current = null;
     if (spoken.current) spokeUntil.current = Date.now() + ECHO_TAIL_MS;
-  }, []);
+    if (reopen && wasSpeaking) openEars();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const say = useCallback(
     (text: string, asPartner = true) => {
       if (!alive.current) return;
-      quiet();
+      quiet(false);
+      closeEars();
       spoken.current = text;
       if (asPartner) setPartner(text);
       setStatus('speaking');
@@ -157,6 +197,7 @@ export function CallPanel({
         stopSpeech.current = null;
         spokeUntil.current = Date.now() + ECHO_TAIL_MS;
         listenSince.current = performance.now();
+        openEars();
         if (alive.current && status$.current === 'speaking') setStatus(micOn.current ? 'listening' : 'paused');
       });
     },
@@ -232,7 +273,7 @@ export function CallPanel({
 
   const startEngine = useCallback(() => {
     const Ctor = recognitionCtor();
-    if (!Ctor || !alive.current || !micOn.current || engine.current) return;
+    if (!Ctor || !alive.current || !micOn.current || engine.current || deaf.current) return;
     const rec = new Ctor();
     rec.lang = language === 'fi' ? 'fi-FI' : 'en-US';
     rec.continuous = true;
@@ -302,6 +343,7 @@ export function CallPanel({
       engine.current = null;
     }
   }, [language, quiet, scheduleSend]);
+  startEngineRef.current = startEngine;
 
   const stopEngine = useCallback(() => {
     micOn.current = false;
@@ -320,10 +362,14 @@ export function CallPanel({
   useEffect(() => {
     alive.current = true;
     micOn.current = true;
-    startEngine();
     const buffer = new MicBuffer();
     mic.current = buffer;
-    void buffer.start();
+    // Phones open the mic after the partner's first line.
+    deaf.current = halfDuplex && Boolean(firstLine);
+    if (!deaf.current) {
+      startEngine();
+      void buffer.start();
+    }
     if (firstLine) say(firstLine);
     else setStatus('listening');
     return () => {
