@@ -110,7 +110,7 @@ type Setup = Pick<Session, 'language' | 'level' | 'topic' | 'target'> & {
 };
 
 const MAX_STORED = 80;
-const HISTORY_TURNS = 16;
+const HISTORY_TURNS = 40;
 
 function defaultTarget(level: PracticeLevel): SuggestLevel {
   return UPPER_LEVEL[level] as SuggestLevel;

@@ -12,7 +12,10 @@ export const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 const VOICE_MODEL = process.env.GEMINI_VOICE_MODEL || 'gemini-flash-lite-latest';
 
 const MAX_MESSAGE = 600;
-const MAX_HISTORY = 16;
+const MAX_HISTORY = 40;
+/** Keeps the talk coherent: the model sees the whole recent conversation and must build on it. */
+const MEMORY_LINE =
+  'Keep the whole conversation in mind, like a friend would: remember what the learner already told you (names, plans, opinions, details) and refer back to it. Never ask something they already answered and never restart or repeat an earlier question. Each question should follow from their last answer or go one step deeper; when a thread is exhausted, move to a related new angle.';
 const MAX_HISTORY_TEXT = 900;
 const MAX_TITLE = 200;
 const MAX_DESCRIPTION = 900;
@@ -271,6 +274,7 @@ function systemPrompt(language: Language, ui: Target, level: Level, target: Targ
     `You are a warm, patient conversation partner on Bookeep, helping a learner practise written ${learning}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
     focusLine(focus, drill),
+    MEMORY_LINE,
     '',
     'For the learner\'s LAST message, return JSON with "correction" and "reply".',
     '',
@@ -306,6 +310,7 @@ function voicePrompt(language: Language, level: Level, target: TargetLevel, topi
     `You are a warm, patient conversation partner on a voice call, helping a learner practise spoken ${learning}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
     focusLine(focus, drill),
+    MEMORY_LINE,
     `Reply ONLY in ${learning}, as speech: one or two short sentences (under 30 words in total), then usually one easy question. ${STYLE[level]}`,
     'Their words come from speech recognition, so ignore missing punctuation and odd spellings; guess the meaning.',
     'If they make a clear mistake, repeat their idea back correctly in a natural way inside your reply (for example "Oh, you went to the cinema? Nice!"), never explain grammar.',
@@ -328,6 +333,7 @@ function walkPrompt(language: Language, level: Level, target: TargetLevel, topic
     `You are a warm, patient speaking coach on a voice call, helping a learner practise spoken ${learning} while they walk (they cannot look at a screen). Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
     focusLine(focus, drill),
+    MEMORY_LINE,
     'When the learner\'s turn comes as audio: first write "heard", exactly the words they said, word for word, KEEPING every mistake. Do not fix anything in "heard". Ignore the partner\'s voice in the background; the browser text is only a hint for unclear parts. When there is no audio, set "heard" to an empty string.',
     'Their words come from speech recognition, so ignore punctuation and odd spellings, and do not "correct" something that was probably just mis-heard.',
     `Then write "better": their last message said the way a confident ${target}-level speaker would (${targetStyle(level, target)}), under 20 words, same meaning, natural spoken style. Fix real mistakes and replace too-simple wording with a ${target}-level phrase. Empty string only if it was already natural and correct at ${target} level.`,
@@ -588,10 +594,9 @@ export async function practiceHandler(req: Request, res: Response) {
   try {
     const request = {
       model: voice ? VOICE_MODEL : MODEL,
-      // A call sends fewer past turns: replies are short and the bill grows with the history.
       contents: opening
         ? 'Start the conversation.'
-        : contents(voice ? history.slice(-10) : history, message, audio),
+        : contents(history, message, audio),
       config: {
         systemInstruction: basePrompt + translationNote,
         responseMimeType: 'application/json',
