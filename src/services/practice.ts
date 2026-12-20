@@ -18,6 +18,8 @@ export const PRACTICE_TOPICS = [
   'health',
   'city',
   'interview',
+  'psychology',
+  'ideas',
 ] as const;
 
 export type PracticeTopic = (typeof PRACTICE_TOPICS)[number] | 'free' | 'book';

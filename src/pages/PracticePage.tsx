@@ -30,6 +30,8 @@ import {
   ShoppingBag,
   SquarePen,
   UserRound,
+  Brain,
+  Lightbulb,
   UtensilsCrossed,
   type LucideIcon,
 } from 'lucide-react';
@@ -78,6 +80,8 @@ const TOPIC_ICONS: Record<(typeof PRACTICE_TOPICS)[number], LucideIcon> = {
   health: HeartPulse,
   city: Building2,
   interview: UserRound,
+  psychology: Brain,
+  ideas: Lightbulb,
 };
 
 type ChatMessage = {

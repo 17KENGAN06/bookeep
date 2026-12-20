@@ -1071,7 +1071,9 @@
       "shopping": "Zakupy",
       "health": "Zdrowie i nastrój",
       "city": "Moje miasto",
-      "interview": "Rozmowa o pracę"
+      "interview": "Rozmowa o pracę",
+      "psychology": "Psychologia",
+      "ideas": "Wielkie pytania"
     },
     "chat": {
       "placeholderEn": "Write in English…",

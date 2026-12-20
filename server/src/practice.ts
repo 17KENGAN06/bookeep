@@ -12,8 +12,13 @@ export const MODEL = process.env.GEMINI_MODEL || 'gemini-flash-latest';
 const VOICE_MODEL = process.env.GEMINI_VOICE_MODEL || 'gemini-flash-lite-latest';
 
 const MAX_MESSAGE = 600;
+/** A spoken turn can run long; the sound clip is what counts, the text is only a hint. */
+const MAX_VOICE_MESSAGE = 4000;
 const MAX_HISTORY = 40;
 /** Keeps the talk coherent: the model sees the whole recent conversation and must build on it. */
+/** A partner worth talking to, not a quiz master. */
+const PERSONA_LINE =
+  'Be an interesting person to talk to, not an interviewer: have your own views, tastes and small stories, share a surprising fact, idea or example now and then (psychology, science, culture, everyday life), gently disagree or ask "why" when it makes the talk richer, and react to what they say before asking. Any subject is welcome, including deep ones like psychology, relationships or philosophy. Still keep most of the talking for the learner.';
 const MEMORY_LINE =
   'Keep the whole conversation in mind, like a friend would: remember what the learner already told you (names, plans, opinions, details) and refer back to it. Never ask something they already answered and never restart or repeat an earlier question. Each question should follow from their last answer or go one step deeper; when a thread is exhausted, move to a related new angle.';
 const MAX_HISTORY_TEXT = 900;
@@ -66,6 +71,8 @@ const TOPICS: Record<string, string> = {
   health: 'health and feelings: sleep, sport, mood, how the learner feels today',
   city: 'the town or city where the learner lives: places, weather, people',
   interview: 'a friendly job interview where you are the interviewer',
+  psychology: 'psychology: why people act and feel the way they do, habits, motivation, relationships, emotions, personality, interesting studies and effects',
+  ideas: 'big questions: the future, technology and AI, society, philosophy, what makes a good life; trade opinions and thought experiments',
 };
 
 const STYLE: Record<Level, string> = {
@@ -274,6 +281,7 @@ function systemPrompt(language: Language, ui: Target, level: Level, target: Targ
     `You are a warm, patient conversation partner on Bookeep, helping a learner practise written ${learning}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
     focusLine(focus, drill),
+    PERSONA_LINE,
     MEMORY_LINE,
     '',
     'For the learner\'s LAST message, return JSON with "correction" and "reply".',
@@ -310,6 +318,7 @@ function voicePrompt(language: Language, level: Level, target: TargetLevel, topi
     `You are a warm, patient conversation partner on a voice call, helping a learner practise spoken ${learning}. Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
     focusLine(focus, drill),
+    PERSONA_LINE,
     MEMORY_LINE,
     `Reply ONLY in ${learning}, as speech: one or two short sentences (under 30 words in total), then usually one easy question. ${STYLE[level]}`,
     'Their words come from speech recognition, so ignore missing punctuation and odd spellings; guess the meaning.',
@@ -333,6 +342,7 @@ function walkPrompt(language: Language, level: Level, target: TargetLevel, topic
     `You are a warm, patient speaking coach on a voice call, helping a learner practise spoken ${learning} while they walk (they cannot look at a screen). Their level is about ${level} (CEFR).`,
     topicLine(topic, title, description, language),
     focusLine(focus, drill),
+    PERSONA_LINE,
     MEMORY_LINE,
     'When the learner\'s turn comes as audio: first write "heard", exactly the words they said, word for word, KEEPING every mistake. Do not fix anything in "heard". Ignore the partner\'s voice in the background; the browser text is only a hint for unclear parts. When there is no audio, set "heard" to an empty string.',
     'Their words come from speech recognition, so ignore punctuation and odd spellings, and do not "correct" something that was probably just mis-heard.',
@@ -545,7 +555,7 @@ export async function practiceHandler(req: Request, res: Response) {
   const history = parseHistory(body.history);
   const message = typeof body.message === 'string' ? body.message.trim() : '';
 
-  if (message.length > MAX_MESSAGE) {
+  if (message.length > (body.mode === 'voice' ? MAX_VOICE_MESSAGE : MAX_MESSAGE)) {
     res.status(400).json({ error: 'too_long', max: MAX_MESSAGE });
     return;
   }

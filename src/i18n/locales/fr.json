@@ -1023,7 +1023,9 @@
       "shopping": "Shopping",
       "health": "Santé & humeur",
       "city": "Ma ville",
-      "interview": "Entretien d'embauche"
+      "interview": "Entretien d'embauche",
+      "psychology": "Psychologie",
+      "ideas": "Grandes questions"
     },
     "chat": {
       "placeholderEn": "Write in English…",

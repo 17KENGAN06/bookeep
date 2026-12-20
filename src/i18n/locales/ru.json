@@ -1127,7 +1127,9 @@
       "shopping": "Покупки",
       "health": "Здоровье и настроение",
       "city": "Мой город",
-      "interview": "Собеседование"
+      "interview": "Собеседование",
+      "psychology": "Психология",
+      "ideas": "Большие вопросы"
     },
     "chat": {
       "placeholderEn": "Write in English…",

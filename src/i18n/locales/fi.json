@@ -1023,7 +1023,9 @@
       "shopping": "Ostokset",
       "health": "Terveys ja mieliala",
       "city": "Kotikaupunki",
-      "interview": "Työhaastattelu"
+      "interview": "Työhaastattelu",
+      "psychology": "Psykologia",
+      "ideas": "Isot kysymykset"
     },
     "chat": {
       "placeholderEn": "Write in English…",
