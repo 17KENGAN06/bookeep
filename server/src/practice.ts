@@ -72,6 +72,11 @@ const TOPICS: Record<string, string> = {
   city: 'the town or city where the learner lives: places, weather, people',
   interview: 'a friendly job interview where you are the interviewer',
   psychology: 'psychology: why people act and feel the way they do, habits, motivation, relationships, emotions, personality, interesting studies and effects',
+  advice: 'talking through a problem: the learner shares something that worries or bothers them (work, studies, people, decisions); listen with empathy, ask what happened and how they feel, then think it through together and offer a gentle idea or two, like a wise friend (not a therapist; for anything serious, kindly suggest talking to someone they trust or a professional)',
+  stories: 'storytelling: the learner tells a story from their life (a funny, strange or important moment); help them tell it well with follow-up questions about what happened, who was there and how it ended, and share a short story of your own',
+  debate: 'a friendly debate: pick a light, two-sided question (e.g. city or countryside, cats or dogs, remote work, social media), let the learner choose a side and argue it, push back politely with counter-arguments, then switch sides',
+  goals: 'goals and dreams: what the learner wants to achieve, learn or change, plans for the year, dream jobs and places; help them make a small next step',
+  whatif: 'what-if questions: playful hypothetical situations (if you could live anywhere, if you won a lot of money, if you could have any skill); good for practising "would" and imagination',
   ideas: 'big questions: the future, technology and AI, society, philosophy, what makes a good life; trade opinions and thought experiments',
 };
 

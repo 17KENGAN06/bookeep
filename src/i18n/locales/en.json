@@ -1075,7 +1075,12 @@
       "city": "My city",
       "interview": "Job interview",
       "psychology": "Psychology",
-      "ideas": "Big questions"
+      "ideas": "Big questions",
+      "advice": "Talk through a problem",
+      "stories": "Life stories",
+      "debate": "Friendly debate",
+      "goals": "Goals and dreams",
+      "whatif": "What if…"
     },
     "chat": {
       "placeholderEn": "Write in English…",

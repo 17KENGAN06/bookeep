@@ -1025,7 +1025,12 @@
       "city": "Ma ville",
       "interview": "Entretien d'embauche",
       "psychology": "Psychologie",
-      "ideas": "Grandes questions"
+      "ideas": "Grandes questions",
+      "advice": "Parler d'un problème",
+      "stories": "Histoires de vie",
+      "debate": "Débat amical",
+      "goals": "Objectifs et rêves",
+      "whatif": "Et si…"
     },
     "chat": {
       "placeholderEn": "Write in English…",

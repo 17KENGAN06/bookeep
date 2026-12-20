@@ -1129,7 +1129,12 @@
       "city": "Мой город",
       "interview": "Собеседование",
       "psychology": "Психология",
-      "ideas": "Большие вопросы"
+      "ideas": "Большие вопросы",
+      "advice": "Обсудить проблему",
+      "stories": "Истории из жизни",
+      "debate": "Дружеский спор",
+      "goals": "Цели и мечты",
+      "whatif": "Что, если…"
     },
     "chat": {
       "placeholderEn": "Write in English…",

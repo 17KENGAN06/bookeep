@@ -1073,7 +1073,12 @@
       "city": "Moje miasto",
       "interview": "Rozmowa o pracę",
       "psychology": "Psychologia",
-      "ideas": "Wielkie pytania"
+      "ideas": "Wielkie pytania",
+      "advice": "Pogadać o problemie",
+      "stories": "Historie z życia",
+      "debate": "Przyjazna debata",
+      "goals": "Cele i marzenia",
+      "whatif": "Co by było, gdyby…"
     },
     "chat": {
       "placeholderEn": "Write in English…",

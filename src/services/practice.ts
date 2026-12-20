@@ -18,6 +18,11 @@ export const PRACTICE_TOPICS = [
   'health',
   'city',
   'interview',
+  'advice',
+  'stories',
+  'debate',
+  'goals',
+  'whatif',
   'psychology',
   'ideas',
 ] as const;

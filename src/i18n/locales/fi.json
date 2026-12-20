@@ -1025,7 +1025,12 @@
       "city": "Kotikaupunki",
       "interview": "Työhaastattelu",
       "psychology": "Psykologia",
-      "ideas": "Isot kysymykset"
+      "ideas": "Isot kysymykset",
+      "advice": "Puhu ongelmasta",
+      "stories": "Tarinoita elämästä",
+      "debate": "Ystävällinen väittely",
+      "goals": "Tavoitteet ja unelmat",
+      "whatif": "Entä jos…"
     },
     "chat": {
       "placeholderEn": "Write in English…",

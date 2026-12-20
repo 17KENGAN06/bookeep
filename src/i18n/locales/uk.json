@@ -1129,7 +1129,12 @@
       "city": "Моє місто",
       "interview": "Співбесіда",
       "psychology": "Психологія",
-      "ideas": "Великі питання"
+      "ideas": "Великі питання",
+      "advice": "Обговорити проблему",
+      "stories": "Історії з життя",
+      "debate": "Дружня суперечка",
+      "goals": "Цілі та мрії",
+      "whatif": "Що, якби…"
     },
     "chat": {
       "placeholderEn": "Write in English…",

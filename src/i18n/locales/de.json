@@ -1025,7 +1025,12 @@
       "city": "Meine Stadt",
       "interview": "Vorstellungsgespräch",
       "psychology": "Psychologie",
-      "ideas": "Große Fragen"
+      "ideas": "Große Fragen",
+      "advice": "Über ein Problem reden",
+      "stories": "Geschichten aus dem Leben",
+      "debate": "Freundliche Debatte",
+      "goals": "Ziele und Träume",
+      "whatif": "Was wäre, wenn…"
     },
     "chat": {
       "placeholderEn": "Write in English…",
