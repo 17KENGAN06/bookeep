@@ -1154,7 +1154,9 @@
         "system": "Voz del dispositivo",
         "iosHint": "En iPhone la voz del dispositivo no suena en modo silencio: cambia el interruptor lateral."
       }
-    }
+    },
+    "used": "Usaste una frase que estás aprendiendo: {{phrases}}",
+    "phraseSaved": "«{{phrase}}» añadida al vocabulario"
   },
   "coach": {
     "title": "Entrenador IA",

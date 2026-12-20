@@ -1204,7 +1204,9 @@
         "system": "Device voice",
         "iosHint": "On iPhone the device voice is silent in silent mode: flip the side switch."
       }
-    }
+    },
+    "used": "You used a phrase you're learning: {{phrases}}",
+    "phraseSaved": "“{{phrase}}” added to your vocabulary"
   },
   "coach": {
     "title": "AI coach",

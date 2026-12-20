@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowUp, AudioLines, Check, Ellipsis, Footprints, Lock, LockOpen, Mic, MicOff, MonitorSmartphone, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
+import { ArrowUp, AudioLines, BookmarkCheck, Check, Ellipsis, Footprints, Lock, LockOpen, Mic, MicOff, MonitorSmartphone, PhoneOff, RotateCcw, Sparkles, Timer, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { canSpeak, getVoicePref, setVoicePref, speakText, voicesFor } from '@/components/vocab/kit';
 import { recognitionCtor, type Recognition } from '@/hooks/useDictation';
@@ -13,6 +13,7 @@ import {
   type SuggestLevel,
 } from '@/services/practice';
 import type { BookLanguage } from '@/types/book';
+import type { PracticePhrase } from '@/services/practice';
 import { cn } from '@/utils/cn';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import { MicBuffer } from '@/utils/micBuffer';
@@ -75,7 +76,7 @@ function isEcho(heard: string, spoken: string) {
   return shared / said.length >= 0.6;
 }
 
-type Tip = { id: number; said: string; better: string };
+type Tip = { id: number; said: string; better: string; phrase?: string; used?: string[] };
 
 /**
  * Phones can't play speech while the microphone is open (iOS mutes it or sends it to the earpiece,
@@ -118,7 +119,7 @@ export function CallPanel({
   firstTranslation?: string;
   getHistory: () => PracticeTurn[];
   ask: (history: PracticeTurn[], message: string, signal: AbortSignal, audio?: string, style?: CallStyle) => Promise<PracticeResponse>;
-  onTurn: (said: string, reply: string, better: string, translation?: string) => void;
+  onTurn: (said: string, reply: string, better: string, translation?: string, extra?: { phrase?: PracticePhrase; used?: string[] }) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
@@ -127,6 +128,8 @@ export function CallPanel({
   const [partner, setPartner] = useState(firstLine ?? '');
   const [partnerTranslation, setPartnerTranslation] = useState(firstTranslation ?? '');
   const [tips, setTips] = useState<Tip[]>([]);
+  // Saved phrases used in the last turn: shown in every mode, also on a walk.
+  const [lastUsed, setLastUsed] = useState<string[]>([]);
   const [error, setError] = useState<PracticeErrorCode | 'mic_denied' | null>(null);
   const [voices, setVoices] = useState<SpeechSynthesisVoice[]>(() => voicesFor(language));
   const [voiceURI, setVoiceURI] = useState<string | null>(() => getVoicePref(language));
@@ -349,9 +352,10 @@ export function CallPanel({
           // Every turn gets its own card, so the top one always belongs to the last thing said
           // ("sounds natural" when there was nothing to improve).
           tipId.current += 1;
-          const tip = { id: tipId.current, said, better };
+          const tip = { id: tipId.current, said, better, phrase: result.phrase?.phrase, used: result.used };
           setTips((list) => [tip, ...list].slice(0, TIPS_KEPT));
-          onTurnRef.current(said, result.reply, better, result.replyTranslation);
+          setLastUsed(result.used ?? []);
+          onTurnRef.current(said, result.reply, better, result.replyTranslation, { phrase: result.phrase, used: result.used });
           setPartnerTranslation(result.replyTranslation ?? '');
           say(result.reply);
         })
@@ -714,6 +718,12 @@ export function CallPanel({
       <div className="practice-call-captions">
         {partner ? <p className="practice-call-partner">{partner}</p> : null}
         {partner && partnerTranslation ? <p className="practice-call-translation">{partnerTranslation}</p> : null}
+        {lastUsed.length ? (
+          <p className="practice-used mx-auto">
+            <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+            <span>{t('practice.used', { phrases: lastUsed.map((item) => `«${item}»`).join(', ') })}</span>
+          </p>
+        ) : null}
         {heard && (status === 'listening' || status === 'thinking') ? <p className="practice-call-you">{heard}</p> : null}
         {heard && status === 'listening' ? (
           <button type="button" className="btn btn-sm btn-secondary mx-auto" onClick={commit}>
@@ -787,6 +797,12 @@ function TipItem({ tip, first, language, onSpeak }: { tip: Tip; first: boolean; 
             <p className="practice-label !text-accent">{tip.better ? t('practice.call.sayBetter') : t('practice.call.soundsNatural')}</p>
           ) : null}
           <p className="practice-tip-text">{tip.better || tip.said}</p>
+          {tip.phrase ? (
+            <p className="practice-tip-phrase">
+              <BookmarkCheck className="h-3 w-3 shrink-0" aria-hidden />
+              {t('practice.phraseSaved', { phrase: tip.phrase })}
+            </p>
+          ) : null}
           <TranslationText line={line} className="!mt-1 !border-0 !pt-0" />
           {tip.better ? (
             <p className={cn('mt-0.5 text-xs text-faint', first ? '' : 'truncate')}>

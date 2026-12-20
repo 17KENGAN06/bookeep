@@ -1154,7 +1154,9 @@
         "system": "Laitteen ääni",
         "iosHint": "iPhonessa laitteen ääni ei kuulu äänettömässä tilassa: käännä sivukytkintä."
       }
-    }
+    },
+    "used": "Käytit opettelemaasi fraasia: {{phrases}}",
+    "phraseSaved": "”{{phrase}}” lisätty sanastoon"
   },
   "coach": {
     "title": "AI-valmentaja",

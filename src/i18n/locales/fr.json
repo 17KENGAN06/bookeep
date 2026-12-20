@@ -1154,7 +1154,9 @@
         "system": "Voix de l'appareil",
         "iosHint": "Sur iPhone, la voix de l'appareil est muette en mode silencieux : bascule le bouton latéral."
       }
-    }
+    },
+    "used": "Tu as utilisé une expression apprise : {{phrases}}",
+    "phraseSaved": "« {{phrase}} » ajoutée au vocabulaire"
   },
   "coach": {
     "title": "Coach IA",

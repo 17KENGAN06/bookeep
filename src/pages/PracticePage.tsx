@@ -37,6 +37,7 @@ import {
   Target,
   WandSparkles,
   Zap,
+  Check,
   Lightbulb,
   UtensilsCrossed,
   type LucideIcon,
@@ -47,6 +48,8 @@ import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { CallPanel, canCall } from '@/components/practice/CallPanel';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
+import { useCoachPhrases } from '@/components/coach/SaveToVocab';
+import type { PracticePhrase } from '@/services/practice';
 import { ReportView } from '@/components/coach/ReportView';
 import { createReport, type PracticeReport } from '@/services/coach';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
@@ -107,6 +110,8 @@ type ChatMessage = {
   voice?: boolean;
   /** A1–A2: the partner's line in the site language, shown under it. */
   translation?: string;
+  /** Saved phrases the learner used in this message. */
+  used?: string[];
 };
 
 type Session = {
@@ -450,6 +455,9 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   const [confirmNew, setConfirmNew] = useState(false);
   const [calling, setCalling] = useState(false);
   const callStart = useRef(0);
+  const phrases = useCoachPhrases(session.language);
+  const practisingRef = useRef(phrases.practising);
+  practisingRef.current = phrases.practising;
   const [review, setReview] = useState<Review | null>(null);
   const reviewSource = useRef<{ source: 'chat' | 'call'; turns: PracticeTurn[] } | null>(null);
 
@@ -500,6 +508,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             .map((item) => ({ role: item.role, text: item.text })),
           message,
           focus: session.focus,
+          practising: message ? practisingRef.current : undefined,
         },
         controller.signal,
       );
@@ -566,6 +575,13 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
     setBusy(true);
     try {
       const result = await request(before, message);
+      phrases.autoSave(
+        (result.correction?.phrases ?? []).slice(0, 2).map((item) => ({
+          term: item.phrase,
+          definition: item.meaning,
+          context: result.correction?.natural,
+        })),
+      );
       setSession((current) =>
         current
           ? {
@@ -576,6 +592,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                     ? {
                         ...item,
                         correction: result.correction,
+                        used: result.used,
                         failed: undefined,
                       }
                     : item,
@@ -648,6 +665,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
           audio,
           callStyle,
           focus: session.focus,
+          practising: practisingRef.current,
         },
         signal,
       ),
@@ -655,7 +673,8 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   );
 
   const addVoiceTurn = useCallback(
-    (said: string, reply: string, better: string, translation?: string) => {
+    (said: string, reply: string, better: string, translation?: string, extra?: { phrase?: PracticePhrase; used?: string[] }) => {
+      if (extra?.phrase) phrases.autoSave([{ term: extra.phrase.phrase, definition: extra.phrase.meaning, context: better }]);
       setSession((current) =>
         current
           ? {
@@ -667,11 +686,13 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                   role: 'user',
                   text: said,
                   voice: true,
+                  used: extra?.used,
                   correction: better
                     ? {
                         ok: false,
                         corrected: said,
                         natural: better,
+                        phrases: extra?.phrase ? [extra.phrase] : undefined,
                         mistakes: [],
                         note: '',
                       }
@@ -683,7 +704,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
           : current,
       );
     },
-    [setSession],
+    [setSession, phrases],
   );
 
   const lastAi = [...session.messages].reverse().find((item) => item.role === 'ai');
@@ -823,6 +844,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                   ) : null}
                   {item.text}
                 </div>
+                {item.used?.length ? <UsedPhrases phrases={item.used} /> : null}
                 {item.correction ? (
                   <CorrectionCard
                     original={item.text}
@@ -995,5 +1017,16 @@ function ReviewSheet({ review, onClose, onRetry }: { review: Review; onClose: ()
         )}
       </div>
     </div>
+  );
+}
+
+/** "You used a phrase you are learning": the point of the phrase loop, so it gets a moment. */
+export function UsedPhrases({ phrases }: { phrases: string[] }) {
+  const { t } = useTranslation();
+  return (
+    <p className="practice-used">
+      <Check className="h-3.5 w-3.5 shrink-0" aria-hidden />
+      <span>{t('practice.used', { phrases: phrases.map((item) => `«${item}»`).join(', ') })}</span>
+    </p>
   );
 }

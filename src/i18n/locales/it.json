@@ -1154,7 +1154,9 @@
         "system": "Voce del dispositivo",
         "iosHint": "Su iPhone la voce del dispositivo non si sente in modalità silenziosa: sposta l'interruttore laterale."
       }
-    }
+    },
+    "used": "Hai usato una frase che stai imparando: {{phrases}}",
+    "phraseSaved": "«{{phrase}}» aggiunta al vocabolario"
   },
   "coach": {
     "title": "Coach IA",

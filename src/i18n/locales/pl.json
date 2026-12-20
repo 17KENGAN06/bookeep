@@ -1202,7 +1202,9 @@
         "system": "Głos urządzenia",
         "iosHint": "Na iPhonie głos urządzenia nie gra w trybie cichym: przełącz boczny przełącznik."
       }
-    }
+    },
+    "used": "Użyłeś frazy ze słownika: {{phrases}}",
+    "phraseSaved": "Fraza „{{phrase}}” dodana do słownika"
   },
   "coach": {
     "title": "Trener AI",

@@ -123,6 +123,8 @@ type PracticeBody = {
   audio?: unknown;
   /** AI coach mini-dialog: a mistake type the conversation should make the learner use. */
   focus?: unknown;
+  /** Phrases from the learner's AI vocabulary set that the talk should bring back. */
+  practising?: unknown;
 };
 
 type Mistake = { wrong: string; right: string; why: string; type?: string };
@@ -490,6 +492,34 @@ function parseCorrection(value: unknown, message: string): Correction {
 }
 
 /** Call extras: what the learner really said (from the audio) and the quick tip. */
+const PHRASE_SCHEMA = {
+  type: 'object',
+  properties: { phrase: { type: 'string' }, meaning: { type: 'string' } },
+  required: ['phrase', 'meaning'],
+};
+
+/** The phrases the site sends back for recycling: a few short strings. */
+function phraseList(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((item): item is string => typeof item === 'string').map((item) => item.trim().replace(/["\n]/g, '')))]
+    .filter((item) => item.length > 1 && item.length <= 60)
+    .slice(0, 6);
+}
+
+function phraseFrom(value: unknown) {
+  const item = (value ?? {}) as { phrase?: unknown; meaning?: unknown };
+  const phrase = str(item.phrase, 80);
+  return phrase ? { phrase: { phrase, meaning: str(item.meaning, 120) } } : {};
+}
+
+/** Only phrases that really were on the list count as "used". */
+function usedFrom(value: unknown, practising: string[]) {
+  if (!Array.isArray(value)) return {};
+  const known = new Map(practising.map((item) => [item.toLowerCase(), item]));
+  const used = value.map((item) => (typeof item === 'string' ? known.get(item.trim().toLowerCase()) : undefined)).filter(Boolean);
+  return used.length ? { used } : {};
+}
+
 function voiceExtras(data: Record<string, unknown>, message: string) {
   const heard = str(data.heard, 1200);
   return { heard, better: betterLine(data.better, heard || message) };
@@ -595,9 +625,17 @@ export async function practiceHandler(req: Request, res: Response) {
   // Beginners (A1–A2) get each partner line translated into the site language in the same answer.
   const withTranslation = (level === 'A1' || level === 'A2') && (ui as string) !== language;
   const baseSchema = (opening ? OPENER_SCHEMA : walk ? WALK_SCHEMA : voice ? VOICE_SCHEMA : REPLY_SCHEMA) as { properties: Record<string, unknown> };
-  const schema = withTranslation
-    ? { ...baseSchema, properties: { ...baseSchema.properties, replyTranslation: { type: 'string' } } }
-    : baseSchema;
+  const practising = opening ? [] : phraseList(body.practising);
+  const schema = {
+    ...baseSchema,
+    properties: {
+      ...baseSchema.properties,
+      ...(withTranslation ? { replyTranslation: { type: 'string' } } : {}),
+      // Voice turns: the one phrase worth keeping from "better", for the learner's vocabulary.
+      ...(voice ? { phrase: PHRASE_SCHEMA } : {}),
+      ...(practising.length ? { used: { type: 'array', items: { type: 'string' } } } : {}),
+    },
+  };
   const basePrompt = opening
     ? openerPrompt(language, level, topic, title, description, drillFocus)
     : voice
@@ -605,6 +643,12 @@ export async function practiceHandler(req: Request, res: Response) {
       : systemPrompt(language, ui, level, target, topic, title, description, focus, Boolean(drillFocus));
   const translationNote = withTranslation
     ? `\nAlso return "replyTranslation": your "reply" translated into natural, simple ${LANGUAGE_NAME[ui]}, so a beginner understands the question.`
+    : '';
+  const phraseNote = voice
+    ? `\nAlso return "phrase": the single most useful ${target}-level expression from "better" (2–6 words, in ${LANGUAGE_NAME[language]}, the part that makes it sound more advanced, e.g. "ended up", "to be honest", "it turned out that") with "meaning" in ${LANGUAGE_NAME[ui]} (under 8 words). Both empty strings when "better" is empty.`
+    : '';
+  const practiseNote = practising.length
+    ? `\nThe learner is collecting these phrases and wants to use them in real talk: ${practising.map((item) => `"${item}"`).join(', ')}. About every third turn, ask something whose natural answer would use one of them (do not say the phrase yourself first, never quiz or mention the list). If the learner's last message used one of them correctly (small changes of form are fine), list it in "used" exactly as written above; otherwise "used" is empty.`
     : '';
 
   try {
@@ -614,7 +658,7 @@ export async function practiceHandler(req: Request, res: Response) {
         ? 'Start the conversation.'
         : contents(history, message, audio),
       config: {
-        systemInstruction: basePrompt + translationNote,
+        systemInstruction: basePrompt + translationNote + phraseNote + practiseNote,
         responseMimeType: 'application/json',
         responseJsonSchema: schema,
         // Thinking counts towards the limit, and a long "heard" needs room too.
@@ -675,6 +719,8 @@ export async function practiceHandler(req: Request, res: Response) {
       ...(correction ? { correction } : {}),
       ...(voice ? voiceExtras(data, message) : {}),
       ...(withTranslation && str(data.replyTranslation, 2000) ? { replyTranslation: str(data.replyTranslation, 2000) } : {}),
+      ...(voice ? phraseFrom(data.phrase) : {}),
+      ...(practising.length ? usedFrom(data.used, practising) : {}),
       ...(used !== null ? { remaining: Math.max(0, DAILY_LIMIT - used) } : {}),
     });
   } catch (error) {

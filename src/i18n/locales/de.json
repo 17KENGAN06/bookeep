@@ -1154,7 +1154,9 @@
         "system": "Gerätestimme",
         "iosHint": "Auf dem iPhone ist die Gerätestimme im Stumm-Modus nicht zu hören: Seitenschalter umlegen."
       }
-    }
+    },
+    "used": "Du hast eine Lernphrase benutzt: {{phrases}}",
+    "phraseSaved": "„{{phrase}}“ zum Wortschatz hinzugefügt"
   },
   "coach": {
     "title": "KI-Coach",
