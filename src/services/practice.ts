@@ -18,6 +18,7 @@ export const PRACTICE_TOPICS = [
   'health',
   'city',
   'interview',
+  'curveball',
   'advice',
   'stories',
   'debate',
