@@ -543,14 +543,16 @@ export function CallPanel({
   useEffect(() => {
     alive.current = true;
     micOn.current = true;
-    const buffer = new MicBuffer();
+    // iPhone/iPad: a second mic stream (for the sound clip) moves the partner's voice to the quiet
+    // earpiece and slows recognition down, so there the turn goes as recognised text only.
+    const buffer = keepEngine ? null : new MicBuffer();
     mic.current = buffer;
     // Phones open the mic after the partner's first line.
     deaf.current = halfDuplex && !keepEngine && Boolean(firstLine);
     if (keepEngine && firstLine) muted.current = true;
     if (!deaf.current) {
       startEngine();
-      void buffer.start();
+      void buffer?.start();
     }
     if (firstLine) say(firstLine);
     else setStatus('listening');
@@ -559,7 +561,7 @@ export function CallPanel({
       quiet();
       stopEngine();
       pending.current?.abort();
-      buffer.stop();
+      buffer?.stop();
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
