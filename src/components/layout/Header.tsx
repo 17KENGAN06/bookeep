@@ -18,7 +18,6 @@ const links = [
   { to: '/articles', key: 'nav.articles' },
   { to: '/library', key: 'nav.library' },
   { to: '/vocabulary', key: 'nav.vocabulary' },
-  { to: '/coach', key: 'nav.practice' },
   { to: '/subscribe', key: 'nav.subscribe' },
   { to: '/about', key: 'nav.about' },
   { to: '/contact', key: 'nav.contact' },
