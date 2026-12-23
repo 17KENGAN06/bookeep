@@ -791,7 +791,9 @@
       "correctAnswer": "Risposta:",
       "finished": "Turno completato",
       "again": "Gioca ancora",
-      "toRepeat": "Da rivedere"
+      "toRepeat": "Da rivedere",
+      "hint": "Aiuto",
+      "moreHint": "Un’altra lettera"
     },
     "flash": {
       "flip": "Gira la scheda",
@@ -848,13 +850,13 @@
       "start": "Inizia il ripasso",
       "show": "Mostra risposta",
       "recallHint": "Prima prova a ricordare. Spazio mostra la risposta.",
-      "gradeHint": "Quanto bene la sapevi? Tasti 1–4.",
-      "again": "Di nuovo",
-      "hard": "Difficile",
-      "good": "Bene",
+      "gradeHint": "Segna quanto facilmente l’hai ricordata. Tasti 1–3.",
+      "again": "Dimenticata",
+      "hard": "A fatica",
+      "good": "Ricordata",
       "easy": "Facile",
       "done": "Ripasso finito per ora",
-      "tally": "Di nuovo {{again}} · Difficile {{hard}} · Bene {{good}} · Facile {{easy}}",
+      "tally": "Dimenticata {{again}} · A fatica {{hard}} · Ricordata {{good}}",
       "nothing": "Niente da ripassare",
       "nothingDetail": "Tutte le parole sono in programma più avanti. Torna domani."
     },
@@ -970,6 +972,40 @@
     "simplify": {
       "action": "Spiega in modo semplice + esempio",
       "failed": "Spiegazione non disponibile. Riprova tra poco."
+    },
+    "start": {
+      "title": "Parole da ripassare oggi: {{count}}",
+      "titleDone": "Tutto ripassato per oggi",
+      "text": "Circa {{minutes}} min. Inizia da qui: ogni parola torna proprio quando inizi a dimenticarla.",
+      "textDone": "Nuove parole compariranno qui domani. Intanto gioca a qualsiasi gioco qui sotto.",
+      "cta": "Inizia",
+      "ctaDone": "Apri"
+    },
+    "levels": {
+      "intro": "I giochi vanno dal facile al difficile. Inizia le parole nuove con quelli facili, poi scendi.",
+      "easy": "Facile",
+      "easyHint": "riconoscere la parola",
+      "medium": "Medio",
+      "mediumHint": "ricordare con un aiuto",
+      "hard": "Difficile",
+      "hardHint": "scriverla da solo"
+    },
+    "howto": {
+      "review": "Guarda la parola e ricorda il significato. Tocca «Mostra risposta» e segna con sincerità: «Dimenticata», «A fatica» o «Ricordata». Le parole dimenticate tornano di nuovo.",
+      "flashcards": "Tocca la carta per girarla. Conosci la parola? Tocca «La so». Altrimenti «Sto imparando»: tornerà più tardi.",
+      "match": "Tocca una parola, poi il suo significato. La coppia sparisce. Completa tutte le coppie il più velocemente possibile.",
+      "truefalse": "Vedi una parola e un significato. Decidi se vanno insieme. Hai 60 secondi.",
+      "test": "Scegli la risposta giusta tra quattro. Alla fine vedi il punteggio e le parole da ripassare.",
+      "learn": "Prima scegli la risposta tra le opzioni, poi scrivi la parola da solo. Gli errori vanno bene: la parola torna solo un po’ più tardi.",
+      "scramble": "Tocca le lettere in ordine per comporre la parola. Bloccato? «Aiuto» mette la lettera successiva.",
+      "write": "Vedi la parola o il significato e scrivi l’altro lato. I piccoli errori di battitura sono perdonati. Non ricordi? «Aiuto» mostra la prima lettera.",
+      "gap": "In una frase del libro manca una parola. Scrivila. «Aiuto» mostra la prima lettera.",
+      "listen": "Ascolta la parola e scrivi ciò che senti. La lumaca legge più lentamente. «Aiuto» mostra la prima lettera."
+    },
+    "round": {
+      "label": "Parole per turno:",
+      "all": "Tutte ({{count}})",
+      "other": "Altre parole"
     }
   },
   "articles": {

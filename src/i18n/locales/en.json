@@ -841,7 +841,9 @@
       "correctAnswer": "Answer:",
       "finished": "Round complete",
       "again": "Play again",
-      "toRepeat": "Worth another look"
+      "toRepeat": "Worth another look",
+      "hint": "Hint",
+      "moreHint": "One more letter"
     },
     "flash": {
       "flip": "Flip card",
@@ -898,13 +900,13 @@
       "start": "Start review",
       "show": "Show answer",
       "recallHint": "Try to recall the answer first. Space shows it.",
-      "gradeHint": "How well did you know it? Keys 1–4.",
-      "again": "Again",
+      "gradeHint": "Mark how easily you recalled it. Keys 1–3.",
+      "again": "Forgot",
       "hard": "Hard",
-      "good": "Good",
+      "good": "Remembered",
       "easy": "Easy",
       "done": "Review done for now",
-      "tally": "Again {{again}} · Hard {{hard}} · Good {{good}} · Easy {{easy}}",
+      "tally": "Forgot {{again}} · Hard {{hard}} · Remembered {{good}}",
       "nothing": "Nothing to review",
       "nothingDetail": "Every word is scheduled for later. Come back tomorrow."
     },
@@ -1020,6 +1022,40 @@
     "simplify": {
       "action": "Explain simply + example",
       "failed": "Couldn't get an explanation. Try again a little later."
+    },
+    "start": {
+      "title": "Words to review today: {{count}}",
+      "titleDone": "All reviewed for today",
+      "text": "About {{minutes}} min. Start here: each word comes back just when you begin to forget it.",
+      "textDone": "New words will show up here tomorrow. Meanwhile, play any game below.",
+      "cta": "Start",
+      "ctaDone": "Open"
+    },
+    "levels": {
+      "intro": "Games go from easy to hard. Start new words with the easy ones, then move down.",
+      "easy": "Easy",
+      "easyHint": "recognise the word",
+      "medium": "Medium",
+      "mediumHint": "recall with a hint",
+      "hard": "Hard",
+      "hardHint": "write it yourself"
+    },
+    "howto": {
+      "review": "Look at the word and recall its meaning. Tap “Show answer”, then be honest: “Forgot”, “Hard” or “Remembered”. Forgotten words come back again.",
+      "flashcards": "Tap the card to flip it. Know the word? Tap “Know it”. If not, “Still learning”: it comes back later.",
+      "match": "Tap a word, then its meaning. The pair disappears. Clear all pairs as fast as you can.",
+      "truefalse": "You see a word and a meaning. Decide if they belong together. You have 60 seconds.",
+      "test": "Pick the right answer out of four. At the end you get a score and the words worth repeating.",
+      "learn": "First you pick the answer from options, then you type the word yourself. Mistakes are fine: the word just comes back a bit later.",
+      "scramble": "Tap the letters in order to build the word. Stuck? “Hint” places the next letter.",
+      "write": "You see the word or its meaning and type the other side. Small typos are forgiven. Can’t remember? Tap “Hint” to open the first letter.",
+      "gap": "A sentence from the book is missing a word. Type it in. “Hint” opens the first letter.",
+      "listen": "Listen to the word and type what you hear. The snail reads it slower. “Hint” opens the first letter."
+    },
+    "round": {
+      "label": "Words per round:",
+      "all": "All ({{count}})",
+      "other": "Other words"
     }
   },
   "articles": {

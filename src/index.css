@@ -2605,6 +2605,54 @@
   border-color: color-mix(in oklab, var(--app-accent) 35%, var(--app-line));
   background: linear-gradient(180deg, var(--app-accent-soft), transparent), var(--card-fill, var(--app-surface-2));
 }
+.vocab-start {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in oklab, var(--app-accent) 35%, var(--app-line));
+  background: linear-gradient(180deg, var(--app-accent-soft), transparent), var(--card-fill, var(--app-surface-2));
+  transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.vocab-start:hover {
+  border-color: color-mix(in oklab, var(--app-accent) 60%, var(--app-line));
+  transform: translateY(-1px);
+}
+.vocab-start:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+.vocab-level-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--app-accent);
+  transform: translateY(-1px);
+}
+.vocab-level-dot.is-medium {
+  background: #f2c14e;
+}
+.vocab-level-dot.is-hard {
+  background: #f08a5d;
+}
+.vocab-howto {
+  display: flex;
+  gap: 0.625rem;
+  align-items: flex-start;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-card);
+  border: 1px dashed var(--app-line-strong);
+  color: var(--app-muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+.vocab-hint-line {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.25em;
+  color: var(--app-ink);
+}
 .vocab-mode.is-disabled {
   opacity: 0.45;
   cursor: not-allowed;

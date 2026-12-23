@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import type { BookLanguage } from '@/types/book';
 import { termLanguage } from '@/utils/vocabLanguage';
-import { Check, RotateCcw, Volume2, X } from 'lucide-react';
+import { Check, Lightbulb, RotateCcw, Volume2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { VocabCard } from '@/types/vocab';
 import { checkAnswer, type Verdict } from '@/utils/vocabAnswer';
@@ -278,6 +278,22 @@ export function OptionButton({
 
 export type Checked = { verdict: Verdict; given: string; expected: string };
 
+/** The answer with its first `shown` letters visible and the rest as blanks: "ap___". */
+export function hintLine(expected: string, shown: number) {
+  let letters = 0;
+  return [...expected.trim()]
+    .map((ch) => {
+      if (!/\p{L}|\p{N}/u.test(ch)) return ch;
+      letters += 1;
+      return letters <= shown ? ch : '_';
+    })
+    .join('');
+}
+
+function letterCount(text: string) {
+  return [...text].filter((ch) => /\p{L}|\p{N}/u.test(ch)).length;
+}
+
 /**
  * Text answer with the verdict under it. Enter checks, Enter again goes on; a wrong answer can
  * be overruled ("I was right") for typos the checker did not forgive.
@@ -299,12 +315,16 @@ export function TypeAnswer({
   const { t } = useTranslation();
   const [value, setValue] = useState('');
   const [checked, setChecked] = useState<Checked | null>(null);
+  // Each hint opens one more letter of the answer (never the whole word).
+  const [hints, setHints] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const maxHints = Math.max(1, letterCount(expected) - 1);
 
   useEffect(() => {
     setValue('');
     setChecked(null);
+    setHints(0);
     inputRef.current?.focus();
   }, [autoFocusKey]);
 
@@ -324,6 +344,11 @@ export function TypeAnswer({
 
   return (
     <form onSubmit={submit} className="space-y-3">
+      {hints && !checked ? (
+        <p className="vocab-hint-line text-center text-lg" lang={lang} aria-live="polite">
+          {hintLine(expected, hints)}
+        </p>
+      ) : null}
       <input
         ref={inputRef}
         className={cn(
@@ -374,6 +399,18 @@ export function TypeAnswer({
           <>
             <button type="submit" className="btn btn-primary" disabled={!value.trim()}>
               {t('vocab.game.check')}
+            </button>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              disabled={hints >= maxHints}
+              onClick={() => {
+                setHints((value) => value + 1);
+                inputRef.current?.focus();
+              }}
+            >
+              <Lightbulb className="h-4 w-4" aria-hidden />
+              {hints ? t('vocab.game.moreHint') : t('vocab.game.hint')}
             </button>
             <button
               type="button"

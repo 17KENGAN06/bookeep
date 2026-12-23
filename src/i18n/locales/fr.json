@@ -791,7 +791,9 @@
       "correctAnswer": "Réponse :",
       "finished": "Manche terminée",
       "again": "Rejouer",
-      "toRepeat": "À revoir"
+      "toRepeat": "À revoir",
+      "hint": "Indice",
+      "moreHint": "Encore une lettre"
     },
     "flash": {
       "flip": "Retourner la carte",
@@ -848,13 +850,13 @@
       "start": "Commencer la révision",
       "show": "Voir la réponse",
       "recallHint": "Essayez d'abord de vous souvenir. Espace affiche la réponse.",
-      "gradeHint": "Vous le saviez bien ? Touches 1–4.",
-      "again": "À revoir",
+      "gradeHint": "Indiquez avec quelle facilité vous vous en êtes souvenu. Touches 1–3.",
+      "again": "Oublié",
       "hard": "Difficile",
-      "good": "Bien",
+      "good": "Retenu",
       "easy": "Facile",
       "done": "Révision terminée pour l'instant",
-      "tally": "À revoir {{again}} · Difficile {{hard}} · Bien {{good}} · Facile {{easy}}",
+      "tally": "Oublié {{again}} · Difficile {{hard}} · Retenu {{good}}",
       "nothing": "Rien à réviser",
       "nothingDetail": "Tous les mots sont prévus pour plus tard. Revenez demain."
     },
@@ -970,6 +972,40 @@
     "simplify": {
       "action": "Expliquer simplement + exemple",
       "failed": "Impossible d'obtenir une explication. Réessayez un peu plus tard."
+    },
+    "start": {
+      "title": "Mots à réviser aujourd’hui : {{count}}",
+      "titleDone": "Tout est révisé pour aujourd’hui",
+      "text": "Environ {{minutes}} min. Commencez ici : chaque mot revient juste quand vous commencez à l’oublier.",
+      "textDone": "De nouveaux mots apparaîtront ici demain. En attendant, jouez à n’importe quel jeu ci-dessous.",
+      "cta": "Commencer",
+      "ctaDone": "Ouvrir"
+    },
+    "levels": {
+      "intro": "Les jeux vont du plus facile au plus difficile. Commencez les nouveaux mots par les jeux faciles, puis descendez.",
+      "easy": "Facile",
+      "easyHint": "reconnaître le mot",
+      "medium": "Moyen",
+      "mediumHint": "se souvenir avec un indice",
+      "hard": "Difficile",
+      "hardHint": "l’écrire soi-même"
+    },
+    "howto": {
+      "review": "Regardez le mot et rappelez-vous son sens. Touchez « Voir la réponse », puis soyez honnête : « Oublié », « Difficile » ou « Retenu ». Les mots oubliés reviennent.",
+      "flashcards": "Touchez la carte pour la retourner. Vous connaissez le mot ? Touchez « Je sais ». Sinon, « J'apprends encore » : il reviendra plus tard.",
+      "match": "Touchez un mot, puis son sens. La paire disparaît. Videz toutes les paires le plus vite possible.",
+      "truefalse": "Vous voyez un mot et un sens. Décidez s’ils vont ensemble. Vous avez 60 secondes.",
+      "test": "Choisissez la bonne réponse parmi quatre. À la fin, vous voyez votre score et les mots à revoir.",
+      "learn": "D’abord vous choisissez la réponse parmi des options, puis vous tapez le mot vous-même. Une erreur n’est pas grave : le mot revient un peu plus tard.",
+      "scramble": "Touchez les lettres dans l’ordre pour former le mot. Bloqué ? « Indice » place la lettre suivante.",
+      "write": "Vous voyez le mot ou son sens et tapez l’autre côté. Les petites fautes de frappe sont pardonnées. Vous ne savez plus ? « Indice » montre la première lettre.",
+      "gap": "Il manque un mot dans une phrase du livre. Tapez-le. « Indice » montre la première lettre.",
+      "listen": "Écoutez le mot et tapez ce que vous entendez. L’escargot lit plus lentement. « Indice » montre la première lettre."
+    },
+    "round": {
+      "label": "Mots par manche :",
+      "all": "Tous ({{count}})",
+      "other": "Autres mots"
     }
   },
   "articles": {

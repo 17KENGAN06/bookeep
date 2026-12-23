@@ -791,7 +791,9 @@
       "correctAnswer": "Vastaus:",
       "finished": "Kierros valmis",
       "again": "Pelaa uudelleen",
-      "toRepeat": "Kertaa nämä"
+      "toRepeat": "Kertaa nämä",
+      "hint": "Vihje",
+      "moreHint": "Vielä kirjain"
     },
     "flash": {
       "flip": "Käännä kortti",
@@ -848,13 +850,13 @@
       "start": "Aloita kertaus",
       "show": "Näytä vastaus",
       "recallHint": "Yritä ensin muistaa. Välilyönti näyttää vastauksen.",
-      "gradeHint": "Kuinka hyvin osasit? Näppäimet 1–4.",
-      "again": "Uudelleen",
+      "gradeHint": "Merkitse, kuinka helposti muistit. Näppäimet 1–3.",
+      "again": "Unohdin",
       "hard": "Vaikea",
-      "good": "Hyvä",
+      "good": "Muistin",
       "easy": "Helppo",
       "done": "Kertaus tehty tältä erää",
-      "tally": "Uudelleen {{again}} · Vaikea {{hard}} · Hyvä {{good}} · Helppo {{easy}}",
+      "tally": "Unohdin {{again}} · Vaikea {{hard}} · Muistin {{good}}",
       "nothing": "Ei kerrattavaa",
       "nothingDetail": "Kaikki sanat on ajoitettu myöhemmäksi. Palaa huomenna."
     },
@@ -970,6 +972,40 @@
     "simplify": {
       "action": "Selitä helposti + esimerkki",
       "failed": "Selitystä ei saatu. Yritä hetken päästä uudelleen."
+    },
+    "start": {
+      "title": "Kerrattavia sanoja tänään: {{count}}",
+      "titleDone": "Kaikki kerrattu tältä päivältä",
+      "text": "Noin {{minutes}} min. Aloita tästä: jokainen sana palaa juuri kun alat unohtaa sen.",
+      "textDone": "Uudet sanat näkyvät täällä huomenna. Sillä välin voit pelata mitä tahansa peliä alla.",
+      "cta": "Aloita",
+      "ctaDone": "Avaa"
+    },
+    "levels": {
+      "intro": "Pelit etenevät helpoista vaikeisiin. Aloita uudet sanat helpoilla ja siirry sitten alaspäin.",
+      "easy": "Helppo",
+      "easyHint": "tunnista sana",
+      "medium": "Keskitaso",
+      "mediumHint": "muista vihjeen avulla",
+      "hard": "Vaikea",
+      "hardHint": "kirjoita itse"
+    },
+    "howto": {
+      "review": "Katso sanaa ja muista sen merkitys. Napauta ”Näytä vastaus” ja merkitse rehellisesti: ”Unohdin”, ”Vaikea” tai ”Muistin”. Unohdetut sanat palaavat uudelleen.",
+      "flashcards": "Napauta korttia kääntääksesi sen. Osaatko sanan? Napauta ”Osaan”. Jos et, ”Vielä opettelen”: se palaa myöhemmin.",
+      "match": "Napauta sanaa ja sitten sen merkitystä. Pari katoaa. Tyhjennä kaikki parit mahdollisimman nopeasti.",
+      "truefalse": "Näet sanan ja merkityksen. Päätä, sopivatko ne yhteen. Aikaa on 60 sekuntia.",
+      "test": "Valitse oikea vastaus neljästä. Lopuksi näet pisteet ja sanat, jotka kannattaa kerrata.",
+      "learn": "Ensin valitset vastauksen vaihtoehdoista, sitten kirjoitat sanan itse. Virheet eivät haittaa: sana palaa vähän myöhemmin.",
+      "scramble": "Napauta kirjaimia järjestyksessä muodostaaksesi sanan. Jumissa? ”Vihje” lisää seuraavan kirjaimen.",
+      "write": "Näet sanan tai merkityksen ja kirjoitat toisen puolen. Pienet kirjoitusvirheet hyväksytään. Et muista? ”Vihje” avaa ensimmäisen kirjaimen.",
+      "gap": "Kirjan lauseesta puuttuu sana. Kirjoita se. ”Vihje” avaa ensimmäisen kirjaimen.",
+      "listen": "Kuuntele sana ja kirjoita, mitä kuulit. Etana lukee hitaammin. ”Vihje” avaa ensimmäisen kirjaimen."
+    },
+    "round": {
+      "label": "Sanoja kierroksella:",
+      "all": "Kaikki ({{count}})",
+      "other": "Muut sanat"
     }
   },
   "articles": {

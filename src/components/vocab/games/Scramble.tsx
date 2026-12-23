@@ -12,6 +12,12 @@ function lettersOf(term: string) {
   return [...term].filter((ch) => LETTER.test(ch));
 }
 
+/** Words short enough (and long enough) to unscramble. */
+export function scrambleFits(card: VocabCard) {
+  const count = lettersOf(card.term).length;
+  return count >= 2 && count <= MAX_LETTERS;
+}
+
 type Tile = { id: number; ch: string };
 
 function tilesFor(card: VocabCard): Tile[] {
@@ -27,13 +33,7 @@ function tilesFor(card: VocabCard): Tile[] {
 /** Unscramble: build the English word from its shuffled letters. */
 export function Scramble({ cards }: GameProps) {
   const { t } = useTranslation();
-  const usable = useMemo(
-    () => cards.filter((card) => {
-      const count = lettersOf(card.term).length;
-      return count >= 2 && count <= MAX_LETTERS;
-    }),
-    [cards],
-  );
+  const usable = useMemo(() => cards.filter(scrambleFits), [cards]);
   const [deck, setDeck] = useState(() => shuffle(usable));
   const [index, setIndex] = useState(0);
   const [tiles, setTiles] = useState<Tile[]>([]);

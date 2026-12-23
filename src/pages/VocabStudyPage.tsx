@@ -1,21 +1,21 @@
 import { useMemo, useState, type ComponentType } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Star } from 'lucide-react';
+import { ArrowLeft, Info, Shuffle, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Skeleton } from '@/components/common/Skeleton';
 import { NotReady } from '@/components/vocab/NotReady';
-import type { Direction, GameProps } from '@/components/vocab/kit';
+import { shuffle, type Direction, type GameProps } from '@/components/vocab/kit';
 import { modeInfo } from '@/components/vocab/modes';
 import { Flashcards } from '@/components/vocab/games/Flashcards';
-import { GapGame } from '@/components/vocab/games/Gap';
+import { GapGame, gapFor } from '@/components/vocab/games/Gap';
 import { Learn } from '@/components/vocab/games/Learn';
 import { Listen } from '@/components/vocab/games/Listen';
 import { Match } from '@/components/vocab/games/Match';
 import { Review } from '@/components/vocab/games/Review';
-import { Scramble } from '@/components/vocab/games/Scramble';
+import { Scramble, scrambleFits } from '@/components/vocab/games/Scramble';
 import { Test } from '@/components/vocab/games/Test';
 import { TrueFalse } from '@/components/vocab/games/TrueFalse';
 import { Write } from '@/components/vocab/games/Write';
@@ -37,6 +37,18 @@ const GAMES: Record<StudyMode, ComponentType<GameProps>> = {
 };
 
 const DIRECTION_KEY = 'bookeep_vocab_direction';
+const ROUND_KEY = 'bookeep_vocab_round';
+/** Words in one round of a long game, unless the reader asks for all of them. */
+const ROUND_SIZES = [10, 20, 0] as const;
+
+function readRoundSize(): number {
+  try {
+    const value = Number(localStorage.getItem(ROUND_KEY) ?? 10);
+    return (ROUND_SIZES as readonly number[]).includes(value) ? value : 10;
+  } catch {
+    return 10;
+  }
+}
 
 function readDirection(): Direction {
   try {
@@ -57,6 +69,7 @@ export function VocabStudyPage() {
   const [direction, setDirection] = useState<Direction>(readDirection);
   const [starredOnly, setStarredOnly] = useState(false);
   const [round, setRound] = useState(0);
+  const [roundSize, setRoundSize] = useState(readRoundSize);
   const set = vocab.sets.find((item) => item.id === setId);
   // /vocabulary/review?folder=… reviews one folder's sets.
   const [search] = useSearchParams();
@@ -72,9 +85,19 @@ export function VocabStudyPage() {
     () => (starredOnly && hasStarred ? setCards.filter((card) => card.starred) : setCards),
     [setCards, starredOnly, hasStarred],
   );
+  // Long games play a short round (10 words by default) taken from the words the game can use.
+  const playable = useMemo(() => {
+    if (info?.mode === 'gap') return cards.filter((card) => gapFor(card));
+    if (info?.mode === 'scramble') return cards.filter(scrambleFits);
+    return cards;
+  }, [cards, info?.mode]);
+  const limited = Boolean(info?.rounds && roundSize && playable.length > roundSize);
   // The game gets the cards as they were when it started; later edits (stars, reviews) don't reshuffle it.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const frozen = useMemo(() => cards, [round, starredOnly, vocab.status, setId, folder?.id]);
+  const frozen = useMemo(
+    () => (limited ? shuffle(playable).slice(0, roundSize) : info?.mode === 'gap' || info?.mode === 'scramble' ? playable : cards),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [round, starredOnly, vocab.status, setId, folder?.id, roundSize, info?.mode],
+  );
 
   const backTo = allSets ? (folder ? `/vocabulary?folder=${folder.id}` : '/vocabulary') : `/vocabulary/sets/${setId}`;
 
@@ -94,7 +117,17 @@ export function VocabStudyPage() {
 
   const Game = GAMES[info.mode];
   const title = t(`vocab.modes.${info.mode}.name`);
-  const enough = frozen.length >= info.minCards;
+  // Gap and scramble explain themselves when no word fits; the rest need a few cards.
+  const enough = info.mode === 'gap' || info.mode === 'scramble' ? cards.length >= info.minCards : frozen.length >= info.minCards;
+  const changeRoundSize = (value: number) => {
+    setRoundSize(value);
+    setRound((value) => value + 1);
+    try {
+      localStorage.setItem(ROUND_KEY, String(value));
+    } catch {
+      // ignore
+    }
+  };
   const changeDirection = (value: Direction) => {
     setDirection(value);
     setRound((value) => value + 1);
@@ -151,6 +184,37 @@ export function VocabStudyPage() {
             <p className="text-sm text-muted">{t(`vocab.modes.${info.mode}.text`)}</p>
           </div>
         </div>
+
+        <p className="vocab-howto mb-5">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+          <span>{t(`vocab.howto.${info.mode}`)}</span>
+        </p>
+
+        {info.rounds && playable.length > ROUND_SIZES[0] ? (
+          <div className="mb-6 flex flex-wrap items-center gap-2 text-sm text-muted">
+            <span>{t('vocab.round.label')}</span>
+            <div className="seg" role="radiogroup" aria-label={t('vocab.round.label')}>
+              {ROUND_SIZES.filter((size) => !size || size < playable.length).map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  role="radio"
+                  aria-checked={roundSize === size}
+                  className="seg-item !px-3 text-xs"
+                  onClick={() => changeRoundSize(size)}
+                >
+                  {size ? size : t('vocab.round.all', { count: playable.length })}
+                </button>
+              ))}
+            </div>
+            {limited ? (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => setRound((value) => value + 1)}>
+                <Shuffle className="h-4 w-4" aria-hidden />
+                {t('vocab.round.other')}
+              </button>
+            ) : null}
+          </div>
+        ) : null}
 
         {enough ? (
           <Game key={`${info.mode}-${round}`} cards={frozen} pool={vocab.cards} direction={direction} setKey={allSets ? 'all' : setId} />

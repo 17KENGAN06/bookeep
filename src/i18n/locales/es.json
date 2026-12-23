@@ -791,7 +791,9 @@
       "correctAnswer": "Respuesta:",
       "finished": "Ronda completada",
       "again": "Jugar otra vez",
-      "toRepeat": "Para repasar"
+      "toRepeat": "Para repasar",
+      "hint": "Pista",
+      "moreHint": "Otra letra"
     },
     "flash": {
       "flip": "Girar tarjeta",
@@ -848,13 +850,13 @@
       "start": "Empezar repaso",
       "show": "Mostrar respuesta",
       "recallHint": "Primero intenta recordar. Espacio muestra la respuesta.",
-      "gradeHint": "¿Qué tan bien la sabías? Teclas 1–4.",
-      "again": "Otra vez",
-      "hard": "Difícil",
-      "good": "Bien",
+      "gradeHint": "Marca con qué facilidad la recordaste. Teclas 1–3.",
+      "again": "Olvidada",
+      "hard": "Con esfuerzo",
+      "good": "Recordada",
       "easy": "Fácil",
       "done": "Repaso terminado por ahora",
-      "tally": "Otra vez {{again}} · Difícil {{hard}} · Bien {{good}} · Fácil {{easy}}",
+      "tally": "Olvidada {{again}} · Con esfuerzo {{hard}} · Recordada {{good}}",
       "nothing": "Nada que repasar",
       "nothingDetail": "Todas las palabras están programadas para más tarde. Vuelve mañana."
     },
@@ -970,6 +972,40 @@
     "simplify": {
       "action": "Explicar fácil + ejemplo",
       "failed": "No se pudo obtener la explicación. Inténtalo en un rato."
+    },
+    "start": {
+      "title": "Palabras para repasar hoy: {{count}}",
+      "titleDone": "Todo repasado por hoy",
+      "text": "Unos {{minutes}} min. Empieza aquí: cada palabra vuelve justo cuando empiezas a olvidarla.",
+      "textDone": "Mañana aparecerán aquí palabras nuevas. Mientras tanto, juega a cualquier juego de abajo.",
+      "cta": "Empezar",
+      "ctaDone": "Abrir"
+    },
+    "levels": {
+      "intro": "Los juegos van de fácil a difícil. Empieza las palabras nuevas con los fáciles y luego baja.",
+      "easy": "Fácil",
+      "easyHint": "reconocer la palabra",
+      "medium": "Medio",
+      "mediumHint": "recordar con una pista",
+      "hard": "Difícil",
+      "hardHint": "escribirla tú"
+    },
+    "howto": {
+      "review": "Mira la palabra y recuerda su significado. Toca «Mostrar respuesta» y marca con sinceridad: «Olvidada», «Con esfuerzo» o «Recordada». Las palabras olvidadas vuelven otra vez.",
+      "flashcards": "Toca la tarjeta para darle la vuelta. ¿Sabes la palabra? Toca «La sé». Si no, «Aún aprendo»: volverá más tarde.",
+      "match": "Toca una palabra y luego su significado. La pareja desaparece. Despeja todas las parejas lo más rápido posible.",
+      "truefalse": "Ves una palabra y un significado. Decide si van juntos. Tienes 60 segundos.",
+      "test": "Elige la respuesta correcta entre cuatro. Al final verás tu nota y las palabras que conviene repasar.",
+      "learn": "Primero eliges la respuesta entre opciones y luego escribes la palabra tú mismo. Equivocarse no pasa nada: la palabra vuelve un poco más tarde.",
+      "scramble": "Toca las letras en orden para formar la palabra. ¿Atascado? «Pista» coloca la siguiente letra.",
+      "write": "Ves la palabra o su significado y escribes el otro lado. Se perdonan pequeñas erratas. ¿No te acuerdas? «Pista» muestra la primera letra.",
+      "gap": "A una frase del libro le falta una palabra. Escríbela. «Pista» muestra la primera letra.",
+      "listen": "Escucha la palabra y escribe lo que oyes. El caracol lee más despacio. «Pista» muestra la primera letra."
+    },
+    "round": {
+      "label": "Palabras por ronda:",
+      "all": "Todas ({{count}})",
+      "other": "Otras palabras"
     }
   },
   "articles": {

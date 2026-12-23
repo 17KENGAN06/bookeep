@@ -791,7 +791,9 @@
       "correctAnswer": "Antwort:",
       "finished": "Runde beendet",
       "again": "Nochmal spielen",
-      "toRepeat": "Noch einmal ansehen"
+      "toRepeat": "Noch einmal ansehen",
+      "hint": "Tipp",
+      "moreHint": "Noch ein Buchstabe"
     },
     "flash": {
       "flip": "Karte umdrehen",
@@ -848,13 +850,13 @@
       "start": "Wiederholung starten",
       "show": "Antwort zeigen",
       "recallHint": "Versuche dich zuerst zu erinnern. Die Leertaste zeigt die Antwort.",
-      "gradeHint": "Wie gut kanntest du es? Tasten 1–4.",
-      "again": "Nochmal",
+      "gradeHint": "Markiere, wie leicht du dich erinnert hast. Tasten 1–3.",
+      "again": "Vergessen",
       "hard": "Schwer",
-      "good": "Gut",
+      "good": "Gewusst",
       "easy": "Leicht",
       "done": "Für jetzt fertig",
-      "tally": "Nochmal {{again}} · Schwer {{hard}} · Gut {{good}} · Leicht {{easy}}",
+      "tally": "Vergessen {{again}} · Schwer {{hard}} · Gewusst {{good}}",
       "nothing": "Nichts zu wiederholen",
       "nothingDetail": "Alle Wörter sind für später geplant. Schau morgen wieder vorbei."
     },
@@ -970,6 +972,40 @@
     "simplify": {
       "action": "Einfach erklären + Beispiel",
       "failed": "Keine Erklärung erhalten. Versuche es gleich noch einmal."
+    },
+    "start": {
+      "title": "Heute zu wiederholen: {{count}} Wörter",
+      "titleDone": "Für heute alles wiederholt",
+      "text": "Etwa {{minutes}} Min. Fang hier an: Jedes Wort kommt genau dann zurück, wenn du es zu vergessen beginnst.",
+      "textDone": "Neue Wörter erscheinen hier morgen. Bis dahin kannst du unten ein beliebiges Spiel spielen.",
+      "cta": "Starten",
+      "ctaDone": "Öffnen"
+    },
+    "levels": {
+      "intro": "Die Spiele gehen von leicht nach schwer. Neue Wörter am besten mit den leichten beginnen und dann weiter nach unten gehen.",
+      "easy": "Leicht",
+      "easyHint": "Wort erkennen",
+      "medium": "Mittel",
+      "mediumHint": "mit Hinweis erinnern",
+      "hard": "Schwer",
+      "hardHint": "selbst schreiben"
+    },
+    "howto": {
+      "review": "Sieh dir das Wort an und erinnere dich an die Bedeutung. Tippe auf „Antwort zeigen“ und markiere ehrlich: „Vergessen“, „Schwer“ oder „Gewusst“. Vergessene Wörter kommen noch einmal.",
+      "flashcards": "Tippe auf die Karte, um sie umzudrehen. Kennst du das Wort? Tippe auf „Kann ich“. Wenn nicht, „Lerne noch“: Es kommt später wieder.",
+      "match": "Tippe auf ein Wort, dann auf seine Bedeutung. Das Paar verschwindet. Löse alle Paare so schnell du kannst.",
+      "truefalse": "Du siehst ein Wort und eine Bedeutung. Entscheide, ob sie zusammenpassen. Du hast 60 Sekunden.",
+      "test": "Wähle die richtige Antwort aus vier. Am Ende siehst du dein Ergebnis und die Wörter zum Wiederholen.",
+      "learn": "Erst wählst du die Antwort aus Optionen, dann schreibst du das Wort selbst. Fehler sind kein Problem: Das Wort kommt einfach etwas später wieder.",
+      "scramble": "Tippe die Buchstaben der Reihe nach an, um das Wort zu bilden. Festgefahren? „Tipp“ setzt den nächsten Buchstaben.",
+      "write": "Du siehst das Wort oder die Bedeutung und schreibst die andere Seite. Kleine Tippfehler werden verziehen. Weißt du es nicht? „Tipp“ zeigt den ersten Buchstaben.",
+      "gap": "Im Satz aus dem Buch fehlt ein Wort. Schreib es hinein. „Tipp“ zeigt den ersten Buchstaben.",
+      "listen": "Hör dir das Wort an und schreib, was du hörst. Die Schnecke liest langsamer. „Tipp“ zeigt den ersten Buchstaben."
+    },
+    "round": {
+      "label": "Wörter pro Runde:",
+      "all": "Alle ({{count}})",
+      "other": "Andere Wörter"
     }
   },
   "articles": {

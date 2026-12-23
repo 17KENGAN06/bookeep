@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Check, CheckSquare, Download, Folder, LoaderCircle, Pencil, Plus, Search, Sparkles, Square, Star, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, CheckSquare, Download, Folder, LoaderCircle, Pencil, Plus, Repeat, Search, Sparkles, Square, Star, Trash2, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -10,7 +10,7 @@ import { useToast } from '@/components/common/Toast';
 import { ExportDialog, ImportDialog } from '@/components/vocab/ImportExport';
 import { NotReady } from '@/components/vocab/NotReady';
 import { SpeakButton } from '@/components/vocab/kit';
-import { MODES } from '@/components/vocab/modes';
+import { LEVELS, MODES } from '@/components/vocab/modes';
 import { reviewQueue } from '@/components/vocab/games/Review';
 import { useVocab } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
@@ -191,31 +191,52 @@ export function VocabSetPage() {
         </div>
 
         <h2 className="mt-10 text-xs font-bold tracking-[0.18em] text-muted uppercase">{t('vocab.study')}</h2>
-        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-          {MODES.map(({ mode, icon: Icon, minCards }) => {
-            const tooFew = cards.length < minCards;
-            const badge = mode === 'review' && due ? due : null;
-            return (
-              <Link
-                key={mode}
-                to={`/vocabulary/sets/${set.id}/${mode}`}
-                className={cn('vocab-mode', mode === 'review' && 'is-primary', tooFew && 'is-disabled')}
-                aria-disabled={tooFew}
-                onClick={(event) => tooFew && event.preventDefault()}
-                title={tooFew ? t('vocab.modes.needCards', { count: minCards }) : t(`vocab.modes.${mode}.text`)}
-              >
-                <span className="flex items-center justify-between">
-                  <Icon className="h-5 w-5" aria-hidden />
-                  {badge ? <span className="pill pill-accent">{badge}</span> : null}
-                </span>
-                <span className="mt-3 block font-semibold text-ink">{t(`vocab.modes.${mode}.name`)}</span>
-                <span className="mt-0.5 block text-xs leading-snug text-muted">
-                  {tooFew ? t('vocab.modes.needCards', { count: minCards }) : t(`vocab.modes.${mode}.text`)}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        {cards.length ? (
+          <Link to={`/vocabulary/sets/${set.id}/review`} className="vocab-start mt-3">
+            <span className="icon-tile icon-tile-sm text-accent">
+              <Repeat aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold text-ink">
+                {due ? t('vocab.start.title', { count: due }) : t('vocab.start.titleDone')}
+              </span>
+              <span className="mt-0.5 block text-sm leading-snug text-muted">
+                {due ? t('vocab.start.text', { minutes: Math.max(1, Math.round(due / 4)) }) : t('vocab.start.textDone')}
+              </span>
+            </span>
+            <span className="btn btn-primary btn-sm shrink-0 max-sm:hidden">{due ? t('vocab.start.cta') : t('vocab.start.ctaDone')}</span>
+          </Link>
+        ) : null}
+        <p className="mt-6 text-sm text-muted">{t('vocab.levels.intro')}</p>
+        {LEVELS.map((level) => (
+          <section key={level} className="mt-5">
+            <h3 className="flex items-baseline gap-2 text-sm font-semibold text-ink">
+              <span className={cn('vocab-level-dot', `is-${level}`)} aria-hidden />
+              {t(`vocab.levels.${level}`)}
+              <span className="font-normal text-faint">{t(`vocab.levels.${level}Hint`)}</span>
+            </h3>
+            <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {MODES.filter((item) => item.level === level && item.mode !== 'review').map(({ mode, icon: Icon, minCards }) => {
+                const tooFew = cards.length < minCards;
+                return (
+                  <Link
+                    key={mode}
+                    to={`/vocabulary/sets/${set.id}/${mode}`}
+                    className={cn('vocab-mode', tooFew && 'is-disabled')}
+                    aria-disabled={tooFew}
+                    onClick={(event) => tooFew && event.preventDefault()}
+                  >
+                    <Icon className="h-5 w-5" aria-hidden />
+                    <span className="mt-3 block font-semibold text-ink">{t(`vocab.modes.${mode}.name`)}</span>
+                    <span className="mt-0.5 block text-xs leading-snug text-muted">
+                      {tooFew ? t('vocab.modes.needCards', { count: minCards }) : t(`vocab.modes.${mode}.text`)}
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
+        ))}
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
           <h2 className="font-display text-2xl font-semibold tracking-tight text-ink">{t('vocab.cards')}</h2>

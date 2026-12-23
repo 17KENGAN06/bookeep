@@ -801,7 +801,9 @@
       "correctAnswer": "Odpowiedź:",
       "finished": "Runda zakończona",
       "again": "Jeszcze raz",
-      "toRepeat": "Warto powtórzyć"
+      "toRepeat": "Warto powtórzyć",
+      "hint": "Podpowiedź",
+      "moreHint": "Jeszcze litera"
     },
     "flash": {
       "flip": "Odwróć fiszkę",
@@ -870,13 +872,13 @@
       "start": "Zacznij powtórkę",
       "show": "Pokaż odpowiedź",
       "recallHint": "Najpierw spróbuj sobie przypomnieć. Spacja pokazuje odpowiedź.",
-      "gradeHint": "Jak dobrze znałeś słowo? Klawisze 1–4.",
-      "again": "Jeszcze",
-      "hard": "Trudne",
-      "good": "Dobrze",
+      "gradeHint": "Zaznacz, jak łatwo sobie przypomniałeś. Klawisze 1–3.",
+      "again": "Nie pamiętam",
+      "hard": "Z trudem",
+      "good": "Pamiętam",
       "easy": "Łatwe",
       "done": "Na dziś koniec",
-      "tally": "Jeszcze {{again}} · Trudne {{hard}} · Dobrze {{good}} · Łatwe {{easy}}",
+      "tally": "Nie pamiętam {{again}} · Z trudem {{hard}} · Pamiętam {{good}}",
       "nothing": "Nic do powtórki",
       "nothingDetail": "Wszystkie słowa zaplanowane na później. Wróć jutro."
     },
@@ -1018,6 +1020,40 @@
     "simplify": {
       "action": "Wyjaśnij prosto + przykład",
       "failed": "Nie udało się pobrać wyjaśnienia. Spróbuj za chwilę."
+    },
+    "start": {
+      "title": "Słowa do powtórki dziś: {{count}}",
+      "titleDone": "Na dziś wszystko powtórzone",
+      "text": "Około {{minutes}} min. Zacznij od tego: każde słowo wraca wtedy, gdy zaczynasz je zapominać.",
+      "textDone": "Nowe słowa pojawią się tu jutro. Tymczasem zagraj w dowolną grę poniżej.",
+      "cta": "Zacznij",
+      "ctaDone": "Otwórz"
+    },
+    "levels": {
+      "intro": "Gry idą od łatwych do trudnych. Nowe słowa najlepiej zaczynać od łatwych, a potem schodzić niżej.",
+      "easy": "Łatwo",
+      "easyHint": "rozpoznaj słowo",
+      "medium": "Średnio",
+      "mediumHint": "przypomnij sobie z podpowiedzią",
+      "hard": "Trudno",
+      "hardHint": "napisz samodzielnie"
+    },
+    "howto": {
+      "review": "Spójrz na słowo i przypomnij sobie znaczenie. Kliknij „Pokaż odpowiedź” i uczciwie zaznacz: „Nie pamiętam”, „Z trudem” lub „Pamiętam”. Zapomniane słowa wrócą jeszcze raz.",
+      "flashcards": "Kliknij kartę, aby ją odwrócić. Znasz słowo? Kliknij „Znam”. Jeśli nie, „Jeszcze się uczę”: wróci później.",
+      "match": "Kliknij słowo, a potem jego znaczenie. Para zniknie. Połącz wszystkie pary jak najszybciej.",
+      "truefalse": "Widzisz słowo i znaczenie. Zdecyduj, czy do siebie pasują. Masz 60 sekund.",
+      "test": "Wybierz poprawną odpowiedź z czterech. Na końcu zobaczysz wynik i słowa warte powtórki.",
+      "learn": "Najpierw wybierasz odpowiedź z opcji, potem sam wpisujesz słowo. Błąd to nic złego: słowo po prostu wróci trochę później.",
+      "scramble": "Klikaj litery po kolei, aby ułożyć słowo. Utknąłeś? „Podpowiedź” wstawi następną literę.",
+      "write": "Widzisz słowo lub znaczenie i wpisujesz drugą stronę. Drobne literówki są wybaczane. Nie pamiętasz? „Podpowiedź” odsłoni pierwszą literę.",
+      "gap": "W zdaniu z książki brakuje słowa. Wpisz je. „Podpowiedź” odsłoni pierwszą literę.",
+      "listen": "Posłuchaj słowa i wpisz, co usłyszałeś. Ślimak czyta wolniej. „Podpowiedź” odsłoni pierwszą literę."
+    },
+    "round": {
+      "label": "Słów w rundzie:",
+      "all": "Wszystkie ({{count}})",
+      "other": "Inne słowa"
     }
   },
   "articles": {

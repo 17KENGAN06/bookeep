@@ -30,7 +30,6 @@ const GRADES: Array<{ grade: Grade; key: string }> = [
   { grade: 1, key: 'again' },
   { grade: 2, key: 'hard' },
   { grade: 3, key: 'good' },
-  { grade: 4, key: 'easy' },
 ];
 
 /** Spaced repetition: recall the word, check, and say how well you knew it. */
@@ -64,7 +63,7 @@ export function Review({ cards, direction }: GameProps) {
       if (!shown && (event.key === ' ' || event.key === 'Enter')) {
         event.preventDefault();
         setShown(true);
-      } else if (shown && ['1', '2', '3', '4'].includes(event.key)) answer(Number(event.key) as Grade);
+      } else if (shown && ['1', '2', '3'].includes(event.key)) answer(Number(event.key) as Grade);
       else if (shown && event.key === ' ') {
         event.preventDefault();
         answer(3);
@@ -134,7 +133,7 @@ export function Review({ cards, direction }: GameProps) {
       </div>
 
       {shown ? (
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        <div className="grid grid-cols-3 gap-2">
           {GRADES.map(({ grade, key }) => (
             <button key={grade} type="button" className={cn('vocab-grade', `is-${key}`)} onClick={() => answer(grade)}>
               <span className="font-semibold">{t(`vocab.review.${key}`)}</span>
