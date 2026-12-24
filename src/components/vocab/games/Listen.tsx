@@ -1,3 +1,4 @@
+import { vocabActions } from '@/hooks/useVocab';
 import { useEffect, useState } from 'react';
 import { Snail, Volume2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -66,6 +67,7 @@ export function Listen({ cards }: GameProps) {
         placeholder={t('vocab.listen.placeholder')}
         autoFocusKey={String(index)}
         onDone={(right) => {
+          vocabActions.practice(card.id, right);
           if (!right) setWrong((list) => [...list, card]);
           setIndex((value) => value + 1);
         }}

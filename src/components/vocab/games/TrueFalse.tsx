@@ -1,3 +1,4 @@
+import { vocabActions } from '@/hooks/useVocab';
 import { useEffect, useState } from 'react';
 import { Check, Timer, Trophy, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -52,6 +53,7 @@ export function TrueFalse({ cards, setKey }: GameProps) {
   const call = (says: boolean) => {
     if (!running || over) return;
     const right = says === pair.truth;
+    vocabActions.practice(pair.card.id, right);
     setAnswered((value) => value + 1);
     setScore((value) => value + (right ? 1 : 0));
     setStreak((value) => (right ? value + 1 : 0));

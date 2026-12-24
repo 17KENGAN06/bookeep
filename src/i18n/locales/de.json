@@ -683,7 +683,7 @@
     "status": {
       "new": "Neu",
       "learning": "Im Lernen",
-      "mastered": "Gelernt"
+      "mastered": "Langzeit"
     },
     "reader": {
       "add": "Zu Vokabeln",
@@ -737,7 +737,7 @@
       "needCards_other": "Mindestens {{count}} Karten nötig",
       "review": {
         "name": "Wiederholen",
-        "text": "Verteilte Wiederholung: Wörter kommen zurück, kurz bevor du sie vergisst."
+        "text": "Wörter kommen nach 3, 7 und 30 Tagen wieder und bleiben dann im Langzeitgedächtnis."
       },
       "flashcards": {
         "name": "Karteikarten",
@@ -793,7 +793,8 @@
       "again": "Nochmal spielen",
       "toRepeat": "Noch einmal ansehen",
       "hint": "Tipp",
-      "moreHint": "Noch ein Buchstabe"
+      "moreHint": "Noch ein Buchstabe",
+      "dueInGame": "Heute fällige Wörter in diesem Spiel: {{count}}. Deine Antworten zählen."
     },
     "flash": {
       "flip": "Karte umdrehen",
@@ -846,7 +847,7 @@
       "today": "Heute zu wiederholen",
       "waiting_one": "{{count}} Wort wartet",
       "waiting_other": "{{count}} Wörter warten",
-      "allDone": "Alles erledigt. Neue Wörter erscheinen hier, sobald du sie hinzufügst.",
+      "allDone": "Alles wiederholt. Ein neues Wort kommt 3 Tage nach dem Hinzufügen zur Wiederholung.",
       "start": "Wiederholung starten",
       "show": "Antwort zeigen",
       "recallHint": "Versuche dich zuerst zu erinnern. Die Leertaste zeigt die Antwort.",
@@ -858,7 +859,14 @@
       "done": "Für jetzt fertig",
       "tally": "Vergessen {{again}} · Schwer {{hard}} · Gewusst {{good}}",
       "nothing": "Nichts zu wiederholen",
-      "nothingDetail": "Alle Wörter sind für später geplant. Schau morgen wieder vorbei."
+      "nothingDetail": "Heute ist nichts fällig.",
+      "nextAgain": "Von vorn · {{when}}",
+      "nextHard": "Morgen noch einmal",
+      "nextGood": "Weiter · {{when}}",
+      "nextLong": "Ins Langzeitgedächtnis",
+      "tallySteps": "Weiter: {{up}} · Ins Langzeitgedächtnis: {{long}} · Morgen noch einmal: {{again}} · Von vorn: {{reset}}",
+      "nextIn": "Nächste Wiederholung {{when}}.",
+      "nextNone": "Alle Wörter sind schon im Langzeitgedächtnis."
     },
     "units": {
       "min_one": "{{count}} Min.",
@@ -976,8 +984,8 @@
     "start": {
       "title": "Heute zu wiederholen: {{count}} Wörter",
       "titleDone": "Für heute alles wiederholt",
-      "text": "Etwa {{minutes}} Min. Fang hier an: Jedes Wort kommt genau dann zurück, wenn du es zu vergessen beginnst.",
-      "textDone": "Neue Wörter erscheinen hier morgen. Bis dahin kannst du unten ein beliebiges Spiel spielen.",
+      "text": "Etwa {{minutes}} Min. Wörter kommen nach 3, 7 und 30 Tagen wieder und bleiben so dauerhaft hängen.",
+      "textDone": "Ein neues Wort kommt 3 Tage nach dem Hinzufügen hierher. Spiel bis dahin ein beliebiges Spiel unten: fällige Wörter zählen auch dort.",
       "cta": "Starten",
       "ctaDone": "Öffnen"
     },
@@ -991,7 +999,7 @@
       "hardHint": "selbst schreiben"
     },
     "howto": {
-      "review": "Sieh dir das Wort an und erinnere dich an die Bedeutung. Tippe auf „Antwort zeigen“ und markiere ehrlich: „Vergessen“, „Schwer“ oder „Gewusst“. Vergessene Wörter kommen noch einmal.",
+      "review": "Sieh dir das Wort an und erinnere dich an die Bedeutung. Tippe auf „Antwort zeigen“ und sei ehrlich. „Gewusst“ bringt es zum nächsten Schritt, „Schwer“ holt es morgen zurück, „Vergessen“ beginnt von vorn.",
       "flashcards": "Tippe auf die Karte, um sie umzudrehen. Kennst du das Wort? Tippe auf „Kann ich“. Wenn nicht, „Lerne noch“: Es kommt später wieder.",
       "match": "Tippe auf ein Wort, dann auf seine Bedeutung. Das Paar verschwindet. Löse alle Paare so schnell du kannst.",
       "truefalse": "Du siehst ein Wort und eine Bedeutung. Entscheide, ob sie zusammenpassen. Du hast 60 Sekunden.",
@@ -1006,6 +1014,27 @@
       "label": "Wörter pro Runde:",
       "all": "Alle ({{count}})",
       "other": "Andere Wörter"
+    },
+    "ladder": {
+      "title": "Der Weg ins Langzeitgedächtnis",
+      "lead": "Jedes Wort kommt nach 3 Tagen wieder, dann nach 7 und nach 30. Gewusst – es geht weiter. Vergessen – es beginnt von vorn.",
+      "dueToday": "heute: {{count}}",
+      "week": "Die nächsten 7 Tage",
+      "today": "Heute",
+      "tomorrow": "Morgen",
+      "rowToday": "Heute wiederholen",
+      "rowLong": "Im Langzeitgedächtnis",
+      "rowStep": "Schritt {{n}} von 3",
+      "stage0": "3 Tage",
+      "note0": "1. Wiederholung",
+      "stage1": "7 Tage",
+      "note1": "2. Wiederholung",
+      "stage2": "30 Tage",
+      "note2": "3. Wiederholung",
+      "stage3": "Langzeitgedächtnis",
+      "note3": "Sitzt für immer",
+      "inDays_one": "in {{count}} Tag",
+      "inDays_other": "in {{count}} Tagen"
     }
   },
   "articles": {

@@ -683,7 +683,7 @@
     "status": {
       "new": "Nuove",
       "learning": "In studio",
-      "mastered": "Imparate"
+      "mastered": "Lungo termine"
     },
     "reader": {
       "add": "Al vocabolario",
@@ -737,7 +737,7 @@
       "needCards_other": "Servono almeno {{count}} schede",
       "review": {
         "name": "Ripasso",
-        "text": "Ripetizione dilazionata: le parole tornano appena prima che tu le dimentichi."
+        "text": "Le parole tornano dopo 3, 7 e 30 giorni e poi restano nella memoria a lungo termine."
       },
       "flashcards": {
         "name": "Schede",
@@ -793,7 +793,8 @@
       "again": "Gioca ancora",
       "toRepeat": "Da rivedere",
       "hint": "Aiuto",
-      "moreHint": "Un’altra lettera"
+      "moreHint": "Un’altra lettera",
+      "dueInGame": "Parole da ripassare oggi in questo gioco: {{count}}. Le risposte contano."
     },
     "flash": {
       "flip": "Gira la scheda",
@@ -846,7 +847,7 @@
       "today": "Da ripassare oggi",
       "waiting_one": "{{count}} parola in attesa",
       "waiting_other": "{{count}} parole in attesa",
-      "allDone": "Tutto in pari. Le nuove parole compariranno qui quando le aggiungi.",
+      "allDone": "Tutto ripassato. Una nuova parola arriva al ripasso 3 giorni dopo averla aggiunta.",
       "start": "Inizia il ripasso",
       "show": "Mostra risposta",
       "recallHint": "Prima prova a ricordare. Spazio mostra la risposta.",
@@ -858,7 +859,14 @@
       "done": "Ripasso finito per ora",
       "tally": "Dimenticata {{again}} · A fatica {{hard}} · Ricordata {{good}}",
       "nothing": "Niente da ripassare",
-      "nothingDetail": "Tutte le parole sono in programma più avanti. Torna domani."
+      "nothingDetail": "Oggi non c’è niente da ripassare.",
+      "nextAgain": "Da capo · {{when}}",
+      "nextHard": "Ancora domani",
+      "nextGood": "Avanti · {{when}}",
+      "nextLong": "In memoria a lungo termine",
+      "tallySteps": "Avanti: {{up}} · Memoria a lungo termine: {{long}} · Ancora domani: {{again}} · Da capo: {{reset}}",
+      "nextIn": "Prossimo ripasso {{when}}.",
+      "nextNone": "Tutte le parole sono già nella memoria a lungo termine."
     },
     "units": {
       "min_one": "{{count}} min",
@@ -976,8 +984,8 @@
     "start": {
       "title": "Parole da ripassare oggi: {{count}}",
       "titleDone": "Tutto ripassato per oggi",
-      "text": "Circa {{minutes}} min. Inizia da qui: ogni parola torna proprio quando inizi a dimenticarla.",
-      "textDone": "Nuove parole compariranno qui domani. Intanto gioca a qualsiasi gioco qui sotto.",
+      "text": "Circa {{minutes}} min. Le parole tornano dopo 3, 7 e 30 giorni e restano con te a lungo.",
+      "textDone": "Una nuova parola arriva qui 3 giorni dopo averla aggiunta. Intanto gioca a un gioco qui sotto: anche lì le parole da ripassare contano.",
       "cta": "Inizia",
       "ctaDone": "Apri"
     },
@@ -991,7 +999,7 @@
       "hardHint": "scriverla da solo"
     },
     "howto": {
-      "review": "Guarda la parola e ricorda il significato. Tocca «Mostra risposta» e segna con sincerità: «Dimenticata», «A fatica» o «Ricordata». Le parole dimenticate tornano di nuovo.",
+      "review": "Guarda la parola e ricorda il significato. Tocca «Mostra risposta» e sii sincero. «Ricordata» la porta al passo successivo, «A fatica» la riporta domani, «Dimenticata» la fa ricominciare.",
       "flashcards": "Tocca la carta per girarla. Conosci la parola? Tocca «La so». Altrimenti «Sto imparando»: tornerà più tardi.",
       "match": "Tocca una parola, poi il suo significato. La coppia sparisce. Completa tutte le coppie il più velocemente possibile.",
       "truefalse": "Vedi una parola e un significato. Decidi se vanno insieme. Hai 60 secondi.",
@@ -1006,6 +1014,28 @@
       "label": "Parole per turno:",
       "all": "Tutte ({{count}})",
       "other": "Altre parole"
+    },
+    "ladder": {
+      "title": "La strada verso la memoria a lungo termine",
+      "lead": "Ogni parola torna dopo 3 giorni, poi dopo 7 e dopo 30. Se la ricordi va avanti, se la dimentichi ricomincia.",
+      "dueToday": "oggi: {{count}}",
+      "week": "Prossimi 7 giorni",
+      "today": "Oggi",
+      "tomorrow": "Domani",
+      "rowToday": "Da ripassare oggi",
+      "rowLong": "In memoria a lungo termine",
+      "rowStep": "Passo {{n}} di 3",
+      "stage0": "3 giorni",
+      "note0": "1º ripasso",
+      "stage1": "7 giorni",
+      "note1": "2º ripasso",
+      "stage2": "30 giorni",
+      "note2": "3º ripasso",
+      "stage3": "Memoria a lungo termine",
+      "note3": "Tua per sempre",
+      "inDays_one": "tra {{count}} giorno",
+      "inDays_many": "tra {{count}} giorni",
+      "inDays_other": "tra {{count}} giorni"
     }
   },
   "articles": {

@@ -1,7 +1,8 @@
+import { vocabActions } from '@/hooks/useVocab';
 import { useEffect, useState } from 'react';
 import { Timer, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { GameResult, backOf, readBest, saveBest, shuffle, useStopwatch, type GameProps } from '@/components/vocab/kit';
+import { GameResult, backOf, readBest, saveBest, shuffle, useStopwatch, type GameProps, dueFirst } from '@/components/vocab/kit';
 import { cn } from '@/utils/cn';
 
 type Tile = { id: string; cardId: string; text: string; isTerm: boolean };
@@ -10,7 +11,7 @@ const PAIRS = 6;
 const PENALTY_MS = 1000;
 
 function deal(cards: GameProps['cards']) {
-  const picked = shuffle(cards).slice(0, PAIRS);
+  const picked = shuffle(dueFirst(cards).slice(0, PAIRS));
   return shuffle(
     picked.flatMap((card): Tile[] => [
       { id: `${card.id}-t`, cardId: card.id, text: card.term, isTerm: true },
@@ -71,6 +72,7 @@ export function Match({ cards, setKey }: GameProps) {
     const first = tiles.find((item) => item.id === selected)!;
     if (first.cardId === tile.cardId) {
       setCleared((list) => [...list, tile.cardId]);
+      vocabActions.practice(tile.cardId, true);
       setSelected(null);
     } else {
       setMiss([first.id, tile.id]);

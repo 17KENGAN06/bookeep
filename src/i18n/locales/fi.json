@@ -683,7 +683,7 @@
     "status": {
       "new": "Uudet",
       "learning": "Opettelussa",
-      "mastered": "Opitut"
+      "mastered": "Pitkässä muistissa"
     },
     "reader": {
       "add": "Sanastoon",
@@ -737,7 +737,7 @@
       "needCards_other": "Vaatii vähintään {{count}} korttia",
       "review": {
         "name": "Kertaus",
-        "text": "Ajoitettu kertaus: sanat palaavat juuri ennen kuin unohtaisit ne."
+        "text": "Sana palaa 3, 7 ja 30 päivän päästä ja jää pitkään muistiin."
       },
       "flashcards": {
         "name": "Muistikortit",
@@ -793,7 +793,8 @@
       "again": "Pelaa uudelleen",
       "toRepeat": "Kertaa nämä",
       "hint": "Vihje",
-      "moreHint": "Vielä kirjain"
+      "moreHint": "Vielä kirjain",
+      "dueInGame": "Tänään kerrattavia sanoja tässä pelissä: {{count}}. Vastauksesi lasketaan."
     },
     "flash": {
       "flip": "Käännä kortti",
@@ -846,7 +847,7 @@
       "today": "Kerrattavana tänään",
       "waiting_one": "{{count}} sana odottaa",
       "waiting_other": "{{count}} sanaa odottaa",
-      "allDone": "Kaikki kerrattu. Uudet sanat näkyvät täällä, kun lisäät niitä.",
+      "allDone": "Kaikki kerrattu. Uusi sana tulee kerrattavaksi 3 päivää lisäämisen jälkeen.",
       "start": "Aloita kertaus",
       "show": "Näytä vastaus",
       "recallHint": "Yritä ensin muistaa. Välilyönti näyttää vastauksen.",
@@ -858,7 +859,14 @@
       "done": "Kertaus tehty tältä erää",
       "tally": "Unohdin {{again}} · Vaikea {{hard}} · Muistin {{good}}",
       "nothing": "Ei kerrattavaa",
-      "nothingDetail": "Kaikki sanat on ajoitettu myöhemmäksi. Palaa huomenna."
+      "nothingDetail": "Tänään ei ole kerrattavaa.",
+      "nextAgain": "Alusta · {{when}}",
+      "nextHard": "Uudelleen huomenna",
+      "nextGood": "Eteenpäin · {{when}}",
+      "nextLong": "Pitkään muistiin",
+      "tallySteps": "Eteni: {{up}} · Pitkään muistiin: {{long}} · Huomenna uudelleen: {{again}} · Alusta: {{reset}}",
+      "nextIn": "Seuraava kertaus {{when}}.",
+      "nextNone": "Kaikki sanat ovat jo pitkässä muistissa."
     },
     "units": {
       "min_one": "{{count}} min",
@@ -976,8 +984,8 @@
     "start": {
       "title": "Kerrattavia sanoja tänään: {{count}}",
       "titleDone": "Kaikki kerrattu tältä päivältä",
-      "text": "Noin {{minutes}} min. Aloita tästä: jokainen sana palaa juuri kun alat unohtaa sen.",
-      "textDone": "Uudet sanat näkyvät täällä huomenna. Sillä välin voit pelata mitä tahansa peliä alla.",
+      "text": "Noin {{minutes}} min. Sanat palaavat 3, 7 ja 30 päivän päästä ja jäävät mieleen pysyvästi.",
+      "textDone": "Uusi sana tulee tänne 3 päivää lisäämisen jälkeen. Sillä välin pelaa mitä tahansa peliä alla: kerrattavat sanat lasketaan sielläkin.",
       "cta": "Aloita",
       "ctaDone": "Avaa"
     },
@@ -991,7 +999,7 @@
       "hardHint": "kirjoita itse"
     },
     "howto": {
-      "review": "Katso sanaa ja muista sen merkitys. Napauta ”Näytä vastaus” ja merkitse rehellisesti: ”Unohdin”, ”Vaikea” tai ”Muistin”. Unohdetut sanat palaavat uudelleen.",
+      "review": "Katso sanaa ja muista sen merkitys. Napauta ”Näytä vastaus” ja vastaa rehellisesti. ”Muistin” vie sanan seuraavaan vaiheeseen, ”Vaikea” tuo sen takaisin huomenna, ”Unohdin” aloittaa alusta.",
       "flashcards": "Napauta korttia kääntääksesi sen. Osaatko sanan? Napauta ”Osaan”. Jos et, ”Vielä opettelen”: se palaa myöhemmin.",
       "match": "Napauta sanaa ja sitten sen merkitystä. Pari katoaa. Tyhjennä kaikki parit mahdollisimman nopeasti.",
       "truefalse": "Näet sanan ja merkityksen. Päätä, sopivatko ne yhteen. Aikaa on 60 sekuntia.",
@@ -1006,6 +1014,27 @@
       "label": "Sanoja kierroksella:",
       "all": "Kaikki ({{count}})",
       "other": "Muut sanat"
+    },
+    "ladder": {
+      "title": "Sanan tie pitkäkestoiseen muistiin",
+      "lead": "Jokainen sana palaa 3 päivän, sitten 7 ja 30 päivän päästä. Muistat – se etenee. Unohdat – se alkaa alusta.",
+      "dueToday": "tänään: {{count}}",
+      "week": "Seuraavat 7 päivää",
+      "today": "Tänään",
+      "tomorrow": "Huomenna",
+      "rowToday": "Kertaa tänään",
+      "rowLong": "Pitkässä muistissa",
+      "rowStep": "Vaihe {{n}}/3",
+      "stage0": "3 päivää",
+      "note0": "1. kertaus",
+      "stage1": "7 päivää",
+      "note1": "2. kertaus",
+      "stage2": "30 päivää",
+      "note2": "3. kertaus",
+      "stage3": "Pitkä muisti",
+      "note3": "Sana on sinun",
+      "inDays_one": "{{count}} päivän päästä",
+      "inDays_other": "{{count}} päivän päästä"
     }
   },
   "articles": {

@@ -683,7 +683,7 @@
     "status": {
       "new": "Nuevas",
       "learning": "Aprendiendo",
-      "mastered": "Aprendidas"
+      "mastered": "Largo plazo"
     },
     "reader": {
       "add": "Al vocabulario",
@@ -737,7 +737,7 @@
       "needCards_other": "Necesita al menos {{count}} tarjetas",
       "review": {
         "name": "Repaso",
-        "text": "Repaso espaciado: las palabras vuelven justo antes de que las olvides."
+        "text": "Las palabras vuelven a los 3, 7 y 30 días y luego se quedan en la memoria a largo plazo."
       },
       "flashcards": {
         "name": "Tarjetas",
@@ -793,7 +793,8 @@
       "again": "Jugar otra vez",
       "toRepeat": "Para repasar",
       "hint": "Pista",
-      "moreHint": "Otra letra"
+      "moreHint": "Otra letra",
+      "dueInGame": "Palabras para repasar hoy en este juego: {{count}}. Tus respuestas cuentan."
     },
     "flash": {
       "flip": "Girar tarjeta",
@@ -846,7 +847,7 @@
       "today": "Para repasar hoy",
       "waiting_one": "{{count}} palabra espera",
       "waiting_other": "{{count}} palabras esperan",
-      "allDone": "Todo al día. Las palabras nuevas aparecerán aquí cuando las añadas.",
+      "allDone": "Todo repasado. Una palabra nueva llega al repaso 3 días después de añadirla.",
       "start": "Empezar repaso",
       "show": "Mostrar respuesta",
       "recallHint": "Primero intenta recordar. Espacio muestra la respuesta.",
@@ -858,7 +859,14 @@
       "done": "Repaso terminado por ahora",
       "tally": "Olvidada {{again}} · Con esfuerzo {{hard}} · Recordada {{good}}",
       "nothing": "Nada que repasar",
-      "nothingDetail": "Todas las palabras están programadas para más tarde. Vuelve mañana."
+      "nothingDetail": "Hoy no hay nada que repasar.",
+      "nextAgain": "De nuevo · {{when}}",
+      "nextHard": "Otra vez mañana",
+      "nextGood": "Siguiente · {{when}}",
+      "nextLong": "A la memoria a largo plazo",
+      "tallySteps": "Avanzan: {{up}} · Memoria a largo plazo: {{long}} · Otra vez mañana: {{again}} · De nuevo: {{reset}}",
+      "nextIn": "Próximo repaso {{when}}.",
+      "nextNone": "Todas las palabras ya están en la memoria a largo plazo."
     },
     "units": {
       "min_one": "{{count}} min",
@@ -976,8 +984,8 @@
     "start": {
       "title": "Palabras para repasar hoy: {{count}}",
       "titleDone": "Todo repasado por hoy",
-      "text": "Unos {{minutes}} min. Empieza aquí: cada palabra vuelve justo cuando empiezas a olvidarla.",
-      "textDone": "Mañana aparecerán aquí palabras nuevas. Mientras tanto, juega a cualquier juego de abajo.",
+      "text": "Unos {{minutes}} min. Las palabras vuelven a los 3, 7 y 30 días y se quedan contigo para siempre.",
+      "textDone": "Una palabra nueva llega aquí 3 días después de añadirla. Mientras tanto, juega a cualquier juego de abajo: las palabras para repasar también cuentan ahí.",
       "cta": "Empezar",
       "ctaDone": "Abrir"
     },
@@ -991,7 +999,7 @@
       "hardHint": "escribirla tú"
     },
     "howto": {
-      "review": "Mira la palabra y recuerda su significado. Toca «Mostrar respuesta» y marca con sinceridad: «Olvidada», «Con esfuerzo» o «Recordada». Las palabras olvidadas vuelven otra vez.",
+      "review": "Mira la palabra y recuerda su significado. Toca «Mostrar respuesta» y sé sincero. «Recordada» la lleva al paso siguiente, «Con esfuerzo» la trae mañana, «Olvidada» la hace empezar de nuevo.",
       "flashcards": "Toca la tarjeta para darle la vuelta. ¿Sabes la palabra? Toca «La sé». Si no, «Aún aprendo»: volverá más tarde.",
       "match": "Toca una palabra y luego su significado. La pareja desaparece. Despeja todas las parejas lo más rápido posible.",
       "truefalse": "Ves una palabra y un significado. Decide si van juntos. Tienes 60 segundos.",
@@ -1006,6 +1014,28 @@
       "label": "Palabras por ronda:",
       "all": "Todas ({{count}})",
       "other": "Otras palabras"
+    },
+    "ladder": {
+      "title": "El camino a la memoria a largo plazo",
+      "lead": "Cada palabra vuelve a los 3 días, luego a los 7 y a los 30. Si la recuerdas, avanza; si la olvidas, empieza de nuevo.",
+      "dueToday": "hoy: {{count}}",
+      "week": "Próximos 7 días",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "rowToday": "Repasar hoy",
+      "rowLong": "En la memoria a largo plazo",
+      "rowStep": "Paso {{n}} de 3",
+      "stage0": "3 días",
+      "note0": "1.er repaso",
+      "stage1": "7 días",
+      "note1": "2.º repaso",
+      "stage2": "30 días",
+      "note2": "3.er repaso",
+      "stage3": "Memoria a largo plazo",
+      "note3": "Tuya para siempre",
+      "inDays_one": "en {{count}} día",
+      "inDays_many": "en {{count}} días",
+      "inDays_other": "en {{count}} días"
     }
   },
   "articles": {

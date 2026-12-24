@@ -1,3 +1,4 @@
+import { vocabActions } from '@/hooks/useVocab';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GameProgress, GameResult, TypeAnswer, backOf, shuffle, type GameProps } from '@/components/vocab/kit';
@@ -80,6 +81,7 @@ export function GapGame({ cards }: GameProps) {
         placeholder={t('vocab.game.typeEnglish')}
         autoFocusKey={String(index)}
         onDone={(right) => {
+          vocabActions.practice(gap.card.id, right);
           if (!right) setWrong((list) => [...list, gap.card]);
           setIndex((value) => value + 1);
         }}

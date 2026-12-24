@@ -683,7 +683,7 @@
     "status": {
       "new": "Nouveaux",
       "learning": "En cours",
-      "mastered": "Acquis"
+      "mastered": "Long terme"
     },
     "reader": {
       "add": "Au vocabulaire",
@@ -737,7 +737,7 @@
       "needCards_other": "Il faut au moins {{count}} cartes",
       "review": {
         "name": "Révision",
-        "text": "Répétition espacée : les mots reviennent juste avant que vous les oubliiez."
+        "text": "Les mots reviennent après 3, 7 et 30 jours, puis restent en mémoire à long terme."
       },
       "flashcards": {
         "name": "Cartes",
@@ -793,7 +793,8 @@
       "again": "Rejouer",
       "toRepeat": "À revoir",
       "hint": "Indice",
-      "moreHint": "Encore une lettre"
+      "moreHint": "Encore une lettre",
+      "dueInGame": "Mots à réviser aujourd’hui dans ce jeu : {{count}}. Vos réponses comptent."
     },
     "flash": {
       "flip": "Retourner la carte",
@@ -846,7 +847,7 @@
       "today": "À réviser aujourd'hui",
       "waiting_one": "{{count}} mot attend",
       "waiting_other": "{{count}} mots attendent",
-      "allDone": "Tout est à jour. Les nouveaux mots apparaîtront ici dès que vous les ajouterez.",
+      "allDone": "Tout est révisé. Un nouveau mot arrive en révision 3 jours après son ajout.",
       "start": "Commencer la révision",
       "show": "Voir la réponse",
       "recallHint": "Essayez d'abord de vous souvenir. Espace affiche la réponse.",
@@ -858,7 +859,14 @@
       "done": "Révision terminée pour l'instant",
       "tally": "Oublié {{again}} · Difficile {{hard}} · Retenu {{good}}",
       "nothing": "Rien à réviser",
-      "nothingDetail": "Tous les mots sont prévus pour plus tard. Revenez demain."
+      "nothingDetail": "Rien à réviser aujourd’hui.",
+      "nextAgain": "Recommencer · {{when}}",
+      "nextHard": "Encore demain",
+      "nextGood": "Suivant · {{when}}",
+      "nextLong": "Vers la mémoire à long terme",
+      "tallySteps": "Avancés : {{up}} · Mémoire à long terme : {{long}} · Encore demain : {{again}} · Recommencés : {{reset}}",
+      "nextIn": "Prochaine révision {{when}}.",
+      "nextNone": "Tous les mots sont déjà en mémoire à long terme."
     },
     "units": {
       "min_one": "{{count}} min",
@@ -976,8 +984,8 @@
     "start": {
       "title": "Mots à réviser aujourd’hui : {{count}}",
       "titleDone": "Tout est révisé pour aujourd’hui",
-      "text": "Environ {{minutes}} min. Commencez ici : chaque mot revient juste quand vous commencez à l’oublier.",
-      "textDone": "De nouveaux mots apparaîtront ici demain. En attendant, jouez à n’importe quel jeu ci-dessous.",
+      "text": "Environ {{minutes}} min. Les mots reviennent après 3, 7 et 30 jours et restent avec vous pour de bon.",
+      "textDone": "Un nouveau mot arrive ici 3 jours après son ajout. En attendant, jouez à n’importe quel jeu ci-dessous : les mots à réviser y comptent aussi.",
       "cta": "Commencer",
       "ctaDone": "Ouvrir"
     },
@@ -991,7 +999,7 @@
       "hardHint": "l’écrire soi-même"
     },
     "howto": {
-      "review": "Regardez le mot et rappelez-vous son sens. Touchez « Voir la réponse », puis soyez honnête : « Oublié », « Difficile » ou « Retenu ». Les mots oubliés reviennent.",
+      "review": "Regardez le mot et rappelez-vous son sens. Touchez « Voir la réponse », puis soyez honnête. « Retenu » le fait passer à l’étape suivante, « Difficile » le ramène demain, « Oublié » le fait recommencer.",
       "flashcards": "Touchez la carte pour la retourner. Vous connaissez le mot ? Touchez « Je sais ». Sinon, « J'apprends encore » : il reviendra plus tard.",
       "match": "Touchez un mot, puis son sens. La paire disparaît. Videz toutes les paires le plus vite possible.",
       "truefalse": "Vous voyez un mot et un sens. Décidez s’ils vont ensemble. Vous avez 60 secondes.",
@@ -1006,6 +1014,28 @@
       "label": "Mots par manche :",
       "all": "Tous ({{count}})",
       "other": "Autres mots"
+    },
+    "ladder": {
+      "title": "Le chemin vers la mémoire à long terme",
+      "lead": "Chaque mot revient après 3 jours, puis 7, puis 30. Retenu, il avance ; oublié, il recommence.",
+      "dueToday": "aujourd’hui : {{count}}",
+      "week": "7 prochains jours",
+      "today": "Aujourd’hui",
+      "tomorrow": "Demain",
+      "rowToday": "À réviser aujourd’hui",
+      "rowLong": "En mémoire à long terme",
+      "rowStep": "Étape {{n}} sur 3",
+      "stage0": "3 jours",
+      "note0": "1re révision",
+      "stage1": "7 jours",
+      "note1": "2e révision",
+      "stage2": "30 jours",
+      "note2": "3e révision",
+      "stage3": "Mémoire à long terme",
+      "note3": "Acquis pour de bon",
+      "inDays_one": "dans {{count}} jour",
+      "inDays_many": "dans {{count}} jours",
+      "inDays_other": "dans {{count}} jours"
     }
   },
   "articles": {

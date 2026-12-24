@@ -1,6 +1,6 @@
-import { useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Info, Shuffle, Star } from 'lucide-react';
+import { ArrowLeft, CalendarCheck, Info, Shuffle, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -19,7 +19,8 @@ import { Scramble, scrambleFits } from '@/components/vocab/games/Scramble';
 import { Test } from '@/components/vocab/games/Test';
 import { TrueFalse } from '@/components/vocab/games/TrueFalse';
 import { Write } from '@/components/vocab/games/Write';
-import { useVocab } from '@/hooks/useVocab';
+import { stepTally, useVocab } from '@/hooks/useVocab';
+import { isDue } from '@/utils/srs';
 import type { StudyMode } from '@/types/vocab';
 import { cn } from '@/utils/cn';
 
@@ -93,11 +94,21 @@ export function VocabStudyPage() {
   }, [cards, info?.mode]);
   const limited = Boolean(info?.rounds && roundSize && playable.length > roundSize);
   // The game gets the cards as they were when it started; later edits (stars, reviews) don't reshuffle it.
+  // Words due for review today go into a round first, so playing a game is also the day's review.
   const frozen = useMemo(
-    () => (limited ? shuffle(playable).slice(0, roundSize) : info?.mode === 'gap' || info?.mode === 'scramble' ? playable : cards),
+    () =>
+      limited
+        ? shuffle([...shuffle(playable.filter((card) => isDue(card))), ...shuffle(playable.filter((card) => !isDue(card)))].slice(0, roundSize))
+        : info?.mode === 'gap' || info?.mode === 'scramble'
+          ? playable
+          : cards,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [round, starredOnly, vocab.status, setId, folder?.id, roundSize, info?.mode],
   );
+
+  const dueHere = useMemo(() => (info?.mode === 'review' ? 0 : frozen.filter((card) => isDue(card)).length), [frozen, info?.mode]);
+  const gameKey = `${info?.mode}-${round}`;
+  useEffect(() => stepTally.reset(), [gameKey]);
 
   const backTo = allSets ? (folder ? `/vocabulary?folder=${folder.id}` : '/vocabulary') : `/vocabulary/sets/${setId}`;
 
@@ -216,8 +227,15 @@ export function VocabStudyPage() {
           </div>
         ) : null}
 
+        {enough && dueHere ? (
+          <p className="vocab-due-note mb-5">
+            <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden />
+            <span>{t('vocab.game.dueInGame', { count: dueHere })}</span>
+          </p>
+        ) : null}
+
         {enough ? (
-          <Game key={`${info.mode}-${round}`} cards={frozen} pool={vocab.cards} direction={direction} setKey={allSets ? 'all' : setId} />
+          <Game key={gameKey} cards={frozen} pool={vocab.cards} direction={direction} setKey={allSets ? 'all' : setId} />
         ) : (
           <p className="vocab-empty-note">{t('vocab.modes.needCards', { count: info.minCards })}</p>
         )}

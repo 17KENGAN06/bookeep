@@ -1,61 +1,69 @@
 import { useMemo, useState } from 'react';
-import { CalendarClock, Eye } from 'lucide-react';
+import { CalendarClock, Eye, Gem } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { GameProgress, GameResult, SpeakButton, backOf, useKeys, type GameProps } from '@/components/vocab/kit';
+import { StageTrack, stepsLine, useInDays } from '@/components/vocab/Ladder';
 import { vocabActions } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
-import { intervalParts, isDue, nextInterval, type Grade } from '@/utils/srs';
+import { daysUntil, dueTime, isDue, LONG_TERM, outcome, type Grade } from '@/utils/srs';
 import { cn } from '@/utils/cn';
 
-/** New words brought into a review session at most, so a big import is spread over days. */
-export const NEW_PER_SESSION = 20;
-
-/** Due words first (oldest first), then a few new ones. */
+/** Words due today (or overdue), the longest-waiting first. */
 export function reviewQueue(cards: VocabCard[], now = Date.now()) {
-  const seen = cards.filter((card) => card.last_reviewed_at && isDue(card, now));
-  seen.sort((a, b) => a.due_at.localeCompare(b.due_at));
-  const fresh = cards.filter((card) => !card.last_reviewed_at).slice(0, NEW_PER_SESSION);
-  return [...seen, ...fresh];
+  return cards.filter((card) => isDue(card, now)).sort((a, b) => dueTime(a) - dueTime(b));
 }
 
-export function useIntervalLabel() {
-  const { t } = useTranslation();
-  return (days: number) => {
-    const { value, unit } = intervalParts(days);
-    return t(`vocab.units.${unit}`, { count: value });
-  };
+/** Days until the soonest word comes back, or null when every word is in long-term memory. */
+export function nextReviewIn(cards: VocabCard[], now = Date.now()) {
+  let best: number | null = null;
+  for (const card of cards) {
+    const days = daysUntil(card, now);
+    if (days !== null && (best === null || days < best)) best = days;
+  }
+  return best;
 }
 
-const GRADES: Array<{ grade: Grade; key: string }> = [
+const GRADES: Array<{ grade: Grade; key: 'again' | 'hard' | 'good' }> = [
   { grade: 1, key: 'again' },
   { grade: 2, key: 'hard' },
   { grade: 3, key: 'good' },
 ];
 
-/** Spaced repetition: recall the word, check, and say how well you knew it. */
+/** Today's review: recall the word, check, and say how well you knew it. It moves along 3 → 7 → 30 days. */
 export function Review({ cards, direction }: GameProps) {
   const { t } = useTranslation();
-  const label = useIntervalLabel();
+  const inDays = useInDays();
   const [queue, setQueue] = useState<VocabCard[]>(() => reviewQueue(cards));
+  // A forgotten word comes back once more at the end; that second answer is practice only.
+  const [retry, setRetry] = useState<string[]>([]);
+  const [steps, setSteps] = useState({ up: 0, long: 0, again: 0, reset: 0 });
   const total = useMemo(() => queue.length, []); // eslint-disable-line react-hooks/exhaustive-deps
   const [doneIds, setDoneIds] = useState<string[]>([]);
   const [shown, setShown] = useState(false);
-  const [tally, setTally] = useState({ again: 0, hard: 0, good: 0, easy: 0 });
   const card = queue[0];
 
   const answer = (grade: Grade) => {
     if (!card) return;
-    const updated = vocabActions.review(card, grade);
-    const key = GRADES.find((item) => item.grade === grade)!.key as keyof typeof tally;
-    setTally((value) => ({ ...value, [key]: value[key] + 1 }));
+    const second = retry.includes(card.id);
     setShown(false);
-    if (grade === 1) {
-      // Comes back at the end of this session.
-      setQueue(([, ...rest]) => [...rest, updated]);
-    } else {
-      setDoneIds((list) => (list.includes(card.id) ? list : [...list, card.id]));
-      setQueue(([, ...rest]) => rest);
+    if (!second) {
+      const landing = outcome(card, grade);
+      const updated = vocabActions.review(card, grade);
+      setSteps((value) =>
+        grade === 1
+          ? { ...value, reset: value.reset + 1 }
+          : grade === 2
+            ? { ...value, again: value.again + 1 }
+            : { ...value, up: value.up + 1, long: value.long + (landing.stage === LONG_TERM ? 1 : 0) },
+      );
+      if (grade === 1) {
+        setRetry((list) => [...list, card.id]);
+        setQueue(([, ...rest]) => [...rest, updated]);
+        return;
+      }
     }
+    setDoneIds((list) => (list.includes(card.id) ? list : [...list, card.id]));
+    setQueue(([, ...rest]) => rest);
   };
 
   useKeys(
@@ -73,20 +81,29 @@ export function Review({ cards, direction }: GameProps) {
   );
 
   if (!card) {
+    const next = nextReviewIn(vocabActions.currentCards().filter((item) => cards.some((c) => c.id === item.id)));
+    const when = next === null ? t('vocab.review.nextNone') : t('vocab.review.nextIn', { when: inDays(Math.max(1, next)) });
     return (
       <GameResult
+        steps={false}
         title={total ? t('vocab.review.done') : t('vocab.review.nothing')}
         score={total ? String(total) : undefined}
         detail={
-          total
-            ? t('vocab.review.tally', tally)
-            : t('vocab.review.nothingDetail')
+          total ? (
+            <>
+              <span className="block">{stepsLine(t('vocab.review.tallySteps', steps), steps)}</span>
+              <span className="mt-1 block text-faint">{when}</span>
+            </>
+          ) : (
+            `${t('vocab.review.nothingDetail')} ${when}`
+          )
         }
         onRestart={() => {
           const next = reviewQueue(vocabActions.currentCards().filter((item) => cards.some((c) => c.id === item.id)));
           setQueue(next);
           setDoneIds([]);
-          setTally({ again: 0, hard: 0, good: 0, easy: 0 });
+          setRetry([]);
+          setSteps({ up: 0, long: 0, again: 0, reset: 0 });
         }}
       />
     );
@@ -100,9 +117,7 @@ export function Review({ cards, direction }: GameProps) {
       <GameProgress value={doneIds.length} total={total} />
       <div className="vocab-review-card">
         <div className="flex items-start justify-between gap-3">
-          <span className={cn('pill', !card.last_reviewed_at && 'pill-accent')}>
-            {card.last_reviewed_at ? t('vocab.status.learning') : t('vocab.status.new')}
-          </span>
+          <StageTrack card={card} />
           <SpeakButton text={card.term} />
         </div>
         <p className={cn('vocab-face-text mt-4', direction !== 'term' && 'vocab-face-text--def')} lang={direction === 'term' ? 'en' : undefined}>
@@ -134,12 +149,29 @@ export function Review({ cards, direction }: GameProps) {
 
       {shown ? (
         <div className="grid grid-cols-3 gap-2">
-          {GRADES.map(({ grade, key }) => (
-            <button key={grade} type="button" className={cn('vocab-grade', `is-${key}`)} onClick={() => answer(grade)}>
-              <span className="font-semibold">{t(`vocab.review.${key}`)}</span>
-              <span className="text-xs opacity-75">{label(nextInterval(card, grade))}</span>
-            </button>
-          ))}
+          {GRADES.map(({ grade, key }) => {
+            const next = outcome(card, grade);
+            const hint = retry.includes(card.id)
+              ? null
+              : grade === 1
+                ? t('vocab.review.nextAgain', { when: inDays(next.days ?? 3) })
+                : grade === 2
+                  ? t('vocab.review.nextHard')
+                  : next.stage === LONG_TERM
+                    ? t('vocab.review.nextLong')
+                    : t('vocab.review.nextGood', { when: inDays(next.days ?? 0) });
+            return (
+              <button key={grade} type="button" className={cn('vocab-grade', `is-${key}`)} onClick={() => answer(grade)}>
+                <span className="font-semibold">{t(`vocab.review.${key}`)}</span>
+                {hint ? (
+                  <span className="inline-flex items-center gap-1 text-xs opacity-75">
+                    {grade === 3 && next.stage === LONG_TERM ? <Gem className="h-3 w-3" aria-hidden /> : null}
+                    {hint}
+                  </span>
+                ) : null}
+              </button>
+            );
+          })}
         </div>
       ) : (
         <div className="flex justify-center">

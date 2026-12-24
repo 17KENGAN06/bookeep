@@ -12,9 +12,9 @@ import { NotReady } from '@/components/vocab/NotReady';
 import { SpeakButton } from '@/components/vocab/kit';
 import { LEVELS, MODES } from '@/components/vocab/modes';
 import { reviewQueue } from '@/components/vocab/games/Review';
+import { ReviewLadder, StageTrack } from '@/components/vocab/Ladder';
 import { useVocab } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
-import { cardStatus } from '@/utils/srs';
 import { cn } from '@/utils/cn';
 import { explainSelection } from '@/services/explain';
 import type { UiLanguage } from '@/types/book';
@@ -139,8 +139,7 @@ export function VocabSetPage() {
               </div>
             )}
             <p className="mt-2 text-sm text-muted">
-              {t('vocab.set.cards', { count: cards.length })} · {t('vocab.status.new')} {counts.new} · {t('vocab.status.learning')}{' '}
-              {counts.learning} · {t('vocab.status.mastered')} {counts.mastered}
+              {t('vocab.set.cards', { count: cards.length })} · {t('vocab.status.mastered')} {counts.mastered}
             </p>
             <label className="mt-3 inline-flex items-center gap-2 text-sm text-muted">
               <Folder className="h-4 w-4" aria-hidden />
@@ -207,6 +206,7 @@ export function VocabSetPage() {
             <span className="btn btn-primary btn-sm shrink-0 max-sm:hidden">{due ? t('vocab.start.cta') : t('vocab.start.ctaDone')}</span>
           </Link>
         ) : null}
+        {cards.length ? <ReviewLadder cards={cards} week={false} className="mt-3" /> : null}
         <p className="mt-6 text-sm text-muted">{t('vocab.levels.intro')}</p>
         {LEVELS.map((level) => (
           <section key={level} className="mt-5">
@@ -473,7 +473,6 @@ function CardRow({
   const { notify } = useToast();
   const [editing, setEditing] = useState(false);
   const [simplifying, setSimplifying] = useState(false);
-  const status = cardStatus(card);
   const needsHelp = !card.explanation || !card.example;
 
   // Plain-words explanation and an easy example for a card typed in or imported.
@@ -554,6 +553,9 @@ function CardRow({
               </span>
             </p>
           ) : null}
+          <span className="mt-2 block sm:hidden">
+            <StageTrack card={card} />
+          </span>
           {needsHelp && !selecting ? (
             <button type="button" className="vocab-simplify" onClick={() => void simplify()} disabled={simplifying}>
               {simplifying ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
@@ -563,7 +565,9 @@ function CardRow({
         </div>
       </div>
       <div className={cn('flex shrink-0 items-center gap-1', selecting && 'pointer-events-none opacity-40')}>
-        <span className={cn('pill hidden min-w-[6.5rem] sm:inline-flex', status === 'mastered' && 'pill-accent')}>{t(`vocab.status.${status}`)}</span>
+        <span className="mr-1 hidden sm:inline">
+          <StageTrack card={card} />
+        </span>
         <button
           type="button"
           className={cn('icon-btn icon-btn-sm', card.starred && 'text-accent')}

@@ -687,7 +687,7 @@
     "status": {
       "new": "Nowe",
       "learning": "W nauce",
-      "mastered": "Opanowane"
+      "mastered": "W pamięci długotrwałej"
     },
     "reader": {
       "add": "Do słownika",
@@ -747,7 +747,7 @@
       "needCards_other": "Potrzeba co najmniej {{count}} fiszki",
       "review": {
         "name": "Powtórka",
-        "text": "Powtórki w odstępach: słowo wraca tuż przed tym, jak je zapomnisz."
+        "text": "Słowo wraca po 3, 7 i 30 dniach i zostaje w pamięci długotrwałej."
       },
       "flashcards": {
         "name": "Fiszki",
@@ -803,7 +803,8 @@
       "again": "Jeszcze raz",
       "toRepeat": "Warto powtórzyć",
       "hint": "Podpowiedź",
-      "moreHint": "Jeszcze litera"
+      "moreHint": "Jeszcze litera",
+      "dueInGame": "Słowa do powtórki dziś w tej grze: {{count}}. Odpowiedzi się liczą."
     },
     "flash": {
       "flip": "Odwróć fiszkę",
@@ -868,7 +869,7 @@
       "waiting_few": "Czekają {{count}} słowa",
       "waiting_many": "Czeka {{count}} słów",
       "waiting_other": "Czeka {{count}} słowa",
-      "allDone": "Wszystko powtórzone. Nowe słowa pojawią się tu, gdy je dodasz.",
+      "allDone": "Wszystko powtórzone. Nowe słowo przyjdzie na powtórkę 3 dni po dodaniu.",
       "start": "Zacznij powtórkę",
       "show": "Pokaż odpowiedź",
       "recallHint": "Najpierw spróbuj sobie przypomnieć. Spacja pokazuje odpowiedź.",
@@ -880,7 +881,14 @@
       "done": "Na dziś koniec",
       "tally": "Nie pamiętam {{again}} · Z trudem {{hard}} · Pamiętam {{good}}",
       "nothing": "Nic do powtórki",
-      "nothingDetail": "Wszystkie słowa zaplanowane na później. Wróć jutro."
+      "nothingDetail": "Dziś nie ma nic do powtórki.",
+      "nextAgain": "Od nowa · {{when}}",
+      "nextHard": "Jeszcze raz jutro",
+      "nextGood": "Dalej · {{when}}",
+      "nextLong": "Do pamięci długotrwałej",
+      "tallySteps": "Dalej: {{up}} · Do pamięci długotrwałej: {{long}} · Jutro jeszcze raz: {{again}} · Od nowa: {{reset}}",
+      "nextIn": "Następna powtórka {{when}}.",
+      "nextNone": "Wszystkie słowa są już w pamięci długotrwałej."
     },
     "units": {
       "min_one": "{{count}} min",
@@ -1024,8 +1032,8 @@
     "start": {
       "title": "Słowa do powtórki dziś: {{count}}",
       "titleDone": "Na dziś wszystko powtórzone",
-      "text": "Około {{minutes}} min. Zacznij od tego: każde słowo wraca wtedy, gdy zaczynasz je zapominać.",
-      "textDone": "Nowe słowa pojawią się tu jutro. Tymczasem zagraj w dowolną grę poniżej.",
+      "text": "Około {{minutes}} min. Słowa wracają po 3, 7 i 30 dniach i zostają z tobą na długo.",
+      "textDone": "Nowe słowo pojawi się tu 3 dni po dodaniu. Tymczasem zagraj w dowolną grę poniżej: słowa do powtórki liczą się i tam.",
       "cta": "Zacznij",
       "ctaDone": "Otwórz"
     },
@@ -1039,7 +1047,7 @@
       "hardHint": "napisz samodzielnie"
     },
     "howto": {
-      "review": "Spójrz na słowo i przypomnij sobie znaczenie. Kliknij „Pokaż odpowiedź” i uczciwie zaznacz: „Nie pamiętam”, „Z trudem” lub „Pamiętam”. Zapomniane słowa wrócą jeszcze raz.",
+      "review": "Spójrz na słowo i przypomnij sobie znaczenie. Stuknij „Pokaż odpowiedź” i odpowiedz szczerze. „Pamiętam” – słowo idzie na następny krok, „Z trudem” – wróci jutro, „Nie pamiętam” – zacznie od nowa.",
       "flashcards": "Kliknij kartę, aby ją odwrócić. Znasz słowo? Kliknij „Znam”. Jeśli nie, „Jeszcze się uczę”: wróci później.",
       "match": "Kliknij słowo, a potem jego znaczenie. Para zniknie. Połącz wszystkie pary jak najszybciej.",
       "truefalse": "Widzisz słowo i znaczenie. Zdecyduj, czy do siebie pasują. Masz 60 sekund.",
@@ -1054,6 +1062,29 @@
       "label": "Słów w rundzie:",
       "all": "Wszystkie ({{count}})",
       "other": "Inne słowa"
+    },
+    "ladder": {
+      "title": "Droga słowa do pamięci długotrwałej",
+      "lead": "Każde słowo wraca po 3 dniach, potem po 7 i po 30. Pamiętasz – idzie dalej. Zapomnisz – zaczyna od nowa.",
+      "dueToday": "dziś: {{count}}",
+      "week": "Najbliższe 7 dni",
+      "today": "Dziś",
+      "tomorrow": "Jutro",
+      "rowToday": "Powtórz dziś",
+      "rowLong": "W pamięci długotrwałej",
+      "rowStep": "Krok {{n}} z 3",
+      "stage0": "3 dni",
+      "note0": "1. powtórka",
+      "stage1": "7 dni",
+      "note1": "2. powtórka",
+      "stage2": "30 dni",
+      "note2": "3. powtórka",
+      "stage3": "Pamięć długotrwała",
+      "note3": "Słowo jest twoje",
+      "inDays_one": "za {{count}} dzień",
+      "inDays_few": "za {{count}} dni",
+      "inDays_many": "za {{count}} dni",
+      "inDays_other": "za {{count}} dnia"
     }
   },
   "articles": {

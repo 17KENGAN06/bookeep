@@ -3328,3 +3328,276 @@
 
 /* Pocket screen: black (cheap on OLED), taps do nothing, only long presses count. */
 
+
+/* ---------- Review road: 3 → 7 → 30 days → long-term memory ---------- */
+.ladder {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 1.25rem;
+  border-radius: var(--radius-sheet);
+  border: 1px solid var(--app-line);
+  background:
+    radial-gradient(120% 90% at 100% 0%, color-mix(in oklab, var(--app-accent) 9%, transparent), transparent 60%),
+    var(--panel-fill, var(--app-surface-2));
+  box-shadow: inset 0 1px 0 var(--edge-highlight, transparent);
+}
+@media (min-width: 640px) {
+  .ladder { padding: 1.5rem 1.75rem; }
+}
+.ladder-track {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+}
+/* The road under the nodes, brightening towards long-term memory. */
+.ladder-track::before {
+  content: '';
+  position: absolute;
+  top: 1.25rem;
+  left: 12.5%;
+  right: 12.5%;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--app-line-strong), color-mix(in oklab, var(--app-accent) 70%, var(--app-line-strong)));
+  z-index: -1;
+}
+.ladder-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  min-width: 0;
+}
+.ladder-node {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--app-ink);
+  background: var(--app-surface);
+  border: 1px solid var(--app-line-strong);
+  box-shadow: 0 0 0 5px var(--app-bg-2);
+  transition: transform var(--dur-slow) var(--ease-lux), border-color var(--dur) var(--ease);
+}
+.ladder-step.is-due .ladder-node {
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+  box-shadow: 0 0 0 5px var(--app-bg-2), 0 0 0 7px color-mix(in oklab, var(--app-accent) 22%, transparent);
+  animation: ladder-pulse 2.4s var(--ease) infinite;
+}
+.ladder-step.is-long .ladder-node {
+  background: var(--app-accent);
+  border-color: var(--app-accent);
+  color: var(--app-on-accent);
+}
+.ladder-step.is-long.is-empty .ladder-node {
+  background: var(--app-surface);
+  color: var(--app-accent);
+}
+.ladder-label {
+  margin-top: 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-ink);
+  line-height: 1.25;
+}
+.ladder-note {
+  margin-top: 0.125rem;
+  font-size: 0.6875rem;
+  color: var(--app-faint);
+  line-height: 1.3;
+}
+.ladder-count {
+  margin-top: 0.625rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  color: var(--app-ink);
+}
+.ladder-step.is-empty .ladder-count { color: var(--app-faint); }
+.ladder-step.is-long:not(.is-empty) .ladder-count { color: var(--app-accent); }
+/* Share of all words on this step. */
+.ladder-bar {
+  position: relative;
+  width: min(5.5rem, 80%);
+  height: 4px;
+  margin-top: 0.625rem;
+  border-radius: 4px;
+  background: var(--app-line);
+  overflow: hidden;
+}
+.ladder-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--fill, 0%);
+  border-radius: inherit;
+  background: var(--app-accent);
+  transition: width var(--dur-slow) var(--ease-lux);
+}
+.ladder-due {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.625rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  white-space: nowrap;
+}
+.ladder-due.is-quiet { background: transparent; }
+.ladder-due-dot {
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 999px;
+  background: currentColor;
+}
+@keyframes ladder-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ladder-step.is-due .ladder-node { animation: none; }
+}
+@media (max-width: 479px) {
+  .ladder-node { width: 2.125rem; height: 2.125rem; font-size: 0.8125rem; }
+  .ladder-track::before { top: 1.0625rem; }
+  .ladder-label { font-size: 0.75rem; min-height: 2.5em; }
+  .ladder-note { display: none; }
+  .ladder-count { font-size: 1.375rem; }
+  .ladder-due { padding: 0.125rem 0.375rem; font-size: 0.625rem; }
+}
+/* Same width in every row of the word list, so the columns line up. */
+.vocab-row .stage-track-label { min-width: 7.75rem; }
+.vocab-row .block > .stage-track .stage-track-label { min-width: 0; }
+
+.ladder-week {
+  margin-top: 1.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--app-line);
+}
+.ladder-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-top: 0.875rem;
+}
+.ladder-day {
+  display: grid;
+  grid-template-rows: auto 3.5rem auto;
+  justify-items: center;
+  align-items: end;
+  gap: 0.375rem;
+  min-width: 0;
+}
+.ladder-day-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--app-ink);
+}
+.ladder-day.is-empty .ladder-day-count { color: var(--app-faint); }
+.ladder-day-bar {
+  align-self: end;
+  width: min(2rem, 70%);
+  border-radius: 6px 6px 3px 3px;
+  background: color-mix(in oklab, var(--app-accent) 32%, var(--app-surface));
+  transition: height var(--dur-slow) var(--ease-lux);
+}
+.ladder-day.is-today .ladder-day-bar { background: var(--app-accent); }
+.ladder-day.is-empty .ladder-day-bar { background: var(--app-line); }
+.ladder-day-name {
+  white-space: nowrap;
+  font-size: 0.6875rem;
+  color: var(--app-muted);
+  text-transform: capitalize;
+}
+.ladder-day.is-today .ladder-day-name { color: var(--app-accent); font-weight: 700; }
+@media (max-width: 479px) {
+  .ladder-day-name { font-size: 0.625rem; }
+}
+
+/* One word's place on the road (word list and review card). */
+.stage-track {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  font-size: 0.75rem;
+  color: var(--app-muted);
+  white-space: nowrap;
+}
+.stage-track-steps {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.stage-seg {
+  width: 0.875rem;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--app-line-strong);
+}
+.stage-seg.is-done { background: var(--app-accent); }
+.stage-seg.is-current { background: color-mix(in oklab, var(--app-accent) 40%, var(--app-line-strong)); }
+.stage-track.is-due .stage-seg.is-current {
+  background: var(--app-accent);
+  animation: stage-blink 1.6s var(--ease) infinite;
+}
+.stage-flag {
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 2px;
+  border-radius: 2px;
+  transform: rotate(45deg);
+  border: 1.5px solid var(--app-line-strong);
+}
+.stage-flag.is-done {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+}
+.stage-track.is-due .stage-track-label { color: var(--app-accent); font-weight: 700; }
+.stage-track.is-long .stage-track-label { color: var(--app-accent); }
+@keyframes stage-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-track.is-due .stage-seg.is-current { animation: none; }
+}
+
+.vocab-due-note {
+  display: flex;
+  gap: 0.625rem;
+  align-items: center;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-card);
+  border: 1px solid color-mix(in oklab, var(--app-accent) 35%, var(--app-line));
+  background: var(--app-accent-soft);
+  color: var(--app-ink);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+.vocab-due-note svg { color: var(--app-accent); }
+.step-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 999px;
+  background: var(--app-accent-soft);
+  color: var(--app-ink);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}

@@ -27,6 +27,7 @@ export function Flashcards({ cards, direction }: GameProps) {
 
   const mark = (knowIt: boolean) => {
     if (!card) return;
+    vocabActions.practice(card.id, knowIt);
     (knowIt ? setKnown : setLearning)((list) => [...list.filter((id) => id !== card.id), card.id]);
     (knowIt ? setLearning : setKnown)((list) => list.filter((id) => id !== card.id));
     go(index + 1);

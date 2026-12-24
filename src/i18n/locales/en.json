@@ -733,7 +733,7 @@
     "status": {
       "new": "New",
       "learning": "Learning",
-      "mastered": "Learned"
+      "mastered": "Long-term"
     },
     "reader": {
       "add": "Add to vocabulary",
@@ -787,7 +787,7 @@
       "needCards_other": "Needs at least {{count}} cards",
       "review": {
         "name": "Review",
-        "text": "Spaced repetition: words come back just before you'd forget them."
+        "text": "Words come back after 3, 7 and 30 days, then stay in long-term memory."
       },
       "flashcards": {
         "name": "Flashcards",
@@ -843,7 +843,8 @@
       "again": "Play again",
       "toRepeat": "Worth another look",
       "hint": "Hint",
-      "moreHint": "One more letter"
+      "moreHint": "One more letter",
+      "dueInGame": "Due for review today in this game: {{count}}. Your answers count."
     },
     "flash": {
       "flip": "Flip card",
@@ -896,7 +897,7 @@
       "today": "To review today",
       "waiting_one": "{{count}} word is waiting",
       "waiting_other": "{{count}} words are waiting",
-      "allDone": "All caught up. New words show up here once you add them.",
+      "allDone": "All caught up. A new word comes for review 3 days after you add it.",
       "start": "Start review",
       "show": "Show answer",
       "recallHint": "Try to recall the answer first. Space shows it.",
@@ -908,7 +909,14 @@
       "done": "Review done for now",
       "tally": "Forgot {{again}} · Hard {{hard}} · Remembered {{good}}",
       "nothing": "Nothing to review",
-      "nothingDetail": "Every word is scheduled for later. Come back tomorrow."
+      "nothingDetail": "Nothing is due today.",
+      "nextAgain": "Start over · {{when}}",
+      "nextHard": "Again tomorrow",
+      "nextGood": "Next · {{when}}",
+      "nextLong": "To long-term memory",
+      "tallySteps": "Moved on: {{up}} · To long-term memory: {{long}} · Again tomorrow: {{again}} · Start over: {{reset}}",
+      "nextIn": "Next review {{when}}.",
+      "nextNone": "Every word is in long-term memory."
     },
     "units": {
       "min_one": "{{count}} min",
@@ -1026,8 +1034,8 @@
     "start": {
       "title": "Words to review today: {{count}}",
       "titleDone": "All reviewed for today",
-      "text": "About {{minutes}} min. Start here: each word comes back just when you begin to forget it.",
-      "textDone": "New words will show up here tomorrow. Meanwhile, play any game below.",
+      "text": "About {{minutes}} min. Words come back after 3, 7 and 30 days, so they stay with you for good.",
+      "textDone": "A new word comes here 3 days after you add it. Meanwhile, play any game below: due words count there too.",
       "cta": "Start",
       "ctaDone": "Open"
     },
@@ -1041,7 +1049,7 @@
       "hardHint": "write it yourself"
     },
     "howto": {
-      "review": "Look at the word and recall its meaning. Tap “Show answer”, then be honest: “Forgot”, “Hard” or “Remembered”. Forgotten words come back again.",
+      "review": "Look at the word and recall its meaning. Tap “Show answer”, then be honest. “Remembered” moves it to the next step, “Hard” brings it back tomorrow, “Forgot” starts it over.",
       "flashcards": "Tap the card to flip it. Know the word? Tap “Know it”. If not, “Still learning”: it comes back later.",
       "match": "Tap a word, then its meaning. The pair disappears. Clear all pairs as fast as you can.",
       "truefalse": "You see a word and a meaning. Decide if they belong together. You have 60 seconds.",
@@ -1056,6 +1064,27 @@
       "label": "Words per round:",
       "all": "All ({{count}})",
       "other": "Other words"
+    },
+    "ladder": {
+      "title": "The road to long-term memory",
+      "lead": "Every saved word comes back after 3 days, then 7, then 30. Remember it and it moves on; forget it and it starts again.",
+      "dueToday": "{{count}} today",
+      "week": "Next 7 days",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "rowToday": "Review today",
+      "rowLong": "Long-term memory",
+      "rowStep": "Step {{n}} of 3",
+      "stage0": "3 days",
+      "note0": "1st review",
+      "stage1": "7 days",
+      "note1": "2nd review",
+      "stage2": "30 days",
+      "note2": "3rd review",
+      "stage3": "Long-term memory",
+      "note3": "Yours for good",
+      "inDays_one": "in {{count}} day",
+      "inDays_other": "in {{count}} days"
     }
   },
   "articles": {

@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { BookOpen, Check, Folder, FolderPlus, Layers, Pencil, Plus, Repeat, Sparkles, Trash2, Upload, X, type LucideIcon } from 'lucide-react';
+import { BookOpen, Check, Folder, FolderPlus, Layers, Pencil, Plus, Repeat, Trash2, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -11,7 +11,8 @@ import { useToast } from '@/components/common/Toast';
 import { PageHero } from '@/components/scene/PageHero';
 import { ImportDialog } from '@/components/vocab/ImportExport';
 import { NotReady } from '@/components/vocab/NotReady';
-import { reviewQueue } from '@/components/vocab/games/Review';
+import { nextReviewIn, reviewQueue } from '@/components/vocab/games/Review';
+import { ReviewLadder, useInDays } from '@/components/vocab/Ladder';
 import { useVocab } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
 import { cardStatus } from '@/utils/srs';
@@ -38,6 +39,8 @@ export function VocabularyPage() {
   const [renamingFolder, setRenamingFolder] = useState<string | null>(null);
   const [confirmFolderDelete, setConfirmFolderDelete] = useState(false);
   const due = useMemo(() => reviewQueue(vocab.cards).length, [vocab.cards]);
+  const nextIn = useMemo(() => nextReviewIn(vocab.cards), [vocab.cards]);
+  const inDays = useInDays();
   const shownSets = folder ? vocab.sets.filter((set) => set.folder_id === folder.id) : vocab.sets;
   const folderCards = useMemo(() => {
     if (!folder) return [];
@@ -61,7 +64,6 @@ export function VocabularyPage() {
       notify(t('vocab.errors.save'), 'error');
     }
   };
-  const totals = useMemo(() => countStatuses(vocab.cards), [vocab.cards]);
   const bySet = useMemo(() => {
     const map = new Map<string, VocabCard[]>();
     for (const card of vocab.cards) map.set(card.set_id, [...(map.get(card.set_id) ?? []), card]);
@@ -95,7 +97,11 @@ export function VocabularyPage() {
             <div className="lux-panel w-full rounded-card p-5 lg:ml-auto lg:w-80">
               <p className="text-[11px] font-bold tracking-[0.18em] text-muted uppercase">{t('vocab.review.today')}</p>
               <p className="mt-2 font-display text-4xl font-semibold tracking-tight text-ink tabular-nums">{due}</p>
-              <p className="mt-1 text-sm text-muted">{due ? t('vocab.review.waiting', { count: due }) : t('vocab.review.allDone')}</p>
+              <p className="mt-1 text-sm text-muted">{due
+                  ? t('vocab.review.waiting', { count: due })
+                  : nextIn !== null && vocab.cards.length
+                    ? `${t('vocab.review.nothingDetail')} ${t('vocab.review.nextIn', { when: inDays(Math.max(1, nextIn)) })}`
+                    : t('vocab.review.allDone')}</p>
               <Link
                 to="/vocabulary/review"
                 className="btn btn-primary mt-4 w-full"
@@ -124,14 +130,9 @@ export function VocabularyPage() {
           <ErrorState onRetry={vocab.reload} />
         ) : (
           <>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <Stat icon={Layers} label={t('vocab.stats.words')} value={vocab.cards.length} />
-              <Stat icon={Sparkles} label={t('vocab.status.new')} value={totals.new} />
-              <Stat icon={Repeat} label={t('vocab.status.learning')} value={totals.learning} />
-              <Stat icon={BookOpen} label={t('vocab.status.mastered')} value={totals.mastered} accent />
-            </div>
+            {vocab.cards.length ? <ReviewLadder cards={vocab.cards} /> : null}
 
-            <div className="mt-10 flex flex-wrap items-center gap-2" role="tablist" aria-label={t('vocab.folders.label')}>
+            <div className={cn('flex flex-wrap items-center gap-2', vocab.cards.length > 0 && 'mt-10')} role="tablist" aria-label={t('vocab.folders.label')}>
               <button
                 type="button"
                 role="tab"
@@ -366,17 +367,5 @@ export function VocabularyPage() {
         />
       ) : null}
     </>
-  );
-}
-
-function Stat({ icon: Icon, label, value, accent = false }: { icon: LucideIcon; label: string; value: number; accent?: boolean }) {
-  return (
-    <div className="lux-card flex flex-col justify-between rounded-card px-4 py-4 sm:px-5">
-      <div className="flex items-start justify-between gap-2">
-        <p className="text-[10px] leading-snug font-bold tracking-[0.18em] text-muted uppercase sm:text-[11px]">{label}</p>
-        <Icon className={accent ? 'h-4 w-4 shrink-0 text-accent' : 'h-4 w-4 shrink-0 text-faint'} aria-hidden />
-      </div>
-      <p className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink tabular-nums sm:text-[2rem]">{value}</p>
-    </div>
   );
 }

@@ -3,7 +3,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { fetchPublishedBooks } from '@/services/books';
 import { VocabNotReadyError, vocabBackend } from '@/services/vocab';
 import type { NewVocabCard, VocabCard, VocabFolder, VocabSet } from '@/types/vocab';
-import { schedule, type Grade } from '@/utils/srs';
+import { isDue, schedule, stageOf, LONG_TERM, type Grade } from '@/utils/srs';
 import { rememberBookLanguages, rememberCardLanguages } from '@/utils/vocabLanguage';
 
 /**
@@ -60,6 +60,24 @@ async function load(owner: string, force = false) {
 function resync() {
   if (state.owner) void load(state.owner, true);
 }
+
+/** What reviews did since the current game started: shown on its result screen. */
+export type StepTally = { up: number; longTerm: number; again: number; reset: number };
+let tally: StepTally = { up: 0, longTerm: 0, again: 0, reset: 0 };
+
+function countStep(card: VocabCard, stage: number, grade: Grade) {
+  if (grade === 1) tally = { ...tally, reset: tally.reset + 1 };
+  else if (grade === 2) tally = { ...tally, again: tally.again + 1 };
+  else if (stage === LONG_TERM && stageOf(card) !== LONG_TERM) tally = { ...tally, up: tally.up + 1, longTerm: tally.longTerm + 1 };
+  else tally = { ...tally, up: tally.up + 1 };
+}
+
+export const stepTally = {
+  reset() {
+    tally = { up: 0, longTerm: 0, again: 0, reset: 0 };
+  },
+  read: () => tally,
+};
 
 const TARGETS_KEY = 'bookeep_vocab_targets';
 
@@ -182,11 +200,23 @@ export const vocabActions = {
     });
   },
 
-  /** Spaced-repetition answer: the card's next review date. */
+  /** Review answer: the word moves along 3 → 7 → 30 days (or back). */
   review(card: VocabCard, grade: Grade) {
     const next = schedule(card, grade);
+    countStep(card, next.reps, grade);
     void vocabActions.updateCard(card.id, next).catch(() => undefined);
     return { ...card, ...next };
+  },
+
+  /**
+   * An answer in any game. Only a word due today counts: right moves it to the next step,
+   * wrong keeps it on its step for tomorrow. Practice with other words changes nothing.
+   * Once counted the word is no longer due, so only the first answer of the day counts.
+   */
+  practice(cardId: string, right: boolean) {
+    const card = state.cards.find((item) => item.id === cardId);
+    if (!card || !isDue(card)) return null;
+    return vocabActions.review(card, right ? 3 : 2);
   },
 
   /**
