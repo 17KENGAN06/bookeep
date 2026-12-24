@@ -1034,7 +1034,10 @@
       "stage3": "Pitkä muisti",
       "note3": "Sana on sinun",
       "inDays_one": "{{count}} päivän päästä",
-      "inDays_other": "{{count}} päivän päästä"
+      "inDays_other": "{{count}} päivän päästä",
+      "groupToday": "Kertaa tänään",
+      "groupTodayNote": "Nämä sanat odottavat sinua tänään",
+      "groupStep": "Vaihe {{n}} · {{days}}"
     }
   },
   "articles": {

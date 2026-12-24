@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Check, CheckSquare, Download, Folder, LoaderCircle, Pencil, Plus, Repeat, Search, Sparkles, Square, Star, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, CheckSquare, ChevronDown, Gem, Download, Folder, LoaderCircle, Pencil, Plus, Repeat, Search, Sparkles, Square, Star, Trash2, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -12,7 +12,8 @@ import { NotReady } from '@/components/vocab/NotReady';
 import { SpeakButton } from '@/components/vocab/kit';
 import { LEVELS, MODES } from '@/components/vocab/modes';
 import { reviewQueue } from '@/components/vocab/games/Review';
-import { ReviewLadder, StageTrack } from '@/components/vocab/Ladder';
+import { StageTrack } from '@/components/vocab/Ladder';
+import { dueTime, isDue, LONG_TERM, stageOf, STEPS } from '@/utils/srs';
 import { useVocab } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
 import { cn } from '@/utils/cn';
@@ -56,6 +57,32 @@ export function VocabSetPage() {
       .filter((card) => !starredOnly || card.starred)
       .filter((card) => !q || `${card.term} ${card.definition} ${card.explanation}`.toLowerCase().includes(q));
   }, [cards, query, starredOnly]);
+
+  // Words grouped by where they are on the 3 → 7 → 30 days road; today's first.
+  const groups = useMemo(() => {
+    const buckets: Record<string, VocabCard[]> = { today: [], s0: [], s1: [], s2: [], long: [] };
+    for (const card of shown) {
+      const stage = stageOf(card);
+      if (stage === LONG_TERM) buckets.long.push(card);
+      else if (isDue(card)) buckets.today.push(card);
+      else buckets[`s${stage}`].push(card);
+    }
+    const soonest = (list: VocabCard[]) => [...list].sort((a, b) => dueTime(a) - dueTime(b));
+    return [
+      { key: 'today', title: t('vocab.ladder.groupToday'), note: t('vocab.ladder.groupTodayNote'), days: 0, cards: buckets.today },
+      ...[0, 1, 2].map((stage) => ({
+        key: `s${stage}`,
+        title: t('vocab.ladder.groupStep', { n: stage + 1, days: t(`vocab.ladder.stage${stage}`) }),
+        note: t(`vocab.ladder.note${stage}`),
+        days: STEPS[stage],
+        cards: soonest(buckets[`s${stage}`]),
+      })),
+      { key: 'long', title: t('vocab.ladder.stage3'), note: t('vocab.ladder.note3'), days: 0, cards: buckets.long },
+    ];
+  }, [shown, t]);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  // Today's words are open; the rest open by default only in a small set, or while searching.
+  const isOpen = (key: string) => openGroups[key] ?? (key === 'today' || cards.length <= 12 || Boolean(query.trim()));
 
   if (vocab.authLoading) return <div className="min-h-[40vh]" />;
   if (!vocab.signedIn) return <Navigate to={`/login?next=/vocabulary/sets/${setId}`} replace />;
@@ -206,7 +233,6 @@ export function VocabSetPage() {
             <span className="btn btn-primary btn-sm shrink-0 max-sm:hidden">{due ? t('vocab.start.cta') : t('vocab.start.ctaDone')}</span>
           </Link>
         ) : null}
-        {cards.length ? <ReviewLadder cards={cards} week={false} className="mt-3" /> : null}
         <p className="mt-6 text-sm text-muted">{t('vocab.levels.intro')}</p>
         {LEVELS.map((level) => (
           <section key={level} className="mt-5">
@@ -343,17 +369,43 @@ export function VocabSetPage() {
             {t('vocab.card.empty')}
           </div>
         ) : (
-          <ul className="mt-4 space-y-2">
-            {shown.map((card) => (
-              <CardRow
-                key={card.id}
-                card={card}
-                selecting={selecting}
-                checked={selected.includes(card.id)}
-                onToggle={() => toggle(card.id)}
-              />
-            ))}
-          </ul>
+          <div className="mt-5 space-y-3">
+            {groups.map((group) =>
+              group.cards.length ? (
+                <section key={group.key} className={cn('word-group', group.key === 'today' && 'is-today', group.key === 'long' && 'is-long')}>
+                  <button
+                    type="button"
+                    className="word-group-head"
+                    aria-expanded={isOpen(group.key)}
+                    onClick={() => setOpenGroups((value) => ({ ...value, [group.key]: !isOpen(group.key) }))}
+                  >
+                    <span className="word-group-icon" aria-hidden>
+                      {group.key === 'today' ? <Repeat className="h-3.5 w-3.5" /> : group.key === 'long' ? <Gem className="h-3.5 w-3.5" /> : group.days}
+                    </span>
+                    <span className="min-w-0 flex-1 text-left">
+                      <span className="block truncate font-semibold text-ink">{group.title}</span>
+                      <span className="block truncate text-xs text-muted">{group.note}</span>
+                    </span>
+                    <span className="word-group-count tabular-nums">{group.cards.length}</span>
+                    <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform', isOpen(group.key) && 'rotate-180')} aria-hidden />
+                  </button>
+                  {isOpen(group.key) ? (
+                    <ul className="word-list">
+                      {group.cards.map((card) => (
+                        <CardRow
+                          key={card.id}
+                          card={card}
+                          selecting={selecting}
+                          checked={selected.includes(card.id)}
+                          onToggle={() => toggle(card.id)}
+                        />
+                      ))}
+                    </ul>
+                  ) : null}
+                </section>
+              ) : null,
+            )}
+          </div>
         )}
         {cards.length > 0 && shown.length === 0 ? <p className="mt-6 text-center text-sm text-faint">{t('vocab.noMatches')}</p> : null}
       </Container>
@@ -473,6 +525,7 @@ function CardRow({
   const { notify } = useToast();
   const [editing, setEditing] = useState(false);
   const [simplifying, setSimplifying] = useState(false);
+  const [open, setOpen] = useState(false);
   const needsHelp = !card.explanation || !card.example;
 
   // Plain-words explanation and an easy example for a card typed in or imported.
@@ -515,24 +568,56 @@ function CardRow({
     );
   }
 
+  const details = Boolean((card.explanation && card.explanation !== card.definition) || card.example || card.context || needsHelp);
   return (
-    <li className={cn('vocab-row', checked && 'is-checked')} onClick={selecting ? onToggle : undefined}>
-      {selecting ? (
-        <button type="button" className="-ml-1 shrink-0 text-accent" aria-pressed={checked} aria-label={card.term} onClick={(event) => { event.stopPropagation(); onToggle(); }}>
-          {checked ? <CheckSquare className="h-5 w-5" aria-hidden /> : <Square className="h-5 w-5 text-faint" aria-hidden />}
-        </button>
-      ) : null}
-      <div className="min-w-0 flex-1 sm:grid sm:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] sm:gap-6">
-        <div className="flex min-w-0 items-start gap-1.5">
-          <p className="min-w-0 font-semibold break-words text-ink" lang="en">
-            {card.term}
-          </p>
-          <SpeakButton text={card.term} className="-my-1.5 shrink-0" />
+    <li className={cn('word-row', checked && 'is-checked', open && 'is-open')}>
+      <div className="word-row-main" onClick={selecting ? onToggle : details ? () => setOpen((value) => !value) : undefined}>
+        {selecting ? (
+          <button type="button" className="shrink-0 text-accent" aria-pressed={checked} aria-label={card.term} onClick={(event) => { event.stopPropagation(); onToggle(); }}>
+            {checked ? <CheckSquare className="h-5 w-5" aria-hidden /> : <Square className="h-5 w-5 text-faint" aria-hidden />}
+          </button>
+        ) : null}
+        <div className="word-row-text">
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="truncate font-semibold text-ink" lang="en">{card.term}</span>
+            {card.starred ? <Star className="h-3 w-3 shrink-0 text-accent" fill="currentColor" aria-hidden /> : null}
+          </span>
+          <span className="truncate text-sm text-muted">{card.definition || '—'}</span>
         </div>
-        <div className="mt-1 min-w-0 sm:mt-0">
-          <p className="break-words text-ink/90">{card.definition || <span className="text-faint">—</span>}</p>
+        <StageTrack card={card} className="word-row-stage" />
+        <div className={cn('word-row-actions', selecting && 'pointer-events-none opacity-40')} onClick={(event) => event.stopPropagation()}>
+          <SpeakButton text={card.term} />
+          <button
+            type="button"
+            className={cn('icon-btn icon-btn-sm', card.starred && 'text-accent')}
+            onClick={() => void vocab.updateCard(card.id, { starred: !card.starred }).catch(() => undefined)}
+            aria-pressed={card.starred}
+            aria-label={t('vocab.star')}
+            title={t('vocab.star')}
+          >
+            <Star className="h-4 w-4" fill={card.starred ? 'currentColor' : 'none'} aria-hidden />
+          </button>
+          <button type="button" className="icon-btn icon-btn-sm" onClick={() => setEditing(true)} aria-label={t('vocab.card.edit')} title={t('vocab.card.edit')}>
+            <Pencil className="h-4 w-4" aria-hidden />
+          </button>
+          <button
+            type="button"
+            className="icon-btn icon-btn-sm hover:!text-danger"
+            onClick={() => void vocab.deleteCards([card.id]).catch(() => notify(t('vocab.errors.save'), 'error'))}
+            aria-label={t('vocab.card.delete')}
+            title={t('vocab.card.delete')}
+          >
+            <Trash2 className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+        {details && !selecting ? (
+          <ChevronDown className={cn('word-row-chevron', open && 'rotate-180')} aria-hidden />
+        ) : null}
+      </div>
+      {open && !selecting ? (
+        <div className="word-row-details">
           {card.explanation && card.explanation !== card.definition ? (
-            <p className="mt-1 text-xs leading-relaxed text-muted" lang="en">
+            <p className="text-xs leading-relaxed text-muted" lang="en">
               {card.explanation}
             </p>
           ) : null}
@@ -553,44 +638,14 @@ function CardRow({
               </span>
             </p>
           ) : null}
-          <span className="mt-2 block sm:hidden">
-            <StageTrack card={card} />
-          </span>
-          {needsHelp && !selecting ? (
+          {needsHelp ? (
             <button type="button" className="vocab-simplify" onClick={() => void simplify()} disabled={simplifying}>
               {simplifying ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Sparkles className="h-3.5 w-3.5" aria-hidden />}
               {t('vocab.simplify.action')}
             </button>
           ) : null}
         </div>
-      </div>
-      <div className={cn('flex shrink-0 items-center gap-1', selecting && 'pointer-events-none opacity-40')}>
-        <span className="mr-1 hidden sm:inline">
-          <StageTrack card={card} />
-        </span>
-        <button
-          type="button"
-          className={cn('icon-btn icon-btn-sm', card.starred && 'text-accent')}
-          onClick={() => void vocab.updateCard(card.id, { starred: !card.starred }).catch(() => undefined)}
-          aria-pressed={card.starred}
-          aria-label={t('vocab.star')}
-          title={t('vocab.star')}
-        >
-          <Star className="h-4 w-4" fill={card.starred ? 'currentColor' : 'none'} aria-hidden />
-        </button>
-        <button type="button" className="icon-btn icon-btn-sm" onClick={() => setEditing(true)} aria-label={t('vocab.card.edit')} title={t('vocab.card.edit')}>
-          <Pencil className="h-4 w-4" aria-hidden />
-        </button>
-        <button
-          type="button"
-          className="icon-btn icon-btn-sm hover:!text-danger"
-          onClick={() => void vocab.deleteCards([card.id]).catch(() => notify(t('vocab.errors.save'), 'error'))}
-          aria-label={t('vocab.card.delete')}
-          title={t('vocab.card.delete')}
-        >
-          <Trash2 className="h-4 w-4" aria-hidden />
-        </button>
-      </div>
+      ) : null}
     </li>
   );
 }

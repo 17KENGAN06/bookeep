@@ -3479,8 +3479,131 @@
   .ladder-due { padding: 0.125rem 0.375rem; font-size: 0.625rem; }
 }
 /* Same width in every row of the word list, so the columns line up. */
-.vocab-row .stage-track-label { min-width: 7.75rem; }
-.vocab-row .block > .stage-track .stage-track-label { min-width: 0; }
+/* Vocabulary page: road on the left, the week on the right (wide screens). */
+@media (min-width: 1024px) {
+  .ladder-body.has-week {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: end;
+  }
+  .ladder-body.has-week .ladder-week {
+    margin-top: 0;
+    padding-top: 0;
+    padding-left: 2rem;
+    border-top: 0;
+    border-left: 1px solid var(--app-line);
+  }
+}
+
+/* Word list grouped by step: compact rows, details on tap. */
+.word-group {
+  border: 1px solid var(--app-line);
+  border-radius: var(--radius-card);
+  background: var(--app-surface-2);
+  overflow: hidden;
+}
+.word-group.is-today {
+  border-color: color-mix(in oklab, var(--app-accent) 40%, var(--app-line));
+  background: linear-gradient(180deg, var(--app-accent-soft), transparent 70%), var(--app-surface-2);
+}
+.word-group-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  transition: background var(--dur) var(--ease);
+}
+.word-group-head:hover { background: color-mix(in oklab, var(--app-ink) 3%, transparent); }
+.word-group-head:focus-visible { outline: none; box-shadow: inset var(--ring); }
+.word-group-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--app-ink);
+  border: 1px solid var(--app-line-strong);
+  background: var(--app-surface);
+}
+.word-group.is-today .word-group-icon,
+.word-group.is-long .word-group-icon {
+  border-color: var(--app-accent);
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+.word-group-count {
+  padding: 0.125rem 0.625rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--app-ink);
+  background: var(--app-surface);
+}
+.word-group.is-today .word-group-count { color: var(--app-accent); background: var(--app-accent-soft); }
+.word-list { border-top: 1px solid var(--app-line); }
+.word-row + .word-row { border-top: 1px solid var(--app-line); }
+.word-row.is-checked { background: var(--app-accent-soft); }
+.word-row-main {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.75rem 0.375rem 1rem;
+  cursor: pointer;
+}
+.word-row-main:hover { background: color-mix(in oklab, var(--app-ink) 3%, transparent); }
+.word-row-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+  line-height: 1.3;
+}
+@media (min-width: 640px) {
+  .word-row-text {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 1.5rem;
+  }
+  .word-row-text > .text-sm { font-size: 0.9375rem; color: color-mix(in oklab, var(--app-ink) 85%, transparent); }
+}
+.word-row-stage .stage-track-label { min-width: 7.5rem; }
+@media (max-width: 639px) {
+  .word-row-stage .stage-track-label { display: none; }
+}
+.word-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+}
+/* Actions stay quiet until the row is hovered (always shown on touch). */
+@media (hover: hover) {
+  .word-row-actions { opacity: 0; transition: opacity var(--dur) var(--ease); }
+  .word-row:hover .word-row-actions,
+  .word-row-actions:focus-within,
+  .word-row.is-open .word-row-actions { opacity: 1; }
+}
+@media (max-width: 639px) {
+  .word-row-actions > :not(:first-child) { display: none; }
+  .word-row.is-open .word-row-actions > * { display: inline-flex; }
+}
+.word-row-chevron {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--app-faint);
+  transition: transform var(--dur) var(--ease);
+}
+.word-row-details {
+  padding: 0 1rem 0.875rem;
+  animation: rise-in 0.25s var(--ease-lux);
+}
 
 .ladder-week {
   margin-top: 1.5rem;

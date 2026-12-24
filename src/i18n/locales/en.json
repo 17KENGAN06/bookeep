@@ -1084,7 +1084,10 @@
       "stage3": "Long-term memory",
       "note3": "Yours for good",
       "inDays_one": "in {{count}} day",
-      "inDays_other": "in {{count}} days"
+      "inDays_other": "in {{count}} days",
+      "groupToday": "Review today",
+      "groupTodayNote": "These words are waiting for you",
+      "groupStep": "Step {{n}} · {{days}}"
     }
   },
   "articles": {

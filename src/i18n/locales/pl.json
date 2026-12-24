@@ -1084,7 +1084,10 @@
       "inDays_one": "za {{count}} dzień",
       "inDays_few": "za {{count}} dni",
       "inDays_many": "za {{count}} dni",
-      "inDays_other": "za {{count}} dnia"
+      "inDays_other": "za {{count}} dnia",
+      "groupToday": "Powtórz dziś",
+      "groupTodayNote": "Te słowa czekają na ciebie dziś",
+      "groupStep": "Krok {{n}} · {{days}}"
     }
   },
   "articles": {

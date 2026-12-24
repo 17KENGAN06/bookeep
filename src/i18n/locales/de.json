@@ -1034,7 +1034,10 @@
       "stage3": "Langzeitgedächtnis",
       "note3": "Sitzt für immer",
       "inDays_one": "in {{count}} Tag",
-      "inDays_other": "in {{count}} Tagen"
+      "inDays_other": "in {{count}} Tagen",
+      "groupToday": "Heute wiederholen",
+      "groupTodayNote": "Diese Wörter warten heute auf dich",
+      "groupStep": "Schritt {{n}} · {{days}}"
     }
   },
   "articles": {

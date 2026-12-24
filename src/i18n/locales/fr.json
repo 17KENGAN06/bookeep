@@ -1035,7 +1035,10 @@
       "note3": "Acquis pour de bon",
       "inDays_one": "dans {{count}} jour",
       "inDays_many": "dans {{count}} jours",
-      "inDays_other": "dans {{count}} jours"
+      "inDays_other": "dans {{count}} jours",
+      "groupToday": "À réviser aujourd’hui",
+      "groupTodayNote": "Ces mots vous attendent aujourd’hui",
+      "groupStep": "Étape {{n}} · {{days}}"
     }
   },
   "articles": {

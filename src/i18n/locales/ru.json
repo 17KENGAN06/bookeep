@@ -1140,7 +1140,10 @@
       "inDays_one": "через {{count}} день",
       "inDays_few": "через {{count}} дня",
       "inDays_many": "через {{count}} дней",
-      "inDays_other": "через {{count}} дня"
+      "inDays_other": "через {{count}} дня",
+      "groupToday": "Повторить сегодня",
+      "groupTodayNote": "Эти слова ждут вас сегодня",
+      "groupStep": "Шаг {{n}} · {{days}}"
     }
   },
   "articles": {

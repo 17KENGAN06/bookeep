@@ -1035,7 +1035,10 @@
       "note3": "Tuya para siempre",
       "inDays_one": "en {{count}} día",
       "inDays_many": "en {{count}} días",
-      "inDays_other": "en {{count}} días"
+      "inDays_other": "en {{count}} días",
+      "groupToday": "Repasar hoy",
+      "groupTodayNote": "Estas palabras te esperan hoy",
+      "groupStep": "Paso {{n}} · {{days}}"
     }
   },
   "articles": {

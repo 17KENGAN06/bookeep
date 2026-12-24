@@ -60,6 +60,7 @@ export function ReviewLadder({ cards, week = true, className }: { cards: VocabCa
         </div>
       </div>
 
+      <div className={cn('ladder-body', week && 'has-week')}>
       <ol className="ladder-track">
         {STAGES.map((stage) => {
           const count = counts.stages[stage];
@@ -114,6 +115,7 @@ export function ReviewLadder({ cards, week = true, className }: { cards: VocabCa
           </ol>
         </div>
       ) : null}
+      </div>
     </section>
   );
 }
