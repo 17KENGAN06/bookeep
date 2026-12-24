@@ -7,7 +7,7 @@ import {
   getSupabaseClient,
   PDF_BUCKET,
 } from '@/services/supabase';
-import type { Book, BookLanguage, CefrLevel } from '@/types/book';
+import { BOOK_CATEGORIES, type Book, type BookCategory, type BookLanguage, type CefrLevel } from '@/types/book';
 import { fileExtension, isCoverFile, isPdfFile } from '@/utils/files';
 import { slugify } from '@/utils/slug';
 
@@ -23,6 +23,7 @@ export type BookDraft = {
   description_ru: string | null;
   language: BookLanguage;
   level: CefrLevel;
+  categories: BookCategory[];
   published: boolean;
   complete: boolean;
   /** How many first pages the free demo shows (capped at a third of the book). */
@@ -59,6 +60,8 @@ function mapBook(row: Book): Book {
     demo_pages: row.demo_pages ?? 10,
     complete: row.complete ?? true,
     hero_slot: row.hero_slot ?? null,
+    // Before migration 017 the column is missing: treat it as no categories.
+    categories: (row.categories ?? []).filter((code) => BOOK_CATEGORIES.includes(code)),
   };
 }
 

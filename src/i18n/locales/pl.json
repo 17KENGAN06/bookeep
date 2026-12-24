@@ -154,7 +154,10 @@
     "shown_one": "{{count}} książka",
     "shown_few": "{{count}} książki",
     "shown_many": "{{count}} książek",
-    "shown_other": "{{count}} książki"
+    "shown_other": "{{count}} książki",
+    "category": "Kategoria",
+    "allCategories": "Wszystkie",
+    "emptyCategory": "Nie znaleziono książek w tej kategorii"
   },
   "book": {
     "notFound": "Nie znaleziono książki",
@@ -429,7 +432,9 @@
       "coverRequired": "Obraz okładki jest wymagany",
       "pdfRequired": "Plik PDF jest wymagany",
       "demoPages": "Strony demo",
-      "demoPagesHint": "Czytelnicy bez subskrypcji widzą pierwsze strony, nigdy więcej niż jedną trzecią książki."
+      "demoPagesHint": "Czytelnicy bez subskrypcji widzą pierwsze strony, nigdy więcej niż jedną trzecią książki.",
+      "categories": "Kategorie",
+      "categoriesHint": "Książka może być w kilku. Kategoria pojawia się w katalogu, gdy ma co najmniej jedną opublikowaną książkę."
     },
     "upload": {
       "drop": "Upuść plik tutaj",
@@ -1105,5 +1110,12 @@
     "ctaButton": "Otwórz katalog",
     "notFound": "Nie znaleziono artykułu",
     "notFoundText": "Ten artykuł nie istnieje lub został przeniesiony."
+  },
+  "categories": {
+    "psychology": "Psychologia",
+    "literature": "Literatura",
+    "thrillers": "Fantastyka i thrillery",
+    "philosophy": "Filozofia i wielkie idee",
+    "biography": "Prawdziwe historie"
   }
 }

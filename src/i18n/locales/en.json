@@ -152,7 +152,10 @@
     "openBook": "Open book",
     "statTitles": "Titles",
     "shown_one": "{{count}} book",
-    "shown_other": "{{count}} books"
+    "shown_other": "{{count}} books",
+    "category": "Category",
+    "allCategories": "All",
+    "emptyCategory": "No books found in this category"
   },
   "book": {
     "notFound": "Book not found",
@@ -427,7 +430,9 @@
       "coverRequired": "A cover image is required",
       "pdfRequired": "A PDF file is required",
       "demoPages": "Demo pages",
-      "demoPagesHint": "Readers without a subscription see the first pages, never more than a third of the book."
+      "demoPagesHint": "Readers without a subscription see the first pages, never more than a third of the book.",
+      "categories": "Categories",
+      "categoriesHint": "A book can be in several. A category appears in the catalog once it has at least one published book."
     },
     "upload": {
       "drop": "Drop a file here",
@@ -1105,5 +1110,12 @@
     "ctaButton": "Open the catalog",
     "notFound": "Article not found",
     "notFoundText": "This article does not exist or has moved."
+  },
+  "categories": {
+    "psychology": "Psychology",
+    "literature": "Literature",
+    "thrillers": "Sci-fi & thrillers",
+    "philosophy": "Philosophy & big ideas",
+    "biography": "Real lives"
   }
 }

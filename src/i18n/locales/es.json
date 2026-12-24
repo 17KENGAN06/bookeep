@@ -152,7 +152,10 @@
     "openBook": "Abrir libro",
     "statTitles": "Títulos",
     "shown_one": "{{count}} libro",
-    "shown_other": "{{count}} libros"
+    "shown_other": "{{count}} libros",
+    "category": "Categoría",
+    "allCategories": "Todas",
+    "emptyCategory": "No se encontraron libros en esta categoría"
   },
   "book": {
     "notFound": "Libro no encontrado",
@@ -427,7 +430,9 @@
       "coverRequired": "Se necesita una imagen de portada",
       "pdfRequired": "Se necesita un archivo PDF",
       "demoPages": "Páginas de demo",
-      "demoPagesHint": "Los lectores sin suscripción ven las primeras páginas, nunca más de un tercio del libro."
+      "demoPagesHint": "Los lectores sin suscripción ven las primeras páginas, nunca más de un tercio del libro.",
+      "categories": "Categorías",
+      "categoriesHint": "Un libro puede estar en varias. Una categoría aparece en el catálogo cuando tiene al menos un libro publicado."
     },
     "upload": {
       "drop": "Suelta un archivo aquí",
@@ -1056,5 +1061,12 @@
     "ctaButton": "Abrir el catálogo",
     "notFound": "Artículo no encontrado",
     "notFoundText": "Este artículo no existe o se ha movido."
+  },
+  "categories": {
+    "psychology": "Psicología",
+    "literature": "Literatura",
+    "thrillers": "Ciencia ficción y thrillers",
+    "philosophy": "Filosofía y grandes ideas",
+    "biography": "Historias reales"
   }
 }

@@ -152,7 +152,10 @@
     "openBook": "Avaa kirja",
     "statTitles": "Kirjaa",
     "shown_one": "{{count}} kirja",
-    "shown_other": "{{count}} kirjaa"
+    "shown_other": "{{count}} kirjaa",
+    "category": "Kategoria",
+    "allCategories": "Kaikki",
+    "emptyCategory": "Tästä kategoriasta ei löytynyt kirjoja"
   },
   "book": {
     "notFound": "Kirjaa ei löytynyt",
@@ -427,7 +430,9 @@
       "coverRequired": "Kansikuva on pakollinen",
       "pdfRequired": "PDF-tiedosto on pakollinen",
       "demoPages": "Näytteen sivut",
-      "demoPagesHint": "Ilman tilausta näkyvät ensimmäiset sivut, enintään kolmasosa kirjasta."
+      "demoPagesHint": "Ilman tilausta näkyvät ensimmäiset sivut, enintään kolmasosa kirjasta.",
+      "categories": "Kategoriat",
+      "categoriesHint": "Kirja voi kuulua useaan. Kategoria näkyy katalogissa, kun siinä on vähintään yksi julkaistu kirja."
     },
     "upload": {
       "drop": "Vedä tiedosto tähän",
@@ -1055,5 +1060,12 @@
     "ctaButton": "Avaa luettelo",
     "notFound": "Artikkelia ei löytynyt",
     "notFoundText": "Artikkelia ei ole olemassa tai se on siirretty."
+  },
+  "categories": {
+    "psychology": "Psykologia",
+    "literature": "Kirjallisuus",
+    "thrillers": "Scifi ja trillerit",
+    "philosophy": "Filosofia ja suuret ajatukset",
+    "biography": "Tosielämän tarinat"
   }
 }

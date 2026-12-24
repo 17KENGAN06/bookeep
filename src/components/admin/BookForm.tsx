@@ -4,8 +4,9 @@ import { contentLanguages } from '@/i18n';
 import { FileDropzone } from '@/components/admin/FileDropzone';
 import { Button } from '@/components/common/Button';
 import { Field, fieldControlClass } from '@/components/common/Field';
-import type { Book, BookLanguage, CefrLevel } from '@/types/book';
-import { BOOK_LANGUAGES, CEFR_LEVELS } from '@/types/book';
+import type { Book, BookCategory, BookLanguage, CefrLevel } from '@/types/book';
+import { BOOK_CATEGORIES, BOOK_LANGUAGES, CEFR_LEVELS } from '@/types/book';
+import { cn } from '@/utils/cn';
 import type { BookDraft } from '@/services/books';
 import { DEFAULT_DEMO_PAGES } from '@/services/demoPages';
 import { isCoverFile, isPdfFile } from '@/utils/files';
@@ -29,6 +30,7 @@ const emptyDraft: BookDraft = {
   description_ru: null,
   language: 'fi',
   level: 'A2',
+  categories: [],
   published: true,
   complete: false,
   demo_pages: DEFAULT_DEMO_PAGES,
@@ -55,6 +57,7 @@ export function BookForm({ book, isSaving, onSubmit }: BookFormProps) {
           description_ru: book.description_ru,
           language: book.language,
           level: book.level,
+          categories: book.categories ?? [],
           published: book.published,
           complete: book.complete ?? true,
           demo_pages: book.demo_pages ?? DEFAULT_DEMO_PAGES,
@@ -213,6 +216,30 @@ export function BookForm({ book, isSaving, onSubmit }: BookFormProps) {
         </Field>
       </div>
 
+      <fieldset>
+        <legend className="text-sm font-semibold text-ink">{t('admin.form.categories')}</legend>
+        <p className="mt-1 max-w-xl text-xs text-muted">{t('admin.form.categoriesHint')}</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {BOOK_CATEGORIES.map((code) => {
+            const checked = draft.categories.includes(code);
+            return (
+              <button
+                key={code}
+                type="button"
+                role="checkbox"
+                aria-checked={checked}
+                onClick={() =>
+                  setDraft((current) => ({ ...current, categories: toggleCategory(current.categories, code) }))
+                }
+                className={cn('pill min-h-10 cursor-pointer px-4 text-sm', checked && 'pill-accent')}
+              >
+                {t(`categories.${code}`)}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
       <div className="space-y-3">
         <label className="inline-flex items-center gap-2 text-sm font-semibold text-ink">
           <input
@@ -269,6 +296,12 @@ export function BookForm({ book, isSaving, onSubmit }: BookFormProps) {
       </Button>
     </form>
   );
+}
+
+/** Adds or removes a category, keeping the site's fixed order. */
+function toggleCategory(current: BookCategory[], code: BookCategory): BookCategory[] {
+  const next = current.includes(code) ? current.filter((item) => item !== code) : [...current, code];
+  return BOOK_CATEGORIES.filter((item) => next.includes(item));
 }
 
 function extensionOf(url: string | null | undefined) {

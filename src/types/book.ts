@@ -1,5 +1,6 @@
 export type BookLanguage = 'fi' | 'en';
 export type CefrLevel = 'A2' | 'B1';
+export type BookCategory = 'psychology' | 'literature' | 'thrillers' | 'philosophy' | 'biography';
 export type UiLanguage = 'fi' | 'en' | 'uk' | 'ru' | 'pl' | 'de' | 'fr' | 'it' | 'es';
 /** Languages a book's title and description columns exist for. */
 export type ContentLanguage = 'fi' | 'en' | 'uk' | 'ru';
@@ -18,6 +19,8 @@ export type Book = {
   description_ru: string | null;
   language: BookLanguage;
   level: CefrLevel;
+  /** Topics the book belongs to (one or several). Empty until set in /admin. */
+  categories: BookCategory[];
   cover_path: string | null;
   thumbnail_path: string | null;
   /** Storage path in the private book-pdfs bucket. Open it with getFullPdfUrl. */
@@ -35,3 +38,6 @@ export type Book = {
 
 export const BOOK_LANGUAGES: BookLanguage[] = ['fi', 'en'];
 export const CEFR_LEVELS: CefrLevel[] = ['A2', 'B1'];
+
+/** Fixed order of categories on the site and in /admin. */
+export const BOOK_CATEGORIES: BookCategory[] = ['psychology', 'literature', 'thrillers', 'philosophy', 'biography'];

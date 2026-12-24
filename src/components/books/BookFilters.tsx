@@ -1,9 +1,13 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BOOK_LANGUAGES, CEFR_LEVELS, type BookLanguage, type CefrLevel } from '@/types/book';
+import { BOOK_LANGUAGES, CEFR_LEVELS, type BookCategory, type BookLanguage, type CefrLevel } from '@/types/book';
 import { cn } from '@/utils/cn';
 
 type BookFiltersProps = {
+  /** Categories that have at least one book. The row is hidden when this is empty. */
+  categories: BookCategory[];
+  category: BookCategory | 'all';
+  onCategoryChange: (value: BookCategory | 'all') => void;
   language: BookLanguage | 'all';
   level: CefrLevel | 'all';
   onLanguageChange: (value: BookLanguage | 'all') => void;
@@ -11,6 +15,9 @@ type BookFiltersProps = {
 };
 
 export function BookFilters({
+  categories,
+  category,
+  onCategoryChange,
   language,
   level,
   onLanguageChange,
@@ -19,7 +26,20 @@ export function BookFilters({
   const { t } = useTranslation();
 
   return (
-    <div className="flex flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:gap-8">
+    <div className="flex min-w-0 flex-col gap-5 md:flex-row md:flex-wrap md:items-end md:gap-8">
+      {categories.length > 0 ? (
+        <FilterRow label={t('books.category')}>
+          <FilterChip active={category === 'all'} onClick={() => onCategoryChange('all')}>
+            {t('books.allCategories')}
+          </FilterChip>
+          {categories.map((code) => (
+            <FilterChip key={code} active={category === code} onClick={() => onCategoryChange(code)}>
+              {t(`categories.${code}`)}
+            </FilterChip>
+          ))}
+        </FilterRow>
+      ) : null}
+
       <FilterRow label={t('books.language')}>
         <FilterChip active={language === 'all'} onClick={() => onLanguageChange('all')}>
           {t('books.all')}

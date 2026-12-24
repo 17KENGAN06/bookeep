@@ -12,10 +12,21 @@ import { ErrorState } from '@/components/common/ErrorState';
 import { Reveal } from '@/components/common/Reveal';
 import { PageHero } from '@/components/scene/PageHero';
 import { useBooks } from '@/hooks/useBooks';
-import { BOOK_LANGUAGES, CEFR_LEVELS, type BookLanguage, type CefrLevel } from '@/types/book';
+import {
+  BOOK_CATEGORIES,
+  BOOK_LANGUAGES,
+  CEFR_LEVELS,
+  type BookCategory,
+  type BookLanguage,
+  type CefrLevel,
+} from '@/types/book';
 
 function parseLanguage(value: string | null): BookLanguage | 'all' {
   return BOOK_LANGUAGES.includes(value as BookLanguage) ? (value as BookLanguage) : 'all';
+}
+
+function parseCategory(value: string | null): BookCategory | 'all' {
+  return BOOK_CATEGORIES.includes(value as BookCategory) ? (value as BookCategory) : 'all';
 }
 
 function parseLevel(value: string | null): CefrLevel | 'all' {
@@ -28,23 +39,34 @@ export function BooksPage() {
   const [params, setParams] = useSearchParams();
   const language = parseLanguage(params.get('book'));
   const level = parseLevel(params.get('level'));
+  const requestedCategory = parseCategory(params.get('cat'));
+
+  // Only categories with at least one book are offered, so no filter leads to an empty shelf.
+  const categories = useMemo(
+    () => BOOK_CATEGORIES.filter((code) => books.some((book) => book.categories.includes(code))),
+    [books],
+  );
+  // A link to a category that has no books yet shows the whole catalog.
+  const category = status === 'success' && !categories.includes(requestedCategory as BookCategory) ? 'all' : requestedCategory;
 
   const filtered = useMemo(() => {
     return books.filter((book) => {
       const languageMatch = language === 'all' || book.language === language;
       const levelMatch = level === 'all' || book.level === level;
-      return languageMatch && levelMatch;
+      const categoryMatch = category === 'all' || book.categories.includes(category);
+      return languageMatch && levelMatch && categoryMatch;
     });
-  }, [books, language, level]);
+  }, [books, language, level, category]);
 
   const emptyMessage = (() => {
+    if (category !== 'all') return t('books.emptyCategory');
     if (language === 'fi') return t('books.emptyFi');
     if (language === 'en') return t('books.emptyEn');
     if (level !== 'all') return t('books.emptyLevel');
     return t('books.empty');
   })();
 
-  const setFilter = (key: 'book' | 'level', value: string) => {
+  const setFilter = (key: 'book' | 'level' | 'cat', value: string) => {
     const next = new URLSearchParams(params);
     if (value === 'all') next.delete(key);
     else next.set(key, value);
@@ -74,13 +96,16 @@ export function BooksPage() {
         <Reveal delay={80}>
           <div className="lux-panel flex flex-col gap-5 rounded-card p-4 sm:p-5 md:flex-row md:items-end md:justify-between">
             <BookFilters
+              categories={categories}
+              category={category}
+              onCategoryChange={(value) => setFilter('cat', value)}
               language={language}
               level={level}
               onLanguageChange={(value) => setFilter('book', value)}
               onLevelChange={(value) => setFilter('level', value)}
             />
             {status === 'success' ? (
-              <p className="text-sm text-muted md:pb-2.5" aria-live="polite">
+              <p className="shrink-0 text-sm whitespace-nowrap text-muted md:pb-2.5" aria-live="polite">
                 {t('books.shown', { count: filtered.length })}
               </p>
             ) : null}
@@ -97,12 +122,13 @@ export function BooksPage() {
               icon={<SearchX className="h-6 w-6" />}
               title={emptyMessage}
               action={
-                language !== 'all' || level !== 'all' ? (
+                language !== 'all' || level !== 'all' || category !== 'all' ? (
                   <Button type="button" variant="secondary" onClick={() => {
                       // Keep the site language (?lang=), drop only the filters.
                       const next = new URLSearchParams(params);
                       next.delete('book');
                       next.delete('level');
+                      next.delete('cat');
                       setParams(next, { replace: true });
                     }}>
                     {t('books.showAll')}

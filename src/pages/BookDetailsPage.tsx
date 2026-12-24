@@ -172,6 +172,11 @@ export function BookDetailsPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <LevelBadge level={book.level} />
+                {book.categories.map((code) => (
+                  <Link key={code} to={`/books?cat=${code}`} className="pill focus-ring hover:text-accent">
+                    {t(`categories.${code}`)}
+                  </Link>
+                ))}
                 {book.complete ? null : <span className="pill pill-accent">{t('book.adaptationInProgress')}</span>}
               </div>
 
