@@ -28,7 +28,22 @@
     "login": "Zaloguj się",
     "subscribe": "Subskrypcja",
     "vocabulary": "Słownik",
-    "practice": "Trener AI"
+    "practice": "Trener AI",
+    "groups": {
+      "read": "Czytaj",
+      "study": "Nauka",
+      "about": "O Bookeep",
+      "more": "Więcej"
+    },
+    "hints": {
+      "books": "Katalog adaptowanych książek",
+      "articles": "Porady o czytaniu i języku",
+      "library": "Książki, które czytasz",
+      "vocabulary": "Twoje słowa i gry",
+      "practice": "Czat, który poprawia błędy",
+      "about": "Jak działa Bookeep",
+      "contact": "Napisz do nas"
+    }
   },
   "home": {
     "eyebrow": "Adaptacje · Angielski · Fiński",

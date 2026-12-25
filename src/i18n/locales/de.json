@@ -28,7 +28,22 @@
     "login": "Anmelden",
     "subscribe": "Abo",
     "vocabulary": "Vokabeln",
-    "practice": "KI-Coach"
+    "practice": "KI-Coach",
+    "groups": {
+      "read": "Lesen",
+      "study": "Lernen",
+      "about": "Über Bookeep",
+      "more": "Mehr"
+    },
+    "hints": {
+      "books": "Katalog adaptierter Bücher",
+      "articles": "Tipps zu Lesen und Sprache",
+      "library": "Bücher, die du liest",
+      "vocabulary": "Deine Wörter und Spiele",
+      "practice": "Chat, der Fehler korrigiert",
+      "about": "So funktioniert Bookeep",
+      "contact": "Schreib uns"
+    }
   },
   "home": {
     "eyebrow": "Vereinfacht · Englisch · Finnisch",

@@ -28,7 +28,22 @@
     "login": "Se connecter",
     "subscribe": "Abonnement",
     "vocabulary": "Vocabulaire",
-    "practice": "Coach IA"
+    "practice": "Coach IA",
+    "groups": {
+      "read": "Lire",
+      "study": "Apprendre",
+      "about": "À propos de Bookeep",
+      "more": "Plus"
+    },
+    "hints": {
+      "books": "Catalogue de livres adaptés",
+      "articles": "Conseils de lecture et de langue",
+      "library": "Les livres que vous lisez",
+      "vocabulary": "Vos mots et vos jeux",
+      "practice": "Chat qui corrige vos erreurs",
+      "about": "Comment fonctionne Bookeep",
+      "contact": "Nous écrire"
+    }
   },
   "home": {
     "eyebrow": "Adaptations · Anglais · Finnois",
