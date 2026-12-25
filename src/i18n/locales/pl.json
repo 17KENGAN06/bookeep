@@ -1173,15 +1173,7 @@
       "thinking": "Pisze…",
       "hint": "Enter — wyślij · Shift + Enter — nowa linia",
       "tooLong": "Za długo: do {{max}} znaków w wiadomości.",
-      "stats": "Wiadomości: {{count}} · poprawek: {{mistakes}}",
-      "mic": "Dyktuj",
-      "micStop": "Zatrzymaj dyktowanie",
-      "listening": "Słucham… mów, potem naciśnij stop lub wyślij",
-      "micErrors": {
-        "denied": "Zezwól na mikrofon w przeglądarce, aby dyktować.",
-        "no_speech": "Nic nie usłyszałem. Spróbuj ponownie.",
-        "failed": "Dyktowanie nie działa w tej przeglądarce."
-      }
+      "stats": "Wiadomości: {{count}} · poprawek: {{mistakes}}"
     },
     "correction": {
       "perfect": "Bez błędów, świetnie!",
@@ -1225,66 +1217,6 @@
         "minor": "Drobiazgi: kropka na końcu"
       }
     },
-    "call": {
-      "title": "Rozmowa głosowa",
-      "start": "Zadzwoń",
-      "talk": "Dotknij, aby mówić",
-      "pause": "Pauza",
-      "end": "Zakończ",
-      "spoken": "Powiedziane głosem",
-      "note": "Głos przeglądarki. Podpowiedzi pojawiają się w trakcie rozmowy, a rozmowa zostaje w czacie.",
-      "status": {
-        "speaking": "Mówi… dotknij, aby przerwać",
-        "listening": "Słucham… mów",
-        "thinking": "Myśli…",
-        "paused": "Pauza. Dotknij mikrofonu, aby mówić",
-        "error": "Coś poszło nie tak"
-      },
-      "voice": "Głos",
-      "tips": "Podpowiedzi",
-      "sayBetter": "Powiedz to lepiej",
-      "sendNow": "Wyślij teraz",
-      "tipsAt": "Podpowiedzi: {{level}}",
-      "pauseLabel": "Pauza przed odpowiedzią",
-      "pauses": {
-        "short": "Szybka odpowiedź",
-        "normal": "Zwykła pauza",
-        "long": "Długa pauza"
-      },
-      "soundsNatural": "Brzmi naturalnie",
-      "youSaid": "Powiedziałeś:",
-      "styleLabel": "Tryb rozmowy",
-      "styles": {
-        "screen": "Ekran",
-        "walk": "Spacer"
-      },
-      "walkNote": "Tryb spaceru: bez podpowiedzi na ekranie. AI powie lepszą wersję na głos w swojej odpowiedzi.",
-      "pocket": {
-        "button": "Do kieszeni",
-        "title": "Tryb kieszeni",
-        "exit": "Wyjdź (przytrzymaj)",
-        "idle": "Dotknięcia nic nie robią. Przytrzymaj ekran, gdy coś pójdzie nie tak.",
-        "hold": {
-          "retry": "Przytrzymaj ekran, aby spróbować ponownie",
-          "talk": "Przytrzymaj ekran, aby znów mówić",
-          "cut": "Przytrzymaj ekran, aby przerwać",
-          "send": "Przytrzymaj ekran, aby wysłać teraz"
-        },
-        "status": {
-          "speaking": "AI mówi",
-          "listening": "Słucham",
-          "thinking": "Myślę…",
-          "paused": "Pauza",
-          "error": "Coś poszło nie tak"
-        }
-      },
-      "voiceSource": {
-        "label": "Głos",
-        "ai": "Głos AI",
-        "system": "Głos urządzenia",
-        "iosHint": "Na iPhonie głos urządzenia nie gra w trybie cichym: przełącz boczny przełącznik."
-      }
-    },
     "used": "Użyłeś frazy ze słownika: {{phrases}}",
     "phraseSaved": "Fraza „{{phrase}}” dodana do słownika"
   },
@@ -1299,7 +1231,7 @@
     "youSaid": "Lepszy sposób, by powiedzieć to, co napisałeś",
     "tabs": {
       "overview": "Przegląd",
-      "talk": "Czat i rozmowa",
+      "talk": "Czat",
       "drills": "Ćwiczenia",
       "test": "Test poziomu",
       "reports": "Analizy"
@@ -1320,13 +1252,12 @@
       "updated": "Zaktualizowano {{date}}",
       "refresh": "Odśwież",
       "soon": "Charakterystyka jest przygotowywana. Zajrzyj tu trochę później.",
-      "empty": "Porozmawiaj z AI na czacie lub przez telefon: po około 8 wiadomościach (na razie {{count}}) trener opisze twoje mocne i słabe strony."
+      "empty": "Porozmawiaj z AI na czacie: po około 8 wiadomościach (na razie {{count}}) trener opisze twoje mocne i słabe strony."
     },
     "plan": {
       "title": "Plan na tydzień",
       "edit": "Zmień cele",
       "done": "Gotowe",
-      "calls": "rozmowy",
       "drills": "ćwiczenia",
       "messages": "wiadomości",
       "note": "Tydzień liczy się od poniedziałku do niedzieli."
@@ -1448,8 +1379,8 @@
     },
     "reports": {
       "title": "Analizy",
-      "lead": "Po każdej rozmowie trener ją analizuje: co się udało i nad czym popracować. Niepotrzebne możesz usunąć.",
-      "empty": "Nie ma jeszcze analiz. Zakończ rozmowę (min. 2 wypowiedzi) lub kliknij „Analiza” w czacie.",
+      "lead": "Naciśnij „Analiza” na czacie, a trener omówi rozmowę: co poszło dobrze i nad czym pracować. Niepotrzebne analizy można usunąć.",
+      "empty": "Nie ma jeszcze analiz. Naciśnij „Analiza” na czacie (od 3 wiadomości).",
       "start": "Zacznij rozmowę",
       "call": "Rozmowa głosowa",
       "chat": "Czat",

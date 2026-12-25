@@ -14,9 +14,6 @@ import {
   ClipboardCheck,
   LoaderCircle,
   X,
-  Phone,
-  Mic,
-  Square,
   BookOpen,
   Briefcase,
   Building2,
@@ -46,16 +43,11 @@ import { useTranslation } from 'react-i18next';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
-import { CallPanel, canCall } from '@/components/practice/CallPanel';
 import { CorrectionCard } from '@/components/practice/CorrectionCard';
 import { useCoachPhrases } from '@/components/coach/SaveToVocab';
-import type { PracticePhrase } from '@/services/practice';
 import { ReportView } from '@/components/coach/ReportView';
 import { createReport, type PracticeReport } from '@/services/coach';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
-import { SpeakButton, unlockSpeech } from '@/components/vocab/kit';
-import { unlockServerVoice } from '@/utils/serverVoice';
-import { useDictation } from '@/hooks/useDictation';
 import { useAuth } from '@/hooks/useAuth';
 import { useBooks } from '@/hooks/useBooks';
 import {
@@ -106,7 +98,7 @@ type ChatMessage = {
   correction?: PracticeCorrection;
   /** The send failed: the message can be sent again. */
   failed?: PracticeErrorCode;
-  /** Said during a voice call (no correction for these). */
+  /** Said in a voice call (old chats only; such turns show the tip without a full correction). */
   voice?: boolean;
   /** A1–A2: the partner's line in the site language, shown under it. */
   translation?: string;
@@ -437,24 +429,9 @@ function TopicTile({
 function ChatView({ session, setSession, ui }: { session: Session; setSession: Dispatch<SetStateAction<Session | null>>; ui: UiLanguage }) {
   const { t } = useTranslation();
   const [draft, setDraft] = useState('');
-  // Voice input: what was typed before the mic was pressed stays, the spoken words go after it.
-  const dictationBase = useRef('');
-  const dictation = useDictation(session.language === 'fi' ? 'fi-FI' : 'en-US', (heard) => {
-    setDraft(dictationBase.current ? `${dictationBase.current} ${heard}` : heard);
-  });
-  const toggleMic = () => {
-    if (dictation.listening) {
-      dictation.stop();
-      return;
-    }
-    dictationBase.current = draft.trim();
-    dictation.start();
-  };
   const [busy, setBusy] = useState(false);
   const [openError, setOpenError] = useState<PracticeErrorCode | null>(null);
   const [confirmNew, setConfirmNew] = useState(false);
-  const [calling, setCalling] = useState(false);
-  const callStart = useRef(0);
   const phrases = useCoachPhrases(session.language);
   const practisingRef = useRef(phrases.practising);
   practisingRef.current = phrases.practising;
@@ -473,7 +450,6 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
     },
     [session.language, session.level, ui],
   );
-  const callable = useMemo(() => canCall(), []);
   const sessionRef = useRef(session);
   sessionRef.current = session;
   const scroller = useRef<HTMLDivElement>(null);
@@ -564,7 +540,6 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   const send = async (text: string, retryId?: string) => {
     const message = text.trim();
     if (!message || busy || !session.messages.length) return;
-    if (dictation.listening) dictation.cancel();
     const id = retryId ?? newId();
     const before = session.messages.filter((item) => item.id !== id);
     setSession({
@@ -639,77 +614,6 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
     element.style.height = `${Math.min(element.scrollHeight, 160)}px`;
   }, [draft]);
 
-  const callHistory = useCallback(
-    () =>
-      sessionRef.current.messages
-        .filter((item) => !item.failed)
-        .slice(-HISTORY_TURNS)
-        .map((item) => ({ role: item.role, text: item.text })),
-    [],
-  );
-
-  const askVoice = useCallback(
-    (history: { role: 'user' | 'ai'; text: string }[], message: string, signal: AbortSignal, audio?: string, callStyle?: 'screen' | 'walk') =>
-      sendPractice(
-        {
-          language: session.language,
-          ui,
-          level: session.level,
-          target: session.target ?? defaultTarget(session.level),
-          topic: session.topic,
-          bookTitle: session.book?.title,
-          bookDescription: session.book?.description,
-          history,
-          message,
-          mode: 'voice',
-          audio,
-          callStyle,
-          focus: session.focus,
-          practising: practisingRef.current,
-        },
-        signal,
-      ),
-    [session.language, session.level, session.target, session.topic, session.book, session.focus, ui],
-  );
-
-  const addVoiceTurn = useCallback(
-    (said: string, reply: string, better: string, translation?: string, extra?: { phrase?: PracticePhrase; used?: string[] }) => {
-      if (extra?.phrase) phrases.autoSave([{ term: extra.phrase.phrase, definition: extra.phrase.meaning, context: better }]);
-      setSession((current) =>
-        current
-          ? {
-              ...current,
-              messages: [
-                ...current.messages,
-                {
-                  id: newId(),
-                  role: 'user',
-                  text: said,
-                  voice: true,
-                  used: extra?.used,
-                  correction: better
-                    ? {
-                        ok: false,
-                        corrected: said,
-                        natural: better,
-                        phrases: extra?.phrase ? [extra.phrase] : undefined,
-                        mistakes: [],
-                        note: '',
-                      }
-                    : undefined,
-                },
-                { id: newId(), role: 'ai', text: reply, voice: true, translation },
-              ],
-            }
-          : current,
-      );
-    },
-    [setSession, phrases],
-  );
-
-  const lastAi = [...session.messages].reverse().find((item) => item.role === 'ai');
-  const lastAiLine = lastAi?.text ?? null;
-
   const restart = () => {
     aborter.current?.abort();
     setSession(null);
@@ -722,24 +626,6 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
   return (
     <Container className="max-w-3xl py-4 sm:py-8">
       <div className="practice-shell">
-        {calling ? (
-          <CallPanel
-            language={session.language}
-            title={topicLabel}
-            firstLine={lastAiLine}
-            firstTranslation={lastAi?.translation}
-            getHistory={callHistory}
-            ask={askVoice}
-            onTurn={addVoiceTurn}
-            onClose={() => {
-              setCalling(false);
-              // After a call: a review of what was said in it.
-              makeReview('call', sessionRef.current.messages.slice(callStart.current));
-            }}
-            target={session.target ?? defaultTarget(session.level)}
-            onTarget={(target) => setSession((current) => (current ? { ...current, target } : current))}
-          />
-        ) : null}
         {review ? (
           <ReviewSheet
             review={review}
@@ -791,24 +677,6 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
                 <span className="max-sm:sr-only">{t('coach.report.short')}</span>
               </button>
             ) : null}
-            {callable && !confirmNew ? (
-              <button
-                type="button"
-                className="btn btn-sm btn-primary"
-                onClick={() => {
-                  if (dictation.listening) dictation.cancel();
-                  // Inside the tap: lets phones (iOS) play the partner's voice later.
-                  unlockSpeech();
-                  unlockServerVoice();
-                  callStart.current = session.messages.length;
-                  setCalling(true);
-                }}
-                disabled={busy || !session.messages.length}
-              >
-                <Phone className="h-4 w-4" aria-hidden />
-                <span className="max-sm:sr-only">{t('practice.call.start')}</span>
-              </button>
-            ) : null}
             {confirmNew ? (
               <div className="flex shrink-0 items-center gap-1.5">
                 <span className="hidden text-xs text-muted sm:inline">{t('practice.chat.confirmNew')}</span>
@@ -839,9 +707,6 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             ) : (
               <div key={item.id} className="practice-turn">
                 <div className={cn('practice-bubble practice-bubble--user', item.failed && 'opacity-60')}>
-                  {item.voice ? (
-                    <Mic className="mr-1.5 inline h-3.5 w-3.5 -translate-y-px opacity-70" aria-label={t('practice.call.spoken')} />
-                  ) : null}
                   {item.text}
                 </div>
                 {item.used?.length ? <UsedPhrases phrases={item.used} /> : null}
@@ -916,19 +781,6 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             autoCapitalize="sentences"
             data-lenis-prevent
           />
-          {dictation.supported ? (
-            <button
-              type="button"
-              className={cn('practice-mic focus-ring', dictation.listening && 'is-listening')}
-              onClick={toggleMic}
-              disabled={busy && !dictation.listening}
-              aria-pressed={dictation.listening}
-              aria-label={t(dictation.listening ? 'practice.chat.micStop' : 'practice.chat.mic')}
-              title={t(dictation.listening ? 'practice.chat.micStop' : 'practice.chat.mic')}
-            >
-              {dictation.listening ? <Square className="h-4 w-4 fill-current" aria-hidden /> : <Mic className="h-5 w-5" aria-hidden />}
-            </button>
-          ) : null}
           <button
             type="submit"
             className="practice-send focus-ring"
@@ -938,21 +790,15 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
             <ArrowUp className="h-5 w-5" aria-hidden />
           </button>
         </form>
-        <p className={cn('practice-hint', tooLong || dictation.error ? 'text-danger' : dictation.listening ? 'text-ink' : 'max-sm:hidden')}>
-          {tooLong
-            ? t('practice.chat.tooLong', { max: PRACTICE_MAX_MESSAGE })
-            : dictation.error
-              ? t(`practice.chat.micErrors.${dictation.error}`)
-              : dictation.listening
-                ? t('practice.chat.listening')
-                : t('practice.chat.hint')}
+        <p className={cn('practice-hint', tooLong ? 'text-danger' : 'max-sm:hidden')}>
+          {tooLong ? t('practice.chat.tooLong', { max: PRACTICE_MAX_MESSAGE }) : t('practice.chat.hint')}
         </p>
       </div>
     </Container>
   );
 }
 
-/** A partner message with read-aloud and translate-on-tap. */
+/** A partner message with translate-on-tap. */
 function AiLine({ text, language, translation }: { text: string; language: BookLanguage; translation?: string }) {
   const line = useLineTranslation(text, language, translation);
   return (
@@ -962,7 +808,6 @@ function AiLine({ text, language, translation }: { text: string; language: BookL
         <TranslationText line={line} />
       </div>
       <div className="practice-line-tools">
-        <SpeakButton text={text} className="practice-speak" language={language} />
         <TranslateButton line={line} className="practice-speak" />
       </div>
     </div>

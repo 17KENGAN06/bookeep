@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
 import { ArrowRight, Check, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { SpeakButton } from '@/components/vocab/kit';
 import { SaveToVocab } from '@/components/coach/SaveToVocab';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import type { PracticeCorrection } from '@/services/practice';
@@ -49,7 +48,6 @@ export function CorrectionCard({
           <div className="mt-1.5 flex items-start gap-2">
             <p className="practice-better-text flex-1">{correction.natural}</p>
             <div className="-mr-1 -mt-1 flex shrink-0">
-              <SpeakButton text={correction.natural} language={language} />
               {saveable ? <TranslateButton line={betterLine} /> : null}
             </div>
           </div>

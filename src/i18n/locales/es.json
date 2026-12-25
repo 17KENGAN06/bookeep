@@ -1124,15 +1124,7 @@
       "thinking": "Escribiendo…",
       "hint": "Intro para enviar · Mayús + Intro para nueva línea",
       "tooLong": "Demasiado largo: hasta {{max}} caracteres por mensaje.",
-      "stats": "Mensajes: {{count}} · correcciones: {{mistakes}}",
-      "mic": "Dictar",
-      "micStop": "Detener dictado",
-      "listening": "Escuchando… habla y luego pulsa stop o envía",
-      "micErrors": {
-        "denied": "Permite el micrófono en el navegador para dictar.",
-        "no_speech": "No he oído nada. Inténtalo de nuevo.",
-        "failed": "El dictado no funciona en este navegador."
-      }
+      "stats": "Mensajes: {{count}} · correcciones: {{mistakes}}"
     },
     "correction": {
       "perfect": "¡Sin errores, muy bien!",
@@ -1176,66 +1168,6 @@
         "minor": "Detalles: punto al final"
       }
     },
-    "call": {
-      "title": "Llamada de voz",
-      "start": "Llamar",
-      "talk": "Toca para hablar",
-      "pause": "Pausa",
-      "end": "Colgar",
-      "spoken": "Dicho en voz alta",
-      "note": "Voz del navegador. Los consejos aparecen durante la llamada y la conversación queda en el chat.",
-      "status": {
-        "speaking": "Hablando… toca para interrumpir",
-        "listening": "Escuchando… habla",
-        "thinking": "Pensando…",
-        "paused": "En pausa. Toca el micrófono para hablar",
-        "error": "Algo salió mal"
-      },
-      "voice": "Voz",
-      "tips": "Consejos",
-      "sayBetter": "Dilo mejor",
-      "sendNow": "Enviar ahora",
-      "tipsAt": "Consejos: {{level}}",
-      "pauseLabel": "Pausa antes de responder",
-      "pauses": {
-        "short": "Respuesta rápida",
-        "normal": "Pausa normal",
-        "long": "Pausa larga"
-      },
-      "soundsNatural": "Suena natural",
-      "youSaid": "Dijiste:",
-      "styleLabel": "Modo de llamada",
-      "styles": {
-        "screen": "Pantalla",
-        "walk": "Paseo"
-      },
-      "walkNote": "Modo paseo: sin consejos en pantalla. La IA dice la versión mejor en voz alta en su respuesta.",
-      "pocket": {
-        "button": "Al bolsillo",
-        "title": "Modo bolsillo",
-        "exit": "Salir (mantén)",
-        "idle": "Los toques no hacen nada. Mantén pulsada la pantalla si algo sale mal.",
-        "hold": {
-          "retry": "Mantén la pantalla para reintentar",
-          "talk": "Mantén la pantalla para volver a hablar",
-          "cut": "Mantén la pantalla para interrumpir",
-          "send": "Mantén la pantalla para enviar ahora"
-        },
-        "status": {
-          "speaking": "La IA habla",
-          "listening": "Escuchando",
-          "thinking": "Pensando…",
-          "paused": "Pausa",
-          "error": "Algo salió mal"
-        }
-      },
-      "voiceSource": {
-        "label": "Voz",
-        "ai": "Voz de IA",
-        "system": "Voz del dispositivo",
-        "iosHint": "En iPhone la voz del dispositivo no suena en modo silencio: cambia el interruptor lateral."
-      }
-    },
     "used": "Usaste una frase que estás aprendiendo: {{phrases}}",
     "phraseSaved": "«{{phrase}}» añadida al vocabulario"
   },
@@ -1250,7 +1182,7 @@
     "youSaid": "Una forma mejor de decir lo que escribiste",
     "tabs": {
       "overview": "Resumen",
-      "talk": "Chat y llamada",
+      "talk": "Chat",
       "drills": "Ejercicios",
       "test": "Test de nivel",
       "reports": "Análisis"
@@ -1271,13 +1203,12 @@
       "updated": "Actualizado el {{date}}",
       "refresh": "Actualizar",
       "soon": "Tu perfil se está preparando. Vuelve un poco más tarde.",
-      "empty": "Chatea o habla con la IA: tras unos 8 mensajes (de momento {{count}}) el entrenador describirá tus puntos fuertes y débiles."
+      "empty": "Chatea con la IA: tras unos 8 mensajes (de momento {{count}}) el entrenador describirá tus puntos fuertes y débiles."
     },
     "plan": {
       "title": "Esta semana",
       "edit": "Cambiar metas",
       "done": "Listo",
-      "calls": "llamadas",
       "drills": "ejercicios",
       "messages": "mensajes",
       "note": "La semana va de lunes a domingo."
@@ -1399,8 +1330,8 @@
     },
     "reports": {
       "title": "Análisis",
-      "lead": "Tras cada llamada, el entrenador analiza la conversación: qué salió bien y qué practicar. Borra los que ya no necesites.",
-      "empty": "Aún no hay análisis. Termina una llamada (2 o más frases) o toca «Análisis» en el chat.",
+      "lead": "Pulsa «Análisis» en el chat y el entrenador revisa la conversación: qué salió bien y qué trabajar. Puedes borrar los que no necesites.",
+      "empty": "Aún no hay análisis. Pulsa «Análisis» en el chat (3 mensajes o más).",
       "start": "Empezar una conversación",
       "call": "Llamada",
       "chat": "Chat",

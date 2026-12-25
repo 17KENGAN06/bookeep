@@ -1173,15 +1173,7 @@
       "thinking": "Writing…",
       "hint": "Enter to send · Shift + Enter for a new line",
       "tooLong": "Too long: up to {{max}} characters per message.",
-      "stats": "Messages: {{count}} · fixes: {{mistakes}}",
-      "mic": "Dictate",
-      "micStop": "Stop dictation",
-      "listening": "Listening… speak, then press stop or send",
-      "micErrors": {
-        "denied": "Allow the microphone in the browser to dictate.",
-        "no_speech": "Didn't hear anything. Try again.",
-        "failed": "Dictation isn't working in this browser."
-      }
+      "stats": "Messages: {{count}} · fixes: {{mistakes}}"
     },
     "correction": {
       "perfect": "No mistakes, well done!",
@@ -1225,66 +1217,6 @@
         "minor": "Small things: full stop at the end"
       }
     },
-    "call": {
-      "title": "Voice call",
-      "start": "Call",
-      "talk": "Tap to talk",
-      "pause": "Pause listening",
-      "end": "End call",
-      "spoken": "Said by voice",
-      "note": "Browser voice. Tips appear during the call, and the conversation stays in the chat.",
-      "status": {
-        "speaking": "Speaking… tap to cut in",
-        "listening": "Listening… speak now",
-        "thinking": "Thinking…",
-        "paused": "Paused. Tap the mic to talk",
-        "error": "Something went wrong"
-      },
-      "voice": "Voice",
-      "tips": "Tips",
-      "sayBetter": "Say it better",
-      "sendNow": "Send now",
-      "tipsAt": "Tips: {{level}}",
-      "pauseLabel": "Pause before I answer",
-      "pauses": {
-        "short": "Quick reply",
-        "normal": "Normal pause",
-        "long": "Long pause"
-      },
-      "soundsNatural": "Sounds natural",
-      "youSaid": "You said:",
-      "styleLabel": "Call mode",
-      "styles": {
-        "screen": "Screen",
-        "walk": "Walk"
-      },
-      "walkNote": "Walk mode: no tips on screen. The AI says the better version out loud in its reply.",
-      "pocket": {
-        "button": "Pocket",
-        "title": "Pocket mode",
-        "exit": "Exit (hold)",
-        "idle": "Taps do nothing. Hold the screen if something goes wrong.",
-        "hold": {
-          "retry": "Hold the screen to try again",
-          "talk": "Hold the screen to talk again",
-          "cut": "Hold the screen to cut in",
-          "send": "Hold the screen to send now"
-        },
-        "status": {
-          "speaking": "AI is speaking",
-          "listening": "Listening",
-          "thinking": "Thinking…",
-          "paused": "Paused",
-          "error": "Something went wrong"
-        }
-      },
-      "voiceSource": {
-        "label": "Voice",
-        "ai": "AI voice",
-        "system": "Device voice",
-        "iosHint": "On iPhone the device voice is silent in silent mode: flip the side switch."
-      }
-    },
     "used": "You used a phrase you're learning: {{phrases}}",
     "phraseSaved": "“{{phrase}}” added to your vocabulary"
   },
@@ -1299,7 +1231,7 @@
     "youSaid": "A better way to say what you wrote",
     "tabs": {
       "overview": "Overview",
-      "talk": "Chat & call",
+      "talk": "Chat",
       "drills": "Drills",
       "test": "Level test",
       "reports": "Reviews"
@@ -1320,13 +1252,12 @@
       "updated": "Updated {{date}}",
       "refresh": "Refresh",
       "soon": "Your profile is being prepared. Open this page again a little later.",
-      "empty": "Chat or talk with the AI: after about 8 messages ({{count}} so far) the coach will describe your strengths and weak spots."
+      "empty": "Chat with the AI: after about 8 messages (so far {{count}}) the coach will describe your strengths and weak spots."
     },
     "plan": {
       "title": "This week",
       "edit": "Change goals",
       "done": "Done",
-      "calls": "calls",
       "drills": "drills",
       "messages": "messages",
       "note": "The week runs Monday to Sunday."
@@ -1448,8 +1379,8 @@
     },
     "reports": {
       "title": "Reviews",
-      "lead": "After each call the coach reviews the conversation: what went well and what to work on. Delete the ones you no longer need.",
-      "empty": "No reviews yet. Finish a call (2+ replies) or tap “Review” in the chat.",
+      "lead": "Tap “Review” in the chat and the coach reviews the conversation: what went well and what to work on. Delete the ones you no longer need.",
+      "empty": "No reviews yet. Tap “Review” in the chat (3+ messages).",
       "start": "Start a conversation",
       "call": "Voice call",
       "chat": "Chat",

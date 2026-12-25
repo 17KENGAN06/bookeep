@@ -68,12 +68,6 @@ export type PracticeRequest = {
   history: PracticeTurn[];
   /** Empty string: the AI writes the first message. */
   message: string;
-  /** "voice": call mode, a short spoken reply and no correction (cheaper). */
-  mode?: 'voice';
-  /** Voice call: the turn as base64 WAV, so the server hears it word for word. */
-  audio?: string;
-  /** Voice call: "walk" = no on-screen tips, the reply itself says the better version. */
-  callStyle?: 'screen' | 'walk';
   /** AI coach mini-dialog: the mistake type the talk should make the learner use. */
   focus?: string;
   /** Saved AI phrases the conversation should bring back. */
@@ -82,16 +76,10 @@ export type PracticeRequest = {
 
 export type PracticeResponse = {
   reply: string;
-  /** Voice call: the learner's words said better, to reuse straight away. */
-  better?: string;
-  /** Voice call: the learner's words as heard from the audio, mistakes kept. */
-  heard?: string;
   correction?: PracticeCorrection;
   /** A1–A2: the partner's line in the site language. */
   replyTranslation?: string;
   remaining?: number;
-  /** Voice call: the key advanced phrase from "better", to keep. */
-  phrase?: PracticePhrase;
   /** Saved phrases the learner just used in their message. */
   used?: string[];
 };
@@ -168,12 +156,9 @@ export async function sendPractice(request: PracticeRequest, signal?: AbortSigna
   if (typeof data.reply !== 'string' || !data.reply) throw new PracticeError('failed');
   return {
     reply: data.reply,
-    better: typeof data.better === 'string' ? data.better : undefined,
-    heard: typeof data.heard === 'string' ? data.heard : undefined,
     correction: data.correction,
     replyTranslation: typeof data.replyTranslation === 'string' && data.replyTranslation ? data.replyTranslation : undefined,
     remaining: typeof data.remaining === 'number' ? data.remaining : undefined,
-    phrase: data.phrase && typeof data.phrase.phrase === 'string' && data.phrase.phrase ? data.phrase : undefined,
     used: Array.isArray(data.used) ? data.used.filter((item): item is string => typeof item === 'string') : undefined,
   };
 }

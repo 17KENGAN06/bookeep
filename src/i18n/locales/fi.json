@@ -1123,15 +1123,7 @@
       "thinking": "Kirjoittaa…",
       "hint": "Enter lähettää · Shift + Enter uusi rivi",
       "tooLong": "Liian pitkä: enintään {{max}} merkkiä viestissä.",
-      "stats": "Viestejä: {{count}} · korjauksia: {{mistakes}}",
-      "mic": "Sanele",
-      "micStop": "Lopeta sanelu",
-      "listening": "Kuuntelen… puhu ja paina sitten stop tai lähetä",
-      "micErrors": {
-        "denied": "Salli mikrofoni selaimessa saneluun.",
-        "no_speech": "En kuullut mitään. Yritä uudelleen.",
-        "failed": "Sanelu ei toimi tässä selaimessa."
-      }
+      "stats": "Viestejä: {{count}} · korjauksia: {{mistakes}}"
     },
     "correction": {
       "perfect": "Ei virheitä, hienoa!",
@@ -1175,66 +1167,6 @@
         "minor": "Pikkuasiat: piste loppuun"
       }
     },
-    "call": {
-      "title": "Puhelu",
-      "start": "Soita",
-      "talk": "Napauta ja puhu",
-      "pause": "Tauko",
-      "end": "Lopeta puhelu",
-      "spoken": "Sanottu äänellä",
-      "note": "Selaimen ääni. Vinkit näkyvät puhelun aikana, ja keskustelu jää chattiin.",
-      "status": {
-        "speaking": "Puhuu… napauta keskeyttääksesi",
-        "listening": "Kuuntelen… puhu nyt",
-        "thinking": "Miettii…",
-        "paused": "Tauko. Napauta mikrofonia ja puhu",
-        "error": "Jokin meni pieleen"
-      },
-      "voice": "Ääni",
-      "tips": "Vinkit",
-      "sayBetter": "Sano se paremmin",
-      "sendNow": "Lähetä nyt",
-      "tipsAt": "Vinkit: {{level}}",
-      "pauseLabel": "Tauko ennen vastausta",
-      "pauses": {
-        "short": "Nopea vastaus",
-        "normal": "Tavallinen tauko",
-        "long": "Pitkä tauko"
-      },
-      "soundsNatural": "Kuulostaa luontevalta",
-      "youSaid": "Sanoit:",
-      "styleLabel": "Puhelutila",
-      "styles": {
-        "screen": "Näyttö",
-        "walk": "Kävely"
-      },
-      "walkNote": "Kävelytila: ei vinkkejä näytöllä. Tekoäly sanoo paremman version ääneen vastauksessaan.",
-      "pocket": {
-        "button": "Taskuun",
-        "title": "Taskutila",
-        "exit": "Poistu (pidä)",
-        "idle": "Napautukset eivät tee mitään. Pidä näyttöä painettuna, jos jokin menee pieleen.",
-        "hold": {
-          "retry": "Pidä näyttöä painettuna yrittääksesi uudelleen",
-          "talk": "Pidä näyttöä painettuna puhuaksesi taas",
-          "cut": "Pidä näyttöä painettuna keskeyttääksesi",
-          "send": "Pidä näyttöä painettuna lähettääksesi nyt"
-        },
-        "status": {
-          "speaking": "Tekoäly puhuu",
-          "listening": "Kuuntelen",
-          "thinking": "Mietin…",
-          "paused": "Tauko",
-          "error": "Jokin meni pieleen"
-        }
-      },
-      "voiceSource": {
-        "label": "Ääni",
-        "ai": "Tekoälyn ääni",
-        "system": "Laitteen ääni",
-        "iosHint": "iPhonessa laitteen ääni ei kuulu äänettömässä tilassa: käännä sivukytkintä."
-      }
-    },
     "used": "Käytit opettelemaasi fraasia: {{phrases}}",
     "phraseSaved": "”{{phrase}}” lisätty sanastoon"
   },
@@ -1249,7 +1181,7 @@
     "youSaid": "Parempi tapa sanoa se, mitä kirjoitit",
     "tabs": {
       "overview": "Yleiskatsaus",
-      "talk": "Chat ja puhelu",
+      "talk": "Chat",
       "drills": "Harjoitukset",
       "test": "Tasotesti",
       "reports": "Arviot"
@@ -1270,13 +1202,12 @@
       "updated": "Päivitetty {{date}}",
       "refresh": "Päivitä",
       "soon": "Profiilia valmistellaan. Katso tätä sivua hetken päästä uudelleen.",
-      "empty": "Juttele AI:n kanssa chatissa tai puhelussa: noin 8 viestin jälkeen (nyt {{count}}) valmentaja kuvaa vahvuutesi ja heikot kohtasi."
+      "empty": "Keskustele tekoälyn kanssa: noin 8 viestin jälkeen (nyt {{count}}) valmentaja kuvaa vahvuutesi ja heikkoutesi."
     },
     "plan": {
       "title": "Viikon suunnitelma",
       "edit": "Muuta tavoitteita",
       "done": "Valmis",
-      "calls": "puhelut",
       "drills": "harjoitukset",
       "messages": "viestit",
       "note": "Viikko lasketaan maanantaista sunnuntaihin."
@@ -1398,8 +1329,8 @@
     },
     "reports": {
       "title": "Arviot",
-      "lead": "Jokaisen puhelun jälkeen valmentaja arvioi keskustelun: mikä onnistui ja mitä kannattaa harjoitella. Poista tarpeettomat.",
-      "empty": "Arvioita ei vielä ole. Lopeta puhelu (vähintään 2 repliikkiä) tai paina chatissa ”Arvio”.",
+      "lead": "Napauta chatissa ”Arvio”, niin valmentaja käy keskustelun läpi: mikä onnistui ja mitä harjoitella. Turhat arviot voi poistaa.",
+      "empty": "Ei vielä arvioita. Napauta chatissa ”Arvio” (vähintään 3 viestiä).",
       "start": "Aloita keskustelu",
       "call": "Puhelu",
       "chat": "Chat",

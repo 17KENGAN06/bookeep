@@ -7,7 +7,7 @@ import { contactHandler } from './contact.js';
 import { emailHealth } from './email.js';
 import { explainHandler } from './explain.js';
 import { practiceHandler } from './practice.js';
-import { drillHandler, overviewHandler, resultHandler, speakHandler, testHandler, translateHandler, reportHandler, reportsHandler, deleteReportHandler } from './coach.js';
+import { drillHandler, overviewHandler, resultHandler, testHandler, translateHandler, reportHandler, reportsHandler, deleteReportHandler } from './coach.js';
 
 const port = Number(process.env.PORT) || 4000;
 const clientOrigin = process.env.CLIENT_ORIGIN ?? 'http://localhost:5173';
@@ -34,9 +34,9 @@ app.post('/api/auth/email-hook', express.raw({ type: '*/*', limit: '256kb' }), (
   void authEmailHookHandler(req, res);
 });
 
-// Writing practice chat and voice calls (subscribers only; checked inside). Registered before the
-// 32 kB parser: a call turn carries a short audio clip.
-app.post('/api/practice', express.json({ limit: '4mb' }), (req, res) => {
+// Writing practice chat (subscribers only; checked inside). Registered before the 32 kB parser:
+// a long chat history can be bigger than that.
+app.post('/api/practice', express.json({ limit: '256kb' }), (req, res) => {
   void practiceHandler(req, res);
 });
 
@@ -62,9 +62,6 @@ app.post('/api/coach/result', (req, res) => {
 });
 app.post('/api/coach/translate', (req, res) => {
   void translateHandler(req, res);
-});
-app.post('/api/coach/speak', (req, res) => {
-  void speakHandler(req, res);
 });
 app.get('/api/coach/reports', (req, res) => {
   void reportsHandler(req, res);

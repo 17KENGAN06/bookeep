@@ -24,7 +24,6 @@ import { useTranslation } from 'react-i18next';
 import { Link, NavLink, Outlet, useNavigate, useSearchParams } from 'react-router-dom';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
-import { SpeakButton } from '@/components/vocab/kit';
 import { ReportView } from '@/components/coach/ReportView';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
 import {
@@ -307,10 +306,9 @@ export function CoachOverviewPage() {
                 {editGoals ? t('coach.plan.done') : t('coach.plan.edit')}
               </button>
             </div>
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-2 gap-2">
               {(
                 [
-                  ['calls', Phone, ready?.week.calls ?? 0],
                   ['drills', Dumbbell, ready?.week.drills ?? 0],
                   ['messages', MessageCircle, ready?.week.messages ?? 0],
                 ] as const
@@ -644,7 +642,6 @@ function DrillCard({
           <p className="coach-prompt flex-1">{item.prompt}</p>
           {item.kind !== 'translate' ? (
             <div className="flex shrink-0">
-              <SpeakButton text={item.prompt.replace(/_{2,}/g, '…')} language={language} />
               <TranslateButton line={promptLine} />
             </div>
           ) : null}

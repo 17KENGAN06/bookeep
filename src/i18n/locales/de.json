@@ -1123,15 +1123,7 @@
       "thinking": "Schreibt…",
       "hint": "Enter zum Senden · Umschalt + Enter für neue Zeile",
       "tooLong": "Zu lang: höchstens {{max}} Zeichen pro Nachricht.",
-      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}",
-      "mic": "Diktieren",
-      "micStop": "Diktat beenden",
-      "listening": "Ich höre zu… sprich, dann Stopp drücken oder senden",
-      "micErrors": {
-        "denied": "Erlaube das Mikrofon im Browser, um zu diktieren.",
-        "no_speech": "Nichts gehört. Versuch es noch einmal.",
-        "failed": "Diktieren funktioniert in diesem Browser nicht."
-      }
+      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}"
     },
     "correction": {
       "perfect": "Keine Fehler, super!",
@@ -1175,66 +1167,6 @@
         "minor": "Kleinigkeiten: Punkt am Ende"
       }
     },
-    "call": {
-      "title": "Sprachanruf",
-      "start": "Anrufen",
-      "talk": "Tippen zum Sprechen",
-      "pause": "Pause",
-      "end": "Auflegen",
-      "spoken": "Gesprochen",
-      "note": "Browserstimme. Tipps erscheinen während des Anrufs, das Gespräch bleibt im Chat.",
-      "status": {
-        "speaking": "Spricht… tippen zum Unterbrechen",
-        "listening": "Ich höre zu… sprich jetzt",
-        "thinking": "Denkt nach…",
-        "paused": "Pause. Tippe auf das Mikrofon zum Sprechen",
-        "error": "Etwas ist schiefgelaufen"
-      },
-      "voice": "Stimme",
-      "tips": "Tipps",
-      "sayBetter": "Besser gesagt",
-      "sendNow": "Jetzt senden",
-      "tipsAt": "Tipps: {{level}}",
-      "pauseLabel": "Pause vor der Antwort",
-      "pauses": {
-        "short": "Schnelle Antwort",
-        "normal": "Normale Pause",
-        "long": "Lange Pause"
-      },
-      "soundsNatural": "Klingt natürlich",
-      "youSaid": "Du hast gesagt:",
-      "styleLabel": "Anrufmodus",
-      "styles": {
-        "screen": "Bildschirm",
-        "walk": "Spaziergang"
-      },
-      "walkNote": "Spaziergang: keine Tipps auf dem Bildschirm. Die KI sagt die bessere Version laut in ihrer Antwort.",
-      "pocket": {
-        "button": "Tasche",
-        "title": "Taschenmodus",
-        "exit": "Beenden (halten)",
-        "idle": "Tippen bewirkt nichts. Halte den Bildschirm gedrückt, wenn etwas schiefgeht.",
-        "hold": {
-          "retry": "Bildschirm halten, um es erneut zu versuchen",
-          "talk": "Bildschirm halten, um wieder zu sprechen",
-          "cut": "Bildschirm halten, um zu unterbrechen",
-          "send": "Bildschirm halten, um jetzt zu senden"
-        },
-        "status": {
-          "speaking": "KI spricht",
-          "listening": "Ich höre zu",
-          "thinking": "Ich denke…",
-          "paused": "Pause",
-          "error": "Etwas ist schiefgelaufen"
-        }
-      },
-      "voiceSource": {
-        "label": "Stimme",
-        "ai": "KI-Stimme",
-        "system": "Gerätestimme",
-        "iosHint": "Auf dem iPhone ist die Gerätestimme im Stumm-Modus nicht zu hören: Seitenschalter umlegen."
-      }
-    },
     "used": "Du hast eine Lernphrase benutzt: {{phrases}}",
     "phraseSaved": "„{{phrase}}“ zum Wortschatz hinzugefügt"
   },
@@ -1249,7 +1181,7 @@
     "youSaid": "So sagst du besser, was du geschrieben hast",
     "tabs": {
       "overview": "Überblick",
-      "talk": "Chat & Anruf",
+      "talk": "Chat",
       "drills": "Übungen",
       "test": "Einstufungstest",
       "reports": "Auswertungen"
@@ -1270,13 +1202,12 @@
       "updated": "Aktualisiert {{date}}",
       "refresh": "Aktualisieren",
       "soon": "Dein Profil wird erstellt. Schau etwas später wieder vorbei.",
-      "empty": "Chatte oder sprich mit der KI: nach etwa 8 Nachrichten (bisher {{count}}) beschreibt der Coach deine Stärken und Schwächen."
+      "empty": "Chatte mit der KI: nach etwa 8 Nachrichten (bisher {{count}}) beschreibt der Coach deine Stärken und Schwächen."
     },
     "plan": {
       "title": "Diese Woche",
       "edit": "Ziele ändern",
       "done": "Fertig",
-      "calls": "Anrufe",
       "drills": "Übungen",
       "messages": "Nachrichten",
       "note": "Die Woche läuft von Montag bis Sonntag."
@@ -1398,8 +1329,8 @@
     },
     "reports": {
       "title": "Auswertungen",
-      "lead": "Nach jedem Anruf wertet der Coach das Gespräch aus: was gut lief und woran du arbeiten kannst. Nicht mehr benötigte kannst du löschen.",
-      "empty": "Noch keine Auswertungen. Beende einen Anruf (ab 2 Antworten) oder tippe im Chat auf „Auswertung“.",
+      "lead": "Tippe im Chat auf „Auswertung“, und der Coach bespricht das Gespräch: was gut lief und woran du arbeiten solltest. Unnötige Auswertungn kannst du löschen.",
+      "empty": "Noch keine Auswertungn. Tippe im Chat auf „Auswertung“ (ab 3 Nachrichten).",
       "start": "Gespräch starten",
       "call": "Anruf",
       "chat": "Chat",

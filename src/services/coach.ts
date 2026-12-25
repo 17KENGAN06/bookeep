@@ -35,7 +35,7 @@ export type CoachOverview =
       refreshed: boolean;
       weak: WeakSpot[];
       turns: number;
-      week: { messages: number; calls: number; drills: number };
+      week: { messages: number; drills: number };
       drillAccuracy: number | null;
       weekStart: string;
       profile: CoachProfile | null;
@@ -108,9 +108,9 @@ export function sameAnswer(given: string, expected: string) {
 }
 
 /** Weekly goals, kept in this browser. */
-export type WeekGoals = { calls: number; drills: number; messages: number };
+export type WeekGoals = { drills: number; messages: number };
 const GOALS_KEY = 'bookeep_coach_goals';
-export const DEFAULT_GOALS: WeekGoals = { calls: 3, drills: 2, messages: 30 };
+export const DEFAULT_GOALS: WeekGoals = { drills: 2, messages: 30 };
 
 export function readGoals(): WeekGoals {
   try {

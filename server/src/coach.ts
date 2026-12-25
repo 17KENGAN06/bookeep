@@ -139,18 +139,9 @@ function aggregate(rows: LogRow[], language: CoachLanguage, tz: number) {
       return { category, count: e.count, share: turns ? Math.round((e.count / turns) * 100) : 0, trend, examples: e.examples };
     });
 
-  // This week's plan progress: messages, calls (turns more than 10 minutes apart start a new call), drills.
+  // This week's plan progress: messages and drills.
   const from = weekStart(tz);
-  const week = { messages: 0, calls: 0, drills: 0 };
-  let lastCall = 0;
-  const callTimes = rows
-    .filter((row) => row.source === 'call' && Date.parse(row.created_at) >= from)
-    .map((row) => Date.parse(row.created_at))
-    .sort((a, b) => a - b);
-  for (const at of callTimes) {
-    if (at - lastCall > 10 * 60_000) week.calls += 1;
-    lastCall = at;
-  }
+  const week = { messages: 0, drills: 0 };
   for (const row of rows) {
     if (Date.parse(row.created_at) < from) continue;
     if (row.source === 'chat') week.messages += 1;
@@ -552,108 +543,6 @@ export async function translateHandler(req: Request, res: Response) {
   }
 }
 
-// Spoken replies for voice calls on iPhone/iPad, where the browser's own speech is muted by the
-// silent switch. Played on the page as a normal audio file. Recent lines are kept in memory.
-const TTS_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
-const TTS_MODELS = [...new Set([TTS_MODEL, 'gemini-2.5-flash-preview-tts', 'gemini-3.1-flash-tts-preview'])];
-const TTS_VOICE = process.env.GEMINI_TTS_VOICE || 'Kore';
-const spokenCache = new Map<string, Buffer>();
-
-function wavFromPcm(pcm: Buffer, rate = 24_000) {
-  const header = Buffer.alloc(44);
-  header.write('RIFF', 0);
-  header.writeUInt32LE(36 + pcm.length, 4);
-  header.write('WAVE', 8);
-  header.write('fmt ', 12);
-  header.writeUInt32LE(16, 16);
-  header.writeUInt16LE(1, 20);
-  header.writeUInt16LE(1, 22);
-  header.writeUInt32LE(rate, 24);
-  header.writeUInt32LE(rate * 2, 28);
-  header.writeUInt16LE(2, 32);
-  header.writeUInt16LE(16, 34);
-  header.write('data', 36);
-  header.writeUInt32LE(pcm.length, 40);
-  return Buffer.concat([header, pcm]);
-}
-
-/** POST /api/coach/speak {text, language} → audio/wav */
-export async function speakHandler(req: Request, res: Response) {
-  const body = (req.body ?? {}) as Record<string, unknown>;
-  const ctx = await context(req, res, body);
-  if (!ctx) return;
-  const text = str(body.text, 400);
-  if (!text) {
-    res.status(400).json({ error: 'empty' });
-    return;
-  }
-  const key = `${ctx.language}:${text}`;
-  const send = (wav: Buffer) => {
-    res.setHeader('Content-Type', 'audio/wav');
-    res.setHeader('Cache-Control', 'private, max-age=86400');
-    res.end(wav);
-  };
-  const cached = spokenCache.get(key);
-  if (cached) {
-    send(cached);
-    return;
-  }
-  const ai = getClient();
-  if (!ai) {
-    res.status(503).json({ error: 'not_configured' });
-    return;
-  }
-  if (!ctx.admin && !allow(`speak:u:${ctx.userId}`, 150)) {
-    res.status(429).json({ error: 'rate_limited' });
-    return;
-  }
-  try {
-    const ask = (model: string) =>
-      ai.models.generateContent({
-        model,
-        contents: [{ role: 'user', parts: [{ text: `Say warmly and clearly, at a calm pace: ${text}` }] }],
-        config: {
-          responseModalities: ['AUDIO'],
-          speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: TTS_VOICE } } },
-        },
-      });
-    // Voice models are previews with small quotas of their own: when one says "enough" (or is
-    // gone), the next one speaks.
-    let response;
-    let lastError: unknown;
-    // Preview voice models now and then refuse a line with 400 ("tried to generate text"): the same
-    // line usually works on a second try, so each model gets two.
-    outer: for (const model of TTS_MODELS) {
-      for (let attempt = 0; attempt < 2; attempt += 1) {
-        try {
-          response = await ask(model);
-          break outer;
-        } catch (error) {
-          lastError = error;
-          const status = error instanceof ApiError ? error.status : 0;
-          console.warn('Voice model failed', model, status, error instanceof ApiError ? error.message : error);
-          if (status !== 400 && status < 500) break;
-        }
-      }
-    }
-    if (!response) throw lastError;
-    const usage = response.usageMetadata;
-    if (usage) recordTokens(ctx.quotaKey, usage.promptTokenCount ?? 0, usage.candidatesTokenCount ?? 0);
-    const part = response.candidates?.[0]?.content?.parts?.find((item) => item.inlineData?.data);
-    const data = part?.inlineData?.data;
-    if (!data) {
-      res.status(502).json({ error: 'empty' });
-      return;
-    }
-    const rate = Number(/rate=(\d+)/.exec(part?.inlineData?.mimeType ?? '')?.[1]) || 24_000;
-    const wav = wavFromPcm(Buffer.from(data, 'base64'), rate);
-    if (spokenCache.size >= 60) spokenCache.delete(spokenCache.keys().next().value as string);
-    spokenCache.set(key, wav);
-    send(wav);
-  } catch (error) {
-    fail(res, error);
-  }
-}
 
 // Reviews of a whole conversation ("Разборы"), kept until the learner deletes them.
 const REPORT_SCHEMA = {
