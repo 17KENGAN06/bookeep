@@ -11,6 +11,7 @@ import type { BookDraft } from '@/services/books';
 import { DEFAULT_DEMO_PAGES } from '@/services/demoPages';
 import { isCoverFile, isPdfFile } from '@/utils/files';
 import { slugify } from '@/utils/slug';
+import { downloadFullPdf } from '@/services/access';
 
 type BookFormProps = {
   book?: Book | null;
@@ -147,6 +148,7 @@ export function BookForm({ book, isSaving, onSubmit }: BookFormProps) {
             accept="application/pdf,.pdf"
             file={pdf}
             currentName={book?.pdf_path ? t('admin.form.fileKept') : null}
+            onDownload={book?.pdf_path ? () => void downloadFullPdf(book.pdf_path!, `${book.slug}.pdf`) : undefined}
             onFile={setPdf}
             onValidate={(file) => (isPdfFile(file) ? null : t('admin.upload.pdfInvalid'))}
           />

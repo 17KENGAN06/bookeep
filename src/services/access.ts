@@ -72,3 +72,23 @@ export async function getFullPdfUrl(path: string, options: { download?: string }
   writeSignedCache(cache);
   return data.signedUrl;
 }
+
+/** Saves the original PDF on the admin's computer. Only /admin offers this. */
+export async function downloadFullPdf(path: string, fileName: string) {
+  let signedUrl: string | null = null;
+  try {
+    signedUrl = await getFullPdfUrl(path, { download: fileName });
+    const response = await fetch(signedUrl);
+    if (!response.ok) throw new Error('download');
+    const url = URL.createObjectURL(await response.blob());
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  } catch {
+    if (signedUrl) window.open(signedUrl, '_blank', 'noopener,noreferrer');
+  }
+}

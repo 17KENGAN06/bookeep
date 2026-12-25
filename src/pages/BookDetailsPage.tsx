@@ -1,12 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Download, Lock } from 'lucide-react';
+import { ArrowLeft, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AdaptationBadge } from '@/components/books/AdaptationBadge';
 import { BookCover } from '@/components/books/BookCover';
 import { LevelBadge } from '@/components/books/LevelBadge';
 import { LibraryActions } from '@/components/books/LibraryActions';
-import { Button, ButtonArrow, ButtonLink } from '@/components/common/Button';
+import { ButtonArrow, ButtonLink } from '@/components/common/Button';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -17,9 +17,7 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { CoverScene, Scene } from '@/components/scene/Scene';
 import { useBook } from '@/hooks/useBooks';
 import { useBookAccess } from '@/hooks/useBookAccess';
-import { getFullPdfUrl } from '@/services/access';
 import { warmBookFile } from '@/services/pdfCache';
-import { useAuth } from '@/hooks/useAuth';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
 import { loadReaderPage } from '@/routes/lazyPage';
 import { getLocalizedDescription, getLocalizedTitle } from '@/utils/bookCopy';
@@ -31,9 +29,7 @@ export function BookDetailsPage() {
   const { t, i18n } = useTranslation();
   const { book, status, reload } = useBook(slug);
   const { progress } = useReadingProgress(book?.id);
-  const [downloading, setDownloading] = useState(false);
   const access = useBookAccess();
-  const { isAdmin } = useAuth();
 
   // Most visitors here go on to read, so the reader and its PDF worker are fetched ahead.
   useEffect(() => {
@@ -88,35 +84,7 @@ export function BookDetailsPage() {
   const title = getLocalizedTitle(book, i18n.resolvedLanguage ?? 'en');
   const description = getLocalizedDescription(book, i18n.resolvedLanguage ?? 'en');
   const hasProgress = Boolean(progress && progress.currentPage > 1);
-  const pdfPath = book.pdf_path;
-  const pdfFileName = `${book.slug}.pdf`;
-  // Only admins can download a book. Everyone else reads it on the site and gets no file.
-  const canDownload = isAdmin && Boolean(pdfPath);
   const isDemoReader = access.ready && !access.hasFullAccess;
-
-  async function downloadPdf() {
-    if (!pdfPath) return;
-    setDownloading(true);
-    let signedUrl: string | null = null;
-    try {
-      signedUrl = await getFullPdfUrl(pdfPath, { download: pdfFileName });
-      const response = await fetch(signedUrl);
-      if (!response.ok) throw new Error('download');
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = pdfFileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      URL.revokeObjectURL(url);
-    } catch {
-      if (signedUrl) window.open(signedUrl, '_blank', 'noopener,noreferrer');
-    } finally {
-      setDownloading(false);
-    }
-  }
 
   const backdrop = coverUrl(book, 480);
   const facts = [
@@ -230,19 +198,6 @@ export function BookDetailsPage() {
                     <Lock className="h-4 w-4 text-muted" aria-hidden />
                     {t('demo.fullWithSubscription')}
                   </Link>
-                ) : null}
-                {canDownload ? (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    className="w-full !min-h-12 sm:w-auto"
-                    isLoading={downloading}
-                    loadingText={t('book.downloading')}
-                    onClick={() => void downloadPdf()}
-                  >
-                    <Download className="h-4 w-4 text-muted" aria-hidden />
-                    {t('book.download')}
-                  </Button>
                 ) : null}
               </div>
               <div className="mt-3">

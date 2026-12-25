@@ -16,6 +16,8 @@ type FileDropzoneProps = {
   /** The stored file's original, offered as a download (named downloadName). */
   downloadUrl?: string | null;
   downloadName?: string;
+  /** For a private file: builds the download itself (a signed link) when clicked. */
+  onDownload?: () => void;
   onFile: (file: File | null) => void;
   onValidate: (file: File) => string | null;
 };
@@ -32,6 +34,7 @@ export function FileDropzone({
   uploading,
   downloadUrl,
   downloadName,
+  onDownload,
   onFile,
   onValidate,
 }: FileDropzoneProps) {
@@ -83,6 +86,15 @@ export function FileDropzone({
             <Download className="h-3.5 w-3.5" aria-hidden />
             {t('admin.upload.download')}
           </a>
+        ) : onDownload ? (
+          <button
+            type="button"
+            onClick={onDownload}
+            className="-mt-1 inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-muted transition-colors hover:border-line-strong hover:text-ink"
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            {t('admin.upload.download')}
+          </button>
         ) : null}
       </div>
       {hint || isImage ? (
