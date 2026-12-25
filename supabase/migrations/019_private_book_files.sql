@@ -1,4 +1,4 @@
--- 018: book files are for admins only in storage.
+-- 019: book files are for admins only in storage.
 --
 -- Readers no longer fetch PDFs from storage. The API (server/src/bookFiles.ts) reads the
 -- file with the service key, checks the reader (demo: any signed-in reader; full book:

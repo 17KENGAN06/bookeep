@@ -3,7 +3,7 @@ import type { Request, Response } from 'express';
 import { getAdminClient, hasActiveSubscription, isAdmin, userFromRequest } from './supabaseAdmin.js';
 
 // Book PDFs never leave storage as plain files for readers. Both buckets are private
-// (migration 018: only admins may read them there). This server reads the file with the
+// (migration 019: only admins may read them there). This server reads the file with the
 // service key, checks who is asking, and sends it encrypted. The key comes from a second
 // request and is kept only in the reader's memory, so a copy taken from the network panel
 // or the browser's cache is not a PDF.

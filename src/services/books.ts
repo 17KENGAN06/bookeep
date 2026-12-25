@@ -56,7 +56,7 @@ function mapBook(row: Book): Book {
     thumbnail_path: getPublicFileUrl(COVER_BUCKET, row.thumbnail_path),
     // The full PDF is private: keep the storage path, the reader asks for a signed link.
     pdf_path: row.pdf_path ?? null,
-    // The demo is private too (migration 018): the reader gets it from the API.
+    // The demo is private too (migration 019): the reader gets it from the API.
     demo_path: row.demo_path ?? null,
     demo_pages: row.demo_pages ?? 10,
     complete: row.complete ?? true,
