@@ -13,7 +13,7 @@ import { cn } from '@/utils/cn';
 import { scrollToPageTop } from '@/utils/scroll';
 
 type NavItem = { to: string; key: string; hint?: string };
-type NavGroup = { key: string; items: readonly NavItem[] };
+type NavGroup = { key: string; items: readonly NavItem[]; untitled?: boolean };
 
 const home: NavItem = { to: '/', key: 'nav.home' };
 const books: NavItem = { to: '/books', key: 'nav.books', hint: 'nav.hints.books' };
@@ -22,23 +22,20 @@ const library: NavItem = { to: '/library', key: 'nav.library', hint: 'nav.hints.
 const vocabulary: NavItem = { to: '/vocabulary', key: 'nav.vocabulary', hint: 'nav.hints.vocabulary' };
 const coach: NavItem = { to: '/coach', key: 'nav.practice', hint: 'nav.hints.practice' };
 const subscribe: NavItem = { to: '/subscribe', key: 'nav.subscribe' };
-const about: NavItem = { to: '/about', key: 'nav.about', hint: 'nav.hints.about' };
-const contact: NavItem = { to: '/contact', key: 'nav.contact', hint: 'nav.hints.contact' };
 
-/** Desktop bar: a few direct links, the rest folded into two small menus. The logo leads home. */
+/** Desktop bar: a few direct links and one small menu. The logo leads home; About and Contact live in the footer. */
 const desktopNav: readonly (NavItem | NavGroup)[] = [
   books,
   articles,
   { key: 'nav.groups.study', items: [library, vocabulary, coach] },
   subscribe,
-  { key: 'nav.groups.more', items: [about, contact] },
 ];
 
-/** Burger menu: the same pages in three labelled sections. */
+/** Burger menu: two labelled sections, then Subscription on its own. */
 const mobileNav: readonly NavGroup[] = [
   { key: 'nav.groups.read', items: [home, books, articles] },
   { key: 'nav.groups.study', items: [library, vocabulary, coach] },
-  { key: 'nav.groups.more', items: [subscribe, about, contact] },
+  { key: 'nav.subscribe', items: [subscribe], untitled: true },
 ];
 
 function isGroup(entry: NavItem | NavGroup): entry is NavGroup {
@@ -260,9 +257,11 @@ export function Header() {
             <nav className="flex flex-col" aria-label={t('nav.primary')}>
               {mobileNav.map((group, index) => (
                 <div key={group.key} className={cn(index > 0 && 'mt-2')}>
-                  <p className="px-4 pt-2 pb-1 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted uppercase">
-                    {t(group.key)}
-                  </p>
+                  {group.untitled ? null : (
+                    <p className="px-4 pt-2 pb-1 text-[0.6875rem] font-semibold tracking-[0.12em] text-muted uppercase">
+                      {t(group.key)}
+                    </p>
+                  )}
                   {group.items.map((link) => {
                     const active = isActivePath(location.pathname, link.to);
                     return (
