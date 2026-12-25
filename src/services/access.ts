@@ -49,8 +49,9 @@ function isDirectUrl(path: string) {
 }
 
 /**
- * A link to the full PDF. Storage hands it out only to subscribers and admins
- * (RLS on book-pdfs), so for anyone else this throws.
+ * A link to the original PDF, for admins only: downloads and making demos in /admin.
+ * Storage refuses everyone else (RLS on book-pdfs, migration 018); readers get the book
+ * through the API instead (services/pdfCache.ts).
  */
 export async function getFullPdfUrl(path: string, options: { download?: string } = {}): Promise<string> {
   if (isDirectUrl(path)) return path;

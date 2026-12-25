@@ -18,7 +18,8 @@ import { CoverScene, Scene } from '@/components/scene/Scene';
 import { useBook } from '@/hooks/useBooks';
 import { useBookAccess } from '@/hooks/useBookAccess';
 import { getFullPdfUrl } from '@/services/access';
-import { warmFullPdf } from '@/services/pdfCache';
+import { warmBookFile } from '@/services/pdfCache';
+import { useAuth } from '@/hooks/useAuth';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
 import { loadReaderPage } from '@/routes/lazyPage';
 import { getLocalizedDescription, getLocalizedTitle } from '@/utils/bookCopy';
@@ -32,6 +33,7 @@ export function BookDetailsPage() {
   const { progress } = useReadingProgress(book?.id);
   const [downloading, setDownloading] = useState(false);
   const access = useBookAccess();
+  const { isAdmin } = useAuth();
 
   // Most visitors here go on to read, so the reader and its PDF worker are fetched ahead.
   useEffect(() => {
@@ -40,9 +42,10 @@ export function BookDetailsPage() {
 
   // A subscriber's book downloads while this page is open, so Read opens it at once.
   const warmPath = access.ready && access.hasFullAccess ? (book?.pdf_path ?? null) : null;
+  const warmId = book?.id ?? null;
   useEffect(() => {
-    if (warmPath) warmFullPdf(warmPath);
-  }, [warmPath]);
+    if (warmPath && warmId) warmBookFile(warmId, 'full', warmPath);
+  }, [warmPath, warmId]);
 
   if (status === 'loading') {
     return (
@@ -87,8 +90,8 @@ export function BookDetailsPage() {
   const hasProgress = Boolean(progress && progress.currentPage > 1);
   const pdfPath = book.pdf_path;
   const pdfFileName = `${book.slug}.pdf`;
-  // Guests and readers without a subscription get the demo in the reader and no download.
-  const canDownload = access.ready && access.hasFullAccess && Boolean(pdfPath);
+  // Only admins can download a book. Everyone else reads it on the site and gets no file.
+  const canDownload = isAdmin && Boolean(pdfPath);
   const isDemoReader = access.ready && !access.hasFullAccess;
 
   async function downloadPdf() {

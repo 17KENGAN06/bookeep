@@ -15,7 +15,7 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { useBook } from '@/hooks/useBooks';
 import { useBookAccess } from '@/hooks/useBookAccess';
 import { useAuth } from '@/hooks/useAuth';
-import { openFullPdf } from '@/services/pdfCache';
+import { openBookFile, type BookSource } from '@/services/pdfCache';
 import { useDebouncedCallback } from '@/hooks/useDebouncedCallback';
 import { usePdfPaper } from '@/hooks/usePdfPaper';
 import { useReadingProgress } from '@/hooks/useReadingProgress';
@@ -38,9 +38,10 @@ function ReaderPageInner() {
   const { progress, saveProgress: saveReadingProgress } = useReadingProgress(book?.id);
   const access = useBookAccess();
   const { user } = useAuth();
-  // Subscribers read the full PDF (from the device cache when opened before);
-  // everyone else reads the public demo.
-  const [fullFile, setFullFile] = useState<{ path: string; url: string | null } | null>(null);
+  // Subscribers read the full PDF, everyone else the demo. Both come from the API encrypted
+  // for this reader (from the device cache when opened before) and are opened from memory.
+  const bookId = book?.id ?? null;
+  const [fullFile, setFullFile] = useState<{ path: string; source: BookSource | null } | null>(null);
   const pdfPath = book?.pdf_path ?? null;
   const wantsFull = access.ready && access.hasFullAccess && Boolean(pdfPath);
   const wantsFullRef = useRef(wantsFull);
@@ -48,31 +49,49 @@ function ReaderPageInner() {
     wantsFullRef.current = wantsFull;
   }, [wantsFull]);
   // Runs alongside the subscription check, not after it. Without a subscription
-  // storage refuses the link and the demo opens.
+  // the API refuses the file and the demo opens.
   const mayHaveFull = Boolean(pdfPath) && (Boolean(user) || access.hasFullAccess);
   useEffect(() => {
-    if (!mayHaveFull || !pdfPath) return;
+    if (!mayHaveFull || !pdfPath || !bookId) return;
     let active = true;
-    let opened: string | null = null;
-    void openFullPdf(pdfPath)
-      .then((url) => {
-        if (url.startsWith('blob:')) opened = url;
-        if (active) setFullFile({ path: pdfPath, url });
-        else if (opened) URL.revokeObjectURL(opened);
+    void openBookFile(bookId, 'full', pdfPath)
+      .then((source) => {
+        if (active) setFullFile({ path: pdfPath, source });
       })
       .catch((error: unknown) => {
         if (wantsFullRef.current) console.warn('Full PDF is not available, showing the demo', error);
-        if (active) setFullFile({ path: pdfPath, url: null });
+        if (active) setFullFile({ path: pdfPath, source: null });
       });
     return () => {
       active = false;
-      if (opened) URL.revokeObjectURL(opened);
     };
-  }, [mayHaveFull, pdfPath]);
-  const fullUrl = fullFile?.path === pdfPath ? fullFile.url : undefined;
-  const isDemo = access.ready && (!wantsFull || fullUrl === null);
-  const accessPending = !access.ready || (wantsFull && fullUrl === undefined);
-  const readerFile = isDemo ? (book?.demo_path ?? null) : (fullUrl ?? null);
+  }, [mayHaveFull, pdfPath, bookId]);
+  const fullSource = fullFile?.path === pdfPath ? fullFile.source : undefined;
+  const isDemo = access.ready && (!wantsFull || fullSource === null);
+
+  const demoPath = book?.demo_path ?? null;
+  const [demoFile, setDemoFile] = useState<{ path: string; source: BookSource | null } | null>(null);
+  useEffect(() => {
+    if (!isDemo || !demoPath || !bookId) return;
+    let active = true;
+    void openBookFile(bookId, 'demo', demoPath)
+      .then((source) => {
+        if (active) setDemoFile({ path: demoPath, source });
+      })
+      .catch((error: unknown) => {
+        console.warn('Demo PDF is not available', error);
+        if (active) setDemoFile({ path: demoPath, source: null });
+      });
+    return () => {
+      active = false;
+    };
+  }, [isDemo, demoPath, bookId]);
+  const demoSource = demoFile?.path === demoPath ? demoFile.source : undefined;
+
+  const accessPending =
+    !access.ready || (wantsFull && fullSource === undefined) || (isDemo && Boolean(demoPath) && demoSource === undefined);
+  const hasReaderFile = isDemo ? Boolean(demoPath) : Boolean(fullSource);
+  const readerSource = (isDemo ? demoSource : fullSource) ?? null;
   const isDemoRef = useRef(isDemo);
   isDemoRef.current = isDemo;
   // The demo has fewer pages than the book: its page numbers must not overwrite real progress.
@@ -202,7 +221,7 @@ function ReaderPageInner() {
     );
   }
 
-  if (!readerFile) {
+  if (!hasReaderFile) {
     // No demo copy yet (an admin makes one in /admin).
     return (
       <div className="min-h-dvh bg-bg px-4 py-16">
@@ -272,7 +291,8 @@ function ReaderPageInner() {
       <main className="flex flex-1 flex-col">
         <PdfDocument
           key={`${book.id}-${isDemo ? 'demo' : 'full'}`}
-          file={readerFile}
+          file={readerSource ? ('url' in readerSource ? readerSource.url : readerSource.id) : ''}
+          data={readerSource && 'data' in readerSource ? readerSource.data : undefined}
           page={page}
           zoom={zoom}
           onLoad={onPdfLoad}

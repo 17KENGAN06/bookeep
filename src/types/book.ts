@@ -23,7 +23,7 @@ export type Book = {
   categories: BookCategory[];
   cover_path: string | null;
   thumbnail_path: string | null;
-  /** Storage path in the private book-pdfs bucket. Open it with getFullPdfUrl. */
+  /** Storage path in the private book-pdfs bucket. Readers open it via openBookFile; admins can download it with getFullPdfUrl. */
   pdf_path: string | null;
   /** Public URL of the short demo PDF (first pages), or null until one is made. */
   demo_path: string | null;

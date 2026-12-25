@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { Suspense, useEffect, useMemo, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { preload } from 'react-dom';
 import { Document, Page, pdfjs } from 'react-pdf';
 import type { PDFDocumentProxy } from 'pdfjs-dist';
@@ -29,7 +29,10 @@ const pdfOptions = {
 };
 
 type PdfDocumentProps = {
+  /** The file's URL, or (with data) just a name that changes with the file. */
   file: string;
+  /** The PDF itself, already in memory: no URL of the book exists anywhere. */
+  data?: Uint8Array;
   page: number;
   zoom: number;
   onLoad: (totalPages: number) => void;
@@ -57,6 +60,7 @@ function LoadingPage() {
 
 export function PdfDocument({
   file,
+  data,
   page,
   zoom,
   onLoad,
@@ -78,6 +82,8 @@ export function PdfDocument({
   const [drawn, setDrawn] = useState<ReadonlyMap<number, string>>(() => new Map());
   const sizeKey = `${width}:${zoom}:${pixelRatio}:${paper}`;
   const canvases = useRef(new Map<number, HTMLCanvasElement>());
+  // react-pdf copies the bytes before handing them to pdf.js, so one object serves every reload.
+  const source = useMemo(() => (data ? { data } : file), [data, file]);
   const isDrawn = (pageNumber: number) => drawn.get(pageNumber) === sizeKey;
   // The last page on screen. It stays there while the next one is drawn.
   const [shownPage, setShownPage] = useState<number | null>(null);
@@ -98,7 +104,7 @@ export function PdfDocument({
 
   // pdf.js requests the file only after its worker has started; this runs both at once.
   // A blob: URL is already in memory.
-  if (file && !file.startsWith('blob:')) preload(file, { as: 'fetch', crossOrigin: 'anonymous' });
+  if (file && !data && !file.startsWith('blob:')) preload(file, { as: 'fetch', crossOrigin: 'anonymous' });
 
   // Hidden pages are out of reach: no focus, no selection, nothing for screen readers.
   useLayoutEffect(() => {
@@ -165,7 +171,7 @@ export function PdfDocument({
           <Suspense fallback={<LoadingPage />}>
             <Document
               key={`${file}-${reloadKey}`}
-              file={file}
+              file={source}
               options={pdfOptions}
               suspense={false}
               loading={<LoadingPage />}

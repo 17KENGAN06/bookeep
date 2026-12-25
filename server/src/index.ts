@@ -6,6 +6,7 @@ import { authEmailHookHandler } from './authEmailHook.js';
 import { contactHandler } from './contact.js';
 import { emailHealth } from './email.js';
 import { explainHandler } from './explain.js';
+import { bookFileHandler, bookKeyHandler } from './bookFiles.js';
 import { practiceHandler } from './practice.js';
 import { drillHandler, overviewHandler, resultHandler, testHandler, translateHandler, reportHandler, reportsHandler, deleteReportHandler } from './coach.js';
 
@@ -90,6 +91,15 @@ app.get('/api/config', (_req, res) => {
 // Explains a selected word or phrase from a book, in simple English or Finnish.
 app.post('/api/explain', (req, res) => {
   void explainHandler(req, res);
+});
+
+// Book PDFs for the reader, encrypted; the key comes separately. Plain files never leave storage.
+app.get('/api/books/:id/file', (req, res) => {
+  void bookFileHandler(req, res);
+});
+
+app.get('/api/books/:id/key', (req, res) => {
+  void bookKeyHandler(req, res);
 });
 
 // Subscription: Stripe Checkout (with the free trial) and Stripe's billing portal.
