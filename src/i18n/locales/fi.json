@@ -28,7 +28,22 @@
     "login": "Kirjaudu",
     "subscribe": "Tilaus",
     "vocabulary": "Sanasto",
-    "practice": "AI-valmentaja"
+    "practice": "AI-valmentaja",
+    "groups": {
+      "read": "Lue",
+      "study": "Opiskele",
+      "about": "Tietoa Bookeepistä",
+      "more": "Lisää"
+    },
+    "hints": {
+      "books": "Mukautettujen kirjojen luettelo",
+      "articles": "Vinkkejä lukemiseen ja kieleen",
+      "library": "Kirjat, joita luet",
+      "vocabulary": "Omat sanat ja pelit",
+      "practice": "Chat, joka korjaa virheet",
+      "about": "Näin Bookeep toimii",
+      "contact": "Kirjoita meille"
+    }
   },
   "home": {
     "eyebrow": "Mukautukset · English · Suomi",

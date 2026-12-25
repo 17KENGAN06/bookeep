@@ -28,7 +28,22 @@
     "login": "Увійти",
     "subscribe": "Підписка",
     "vocabulary": "Словник",
-    "practice": "AI-тренер"
+    "practice": "AI-тренер",
+    "groups": {
+      "read": "Читати",
+      "study": "Навчання",
+      "about": "Про Bookeep",
+      "more": "Ще"
+    },
+    "hints": {
+      "books": "Каталог адаптованих книжок",
+      "articles": "Поради про читання й мову",
+      "library": "Книжки, які ви читаєте",
+      "vocabulary": "Ваші слова та ігри",
+      "practice": "Чат із виправленням помилок",
+      "about": "Як працює Bookeep",
+      "contact": "Написати нам"
+    }
   },
   "home": {
     "eyebrow": "Адаптації · English · Suomi",

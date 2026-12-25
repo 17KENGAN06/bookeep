@@ -28,7 +28,22 @@
     "login": "Iniciar sesión",
     "subscribe": "Suscripción",
     "vocabulary": "Vocabulario",
-    "practice": "Entrenador IA"
+    "practice": "Entrenador IA",
+    "groups": {
+      "read": "Leer",
+      "study": "Estudiar",
+      "about": "Sobre Bookeep",
+      "more": "Más"
+    },
+    "hints": {
+      "books": "Catálogo de libros adaptados",
+      "articles": "Consejos sobre lectura e idioma",
+      "library": "Los libros que estás leyendo",
+      "vocabulary": "Tus palabras y juegos",
+      "practice": "Chat que corrige tus errores",
+      "about": "Cómo funciona Bookeep",
+      "contact": "Escríbenos"
+    }
   },
   "home": {
     "eyebrow": "Adaptaciones · Inglés · Finés",
