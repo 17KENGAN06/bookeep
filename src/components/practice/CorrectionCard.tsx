@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ArrowRight, Check, Sparkles } from 'lucide-react';
+import { ArrowRight, Check, Languages, Sparkles, Shapes } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SaveToVocab } from '@/components/coach/SaveToVocab';
 import { TranslateButton, TranslationText, useLineTranslation } from '@/components/coach/Translate';
@@ -64,8 +64,55 @@ export function CorrectionCard({
         </div>
       ) : null}
 
-      {phrases.length ? (
+      {correction.words?.length ? (
         <div className={correction.natural ? 'mt-3' : undefined}>
+          <p className="practice-label flex items-center gap-1.5">
+            <Languages className="h-3.5 w-3.5" aria-hidden />
+            {t('practice.correction.words')}
+          </p>
+          <ul className="mt-1.5 space-y-1.5">
+            {correction.words.map((item, index) => (
+              <li key={index} className="practice-word">
+                <span className="practice-mistake-pair">
+                  <span className="text-muted">{item.native}</span>
+                  <ArrowRight className="h-3 w-3 shrink-0 text-faint" aria-hidden />
+                  <span className="font-semibold text-ink">{item.word}</span>
+                </span>
+                {item.note ? <span className="text-faint">{item.note}</span> : null}
+                {saveable ? <SaveToVocab term={item.word} definition={item.native} explanation={item.note} language={language ?? 'en'} compact /> : null}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {correction.structure ? (
+        <div className={correction.natural || correction.words?.length ? 'mt-3' : undefined}>
+          <p className="practice-label flex items-center gap-1.5">
+            <Shapes className="h-3.5 w-3.5" aria-hidden />
+            {t('practice.correction.structure')}
+          </p>
+          <div className="practice-structure">
+            <div className="flex items-start gap-2">
+              <p className="flex-1 font-semibold text-ink">{correction.structure.pattern}</p>
+              {saveable ? (
+                <SaveToVocab
+                  term={correction.structure.pattern}
+                  definition={correction.structure.meaning}
+                  explanation={correction.structure.example}
+                  language={language ?? 'en'}
+                  compact
+                />
+              ) : null}
+            </div>
+            <p className="mt-1 text-ink/90">{correction.structure.example}</p>
+            {correction.structure.meaning ? <p className="mt-0.5 text-[0.8125rem] text-muted">{correction.structure.meaning}</p> : null}
+          </div>
+        </div>
+      ) : null}
+
+      {phrases.length ? (
+        <div className={correction.natural || correction.structure || correction.words?.length ? 'mt-3' : undefined}>
           <p className="practice-label">{t('practice.correction.phrases')}</p>
           <ul className="mt-1.5 flex flex-wrap gap-1.5">
             {phrases.map((item, index) => (
@@ -80,7 +127,7 @@ export function CorrectionCard({
       ) : null}
 
       {tipOnly ? null : (
-        <div className={correction.natural || phrases.length ? 'practice-fixes' : undefined}>
+        <div className={correction.natural || phrases.length || correction.structure || correction.words?.length ? 'practice-fixes' : undefined}>
           {correction.ok || !hasFixes ? (
             <p className="flex items-center gap-2 font-semibold text-accent">
               <Check className="h-4 w-4" aria-hidden />

@@ -128,6 +128,10 @@ type Correction = {
   natural: string;
   /** Ready-made phrases one level up that fit what the learner wanted to say. */
   phrases: Phrase[];
+  /** One new sentence structure to adopt, shown on the learner's own words. */
+  structure?: { pattern: string; example: string; meaning: string };
+  /** Words the learner wrote in their own language: the word to use instead. */
+  words?: { native: string; word: string; note: string }[];
   mistakes: Mistake[];
   /** Small things (capitals, full stops, hyphens) in one line, so they don't drown the real points. */
   minor: string;
@@ -254,10 +258,12 @@ function systemPrompt(language: Language, ui: Target, level: Level, target: Targ
     `- "mistakes": only errors that matter for meaning or sound clearly wrong (verb forms, word order, wrong word, missing words), at most 3, most important first. "wrong" = the exact words from the message, "right" = the fix, "why" = a very short friendly reason in ${site} (under 12 words, no grammar jargon). "type" = one of: ${typesLine(language)}.`,
     `- "minor": capital letters, a missing full stop or comma, hyphens, apostrophes and similar small things are NOT listed in "mistakes". Mention them together in ONE short line in ${site} (under 12 words), e.g. "Small things: capital I, full stop at the end". Empty string if there are none.`,
     `- "natural": the most useful part. Rewrite the whole message the way a confident speaker at ${upper} level would say it: ${style}. Still clear and friendly, about the same length or a bit longer. Keep the meaning. It must sound better than "corrected", not just the same sentence fixed.`,
+    `- "structure": ONE sentence structure at ${upper} level that the learner did not use but that fits what they wanted to say, to make their speech richer (e.g. "I'd rather + verb", "It's worth + -ing", "The more ..., the more ...", "used to + verb", "not only ... but also", "I wish I had ...", "What I like most is ..."). "pattern" = the structure in short form; "example" = their own idea said with it (one sentence in ${learning}); "meaning" = when to use it, in ${site} (under 12 words). Prefer a different structure from the ones in earlier turns. Weave it into "natural" too.`,
+    `- "words": the learner may write a word or phrase in another language (${site}, Russian, Ukrainian or any other) inside the ${learning} message because they don't know it yet. For each such piece: "native" = exactly what they wrote, "word" = the best ${learning} word or phrase for it in this sentence, "note" = a short hint in ${site} (under 10 words: nuance or another option). Use these words in "corrected" and "natural". They are NOT mistakes and need no apology; praise the attempt. Empty array if there are none.`,
     `- "phrases": 2 or 3 useful ${upper}-level expressions (${style}) (2–6 words each) that the learner could have used for what they wanted to say, ideally the ones used in "natural". "phrase" in ${learning}; "meaning" = a short explanation or translation in ${site} (under 10 words).`,
     `- "note": one short encouraging line in ${site} (under 12 words): praise something they did well. Not about small errors.${focus.length ? ' If they used the coach focus grammar correctly, praise exactly that.' : ''}`,
     `- "used": the coach focus types (${focus.join(', ') || 'none'}) that the learner used CORRECTLY in this message; empty if none.`,
-    `- If the message is not in ${learning} (for example in ${site}), set "corrected" and "natural" to how it would be said in ${learning}, "ok" false, no mistakes; the note gently asks them to try in ${learning}.`,
+    `- If the WHOLE message is not in ${learning} (for example all in ${site}), set "corrected" and "natural" to how it would be said in ${learning}, "ok" false, no mistakes; the note gently asks them to try in ${learning}.`,
     '',
     `"reply" is your next chat message, ONLY in ${learning}:`,
     `- ${STYLE[level]}`,
@@ -310,6 +316,19 @@ const REPLY_SCHEMA = {
             required: ['phrase', 'meaning'],
           },
         },
+        structure: {
+          type: 'object',
+          properties: { pattern: { type: 'string' }, example: { type: 'string' }, meaning: { type: 'string' } },
+          required: ['pattern', 'example', 'meaning'],
+        },
+        words: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: { native: { type: 'string' }, word: { type: 'string' }, note: { type: 'string' } },
+            required: ['native', 'word', 'note'],
+          },
+        },
         note: { type: 'string' },
         used: { type: 'array', items: { type: 'string' } },
       },
@@ -352,8 +371,25 @@ function parseCorrection(value: unknown, message: string): Correction {
         })
         .filter((item) => item.phrase)
     : [];
-  const ok = data.ok === true && corrected.trim() === message.trim();
+  const rawStructure = (data.structure && typeof data.structure === 'object' ? data.structure : {}) as Record<string, unknown>;
+  const structure = {
+    pattern: str(rawStructure.pattern, 120),
+    example: str(rawStructure.example, 300),
+    meaning: str(rawStructure.meaning, 200),
+  };
+  const words = Array.isArray(data.words)
+    ? data.words
+        .slice(0, 6)
+        .map((item) => {
+          const row = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+          return { native: str(row.native, 80), word: str(row.word, 80), note: str(row.note, 160) };
+        })
+        .filter((item) => item.native && item.word)
+    : [];
+  const ok = data.ok === true && corrected.trim() === message.trim() && !words.length;
   return {
+    ...(structure.pattern && structure.example ? { structure } : {}),
+    ...(words.length ? { words } : {}),
     ok,
     corrected,
     natural: natural && natural !== corrected ? natural : '',

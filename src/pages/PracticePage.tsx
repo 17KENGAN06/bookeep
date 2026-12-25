@@ -550,13 +550,13 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
     setBusy(true);
     try {
       const result = await request(before, message);
-      phrases.autoSave(
-        (result.correction?.phrases ?? []).slice(0, 2).map((item) => ({
-          term: item.phrase,
-          definition: item.meaning,
-          context: result.correction?.natural,
-        })),
-      );
+      const fix = result.correction;
+      phrases.autoSave([
+        // Words they had to write in their own language: exactly what they need to learn.
+        ...(fix?.words ?? []).map((item) => ({ term: item.word, definition: item.native, context: fix?.natural })),
+        ...(fix?.structure ? [{ term: fix.structure.pattern, definition: fix.structure.meaning, context: fix.structure.example }] : []),
+        ...(fix?.phrases ?? []).slice(0, 2).map((item) => ({ term: item.phrase, definition: item.meaning, context: fix?.natural })),
+      ]);
       setSession((current) =>
         current
           ? {
@@ -793,6 +793,7 @@ function ChatView({ session, setSession, ui }: { session: Session; setSession: D
         <p className={cn('practice-hint', tooLong ? 'text-danger' : 'max-sm:hidden')}>
           {tooLong ? t('practice.chat.tooLong', { max: PRACTICE_MAX_MESSAGE }) : t('practice.chat.hint')}
         </p>
+        {userCount < 3 && !tooLong ? <p className="practice-hint !mt-0.5">{t('practice.chat.nativeTip')}</p> : null}
       </div>
     </Container>
   );

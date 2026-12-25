@@ -1123,14 +1123,17 @@
       "thinking": "Kirjoittaa…",
       "hint": "Enter lähettää · Shift + Enter uusi rivi",
       "tooLong": "Liian pitkä: enintään {{max}} merkkiä viestissä.",
-      "stats": "Viestejä: {{count}} · korjauksia: {{mistakes}}"
+      "stats": "Viestejä: {{count}} · korjauksia: {{mistakes}}",
+      "nativeTip": "Etkö tiedä sanaa? Kirjoita se omalla kielelläsi lauseen sisään, etsin oikean sanan."
     },
     "correction": {
       "perfect": "Ei virheitä, hienoa!",
       "corrected": "Korjattu",
       "natural": "Luontevammin:",
       "better": "Sano se paremmin",
-      "phrases": "Hyödyllisiä fraaseja"
+      "phrases": "Hyödyllisiä fraaseja",
+      "words": "Tarvitsemasi sanat",
+      "structure": "Uusi rakenne"
     },
     "errors": {
       "auth_required": "Kirjaudu sisään uudelleen.",

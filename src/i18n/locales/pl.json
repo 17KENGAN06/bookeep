@@ -1173,14 +1173,17 @@
       "thinking": "Pisze…",
       "hint": "Enter — wyślij · Shift + Enter — nowa linia",
       "tooLong": "Za długo: do {{max}} znaków w wiadomości.",
-      "stats": "Wiadomości: {{count}} · poprawek: {{mistakes}}"
+      "stats": "Wiadomości: {{count}} · poprawek: {{mistakes}}",
+      "nativeTip": "Nie znasz słowa? Napisz je po polsku w zdaniu, dobiorę właściwe słowo."
     },
     "correction": {
       "perfect": "Bez błędów, świetnie!",
       "corrected": "Poprawione",
       "natural": "Naturalniej:",
       "better": "Powiedz to lepiej",
-      "phrases": "Przydatne zwroty"
+      "phrases": "Przydatne zwroty",
+      "words": "Potrzebne słowa",
+      "structure": "Nowa konstrukcja"
     },
     "errors": {
       "auth_required": "Zaloguj się ponownie.",
