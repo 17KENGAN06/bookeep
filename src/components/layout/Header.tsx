@@ -31,14 +31,14 @@ const desktopNav: readonly (NavItem | NavGroup)[] = [
   articles,
   { key: 'nav.groups.study', items: [library, vocabulary, coach] },
   subscribe,
-  { key: 'nav.groups.about', items: [about, contact] },
+  { key: 'nav.groups.more', items: [about, contact] },
 ];
 
 /** Burger menu: the same pages in three labelled sections. */
 const mobileNav: readonly NavGroup[] = [
   { key: 'nav.groups.read', items: [home, books, articles] },
   { key: 'nav.groups.study', items: [library, vocabulary, coach] },
-  { key: 'nav.groups.about', items: [subscribe, about, contact] },
+  { key: 'nav.groups.more', items: [subscribe, about, contact] },
 ];
 
 function isGroup(entry: NavItem | NavGroup): entry is NavGroup {
