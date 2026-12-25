@@ -27,7 +27,8 @@
     "goals": "Reading goals",
     "login": "Sign in",
     "subscribe": "Subscription",
-    "vocabulary": "Vocabulary"
+    "vocabulary": "Vocabulary",
+    "practice": "AI coach"
   },
   "home": {
     "eyebrow": "Adaptations · English · Finnish",
@@ -1117,5 +1118,343 @@
     "thrillers": "Sci-fi & thrillers",
     "philosophy": "Philosophy & big ideas",
     "biography": "Real lives"
+  },
+  "practice": {
+    "title": "Writing practice",
+    "eyebrow": "Chat with corrections",
+    "lead": "Chat in English or Finnish with an AI partner. Every message you send comes back corrected, with a short reason and a more natural way to say it.",
+    "levels": {
+      "A1": "Beginner",
+      "A2": "Elementary",
+      "B1": "Intermediate"
+    },
+    "setup": {
+      "language": "Language",
+      "level": "Your level",
+      "topic": "Topic",
+      "free": "Free chat",
+      "freeHint": "Talk about anything",
+      "book": "Talk about a book",
+      "bookHint": "Discuss the story and characters of a book from the catalogue.",
+      "noBooks": "No books in this language yet.",
+      "start": "Start the chat",
+      "how": "The partner writes first. Reply in your own words, mistakes are welcome.",
+      "target": "Suggestions at",
+      "targetSame": "Same level: your words, just correct and natural.",
+      "targetUp": "Higher level: richer words and phrases to grow into."
+    },
+    "topics": {
+      "daily": "Everyday life",
+      "travel": "Travel",
+      "food": "Food & cooking",
+      "work": "Work & studies",
+      "hobbies": "Hobbies",
+      "films": "Films & series",
+      "shopping": "Shopping",
+      "health": "Health & mood",
+      "city": "My city",
+      "interview": "Job interview",
+      "psychology": "Psychology",
+      "ideas": "Big questions",
+      "advice": "Talk through a problem",
+      "stories": "Life stories",
+      "debate": "Friendly debate",
+      "goals": "Goals and dreams",
+      "whatif": "What if…",
+      "curveball": "Curveball questions"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Send",
+      "newChat": "New chat",
+      "confirmNew": "Start over? This chat will be cleared.",
+      "cancel": "Cancel",
+      "thinking": "Writing…",
+      "hint": "Enter to send · Shift + Enter for a new line",
+      "tooLong": "Too long: up to {{max}} characters per message.",
+      "stats": "Messages: {{count}} · fixes: {{mistakes}}",
+      "mic": "Dictate",
+      "micStop": "Stop dictation",
+      "listening": "Listening… speak, then press stop or send",
+      "micErrors": {
+        "denied": "Allow the microphone in the browser to dictate.",
+        "no_speech": "Didn't hear anything. Try again.",
+        "failed": "Dictation isn't working in this browser."
+      }
+    },
+    "correction": {
+      "perfect": "No mistakes, well done!",
+      "corrected": "Corrected",
+      "natural": "More natural:",
+      "better": "Say it better",
+      "phrases": "Useful phrases"
+    },
+    "errors": {
+      "auth_required": "Please sign in again.",
+      "subscription_required": "Writing practice comes with the subscription.",
+      "rate_limited": "Too many messages at once. Wait a moment and try again.",
+      "daily_limit": "You've reached today's limit. Come back tomorrow.",
+      "not_configured": "Practice isn't available yet.",
+      "too_long": "The message is too long.",
+      "busy": "The AI didn't answer in time. Please try again.",
+      "failed": "Couldn't send. Check the connection and try again.",
+      "retry": "Try again"
+    },
+    "locked": {
+      "eyebrow": "With subscription",
+      "title": "Writing practice comes with the subscription",
+      "text": "Chat with an AI partner in English or Finnish and get every message corrected, explained and rephrased the way a native speaker would say it.",
+      "perks": {
+        "correct": "A stronger way to say it, one level up, plus short corrections",
+        "topics": "Free chat or one of 10 everyday topics",
+        "books": "Discuss the books you're reading"
+      },
+      "cta": "See the subscription",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
+        "why1": "It's about last weekend, so the past form",
+        "why2": "We go to a place",
+        "phrase1": "catch up with a friend",
+        "meaning1": "meet friends after a long time",
+        "phrase2": "go to see a film",
+        "meaning2": "go to the cinema",
+        "minor": "Small things: full stop at the end"
+      }
+    },
+    "call": {
+      "title": "Voice call",
+      "start": "Call",
+      "talk": "Tap to talk",
+      "pause": "Pause listening",
+      "end": "End call",
+      "spoken": "Said by voice",
+      "note": "Browser voice. Tips appear during the call, and the conversation stays in the chat.",
+      "status": {
+        "speaking": "Speaking… tap to cut in",
+        "listening": "Listening… speak now",
+        "thinking": "Thinking…",
+        "paused": "Paused. Tap the mic to talk",
+        "error": "Something went wrong"
+      },
+      "voice": "Voice",
+      "tips": "Tips",
+      "sayBetter": "Say it better",
+      "sendNow": "Send now",
+      "tipsAt": "Tips: {{level}}",
+      "pauseLabel": "Pause before I answer",
+      "pauses": {
+        "short": "Quick reply",
+        "normal": "Normal pause",
+        "long": "Long pause"
+      },
+      "soundsNatural": "Sounds natural",
+      "youSaid": "You said:",
+      "styleLabel": "Call mode",
+      "styles": {
+        "screen": "Screen",
+        "walk": "Walk"
+      },
+      "walkNote": "Walk mode: no tips on screen. The AI says the better version out loud in its reply.",
+      "pocket": {
+        "button": "Pocket",
+        "title": "Pocket mode",
+        "exit": "Exit (hold)",
+        "idle": "Taps do nothing. Hold the screen if something goes wrong.",
+        "hold": {
+          "retry": "Hold the screen to try again",
+          "talk": "Hold the screen to talk again",
+          "cut": "Hold the screen to cut in",
+          "send": "Hold the screen to send now"
+        },
+        "status": {
+          "speaking": "AI is speaking",
+          "listening": "Listening",
+          "thinking": "Thinking…",
+          "paused": "Paused",
+          "error": "Something went wrong"
+        }
+      },
+      "voiceSource": {
+        "label": "Voice",
+        "ai": "AI voice",
+        "system": "Device voice",
+        "iosHint": "On iPhone the device voice is silent in silent mode: flip the side switch."
+      }
+    },
+    "used": "You used a phrase you're learning: {{phrases}}",
+    "phraseSaved": "“{{phrase}}” added to your vocabulary"
+  },
+  "coach": {
+    "title": "AI coach",
+    "eyebrow": "AI coach",
+    "loading": "Loading your progress…",
+    "vocabSetDescription": "Phrases saved from the AI coach",
+    "save": "To vocabulary",
+    "saved": "In vocabulary",
+    "saveFailed": "Couldn't save",
+    "youSaid": "A better way to say what you wrote",
+    "tabs": {
+      "overview": "Overview",
+      "talk": "Chat & call",
+      "drills": "Drills",
+      "test": "Level test",
+      "reports": "Reviews"
+    },
+    "dialog": {
+      "title": "Practice dialog"
+    },
+    "overview": {
+      "title": "Your progress"
+    },
+    "profile": {
+      "title": "Your profile",
+      "estimate": "AI estimate from your messages",
+      "estimateShort": "AI:",
+      "test": "Last level test",
+      "testShort": "Test:",
+      "strengths": "Doing well",
+      "updated": "Updated {{date}}",
+      "refresh": "Refresh",
+      "soon": "Your profile is being prepared. Open this page again a little later.",
+      "empty": "Chat or talk with the AI: after about 8 messages ({{count}} so far) the coach will describe your strengths and weak spots."
+    },
+    "plan": {
+      "title": "This week",
+      "edit": "Change goals",
+      "done": "Done",
+      "calls": "calls",
+      "drills": "drills",
+      "messages": "messages",
+      "note": "The week runs Monday to Sunday."
+    },
+    "weak": {
+      "title": "Weak spots",
+      "notReady": "Statistics will appear after your first messages.",
+      "count": "{{count}} times · {{share}}% of messages",
+      "drill": "Drill",
+      "dialog": "Dialog",
+      "empty": "No repeated mistakes yet. Keep chatting: the coach notices patterns after a few messages.",
+      "start": "Start a chat"
+    },
+    "trend": {
+      "down": "less often",
+      "up": "more often",
+      "flat": "no change",
+      "new": "new"
+    },
+    "test": {
+      "title": "Level test",
+      "lead": "15 questions from A1 to C1, about 5 minutes. Take it once a month to see your progress.",
+      "last": "Last result: {{level}} ({{date}}). Take it again in a month to see your progress.",
+      "start": "Take the test",
+      "again": "Take again",
+      "drillAccuracy": "Drill accuracy: {{value}}%",
+      "intro": "15 questions, 3 for each level from A1 to C1. Pick the option that fits. If you don't know, skip: guessing makes the result less accurate.",
+      "dontKnow": "I don't know",
+      "result": "Your level",
+      "levelNote": "A short test gives a rough estimate. Your conversations count too.",
+      "toOverview": "To overview",
+      "close": "Close"
+    },
+    "levelNames": {
+      "A1": "Beginner",
+      "A2": "Elementary",
+      "B1": "Intermediate",
+      "B2": "Upper intermediate",
+      "C1": "Advanced"
+    },
+    "drills": {
+      "title": "Drills",
+      "lead": "5–10 minutes on one weak spot: fix the mistake, fill the gap, translate. Or a short dialog where the AI makes you use that grammar.",
+      "yours": "Your weak spots",
+      "all": "Other topics",
+      "pick": "Choose a topic",
+      "exercises": "8 exercises",
+      "dialogShort": "Dialog",
+      "quit": "Stop",
+      "check": "Check",
+      "next": "Next",
+      "right": "Correct!",
+      "wrong": "Not quite. Right answer:",
+      "iWasRight": "My answer is also correct",
+      "great": "Great work! This topic is getting stronger.",
+      "keepGoing": "Good practice. Repeat this drill in a day or two.",
+      "again": "Again",
+      "other": "Other topic",
+      "kind": {
+        "fix": "Fix the mistake",
+        "gap": "Fill the gap",
+        "translate": "Translate"
+      },
+      "placeholder": {
+        "fix": "Correct the sentence",
+        "gap": "Missing word(s)",
+        "translate": "Your translation"
+      }
+    },
+    "types": {
+      "tenses": "Verb tenses",
+      "articles": "Articles",
+      "prepositions": "Prepositions",
+      "word_order": "Word order",
+      "agreement": "He goes / they go",
+      "irregular_verbs": "Irregular verbs",
+      "plurals": "Plurals",
+      "pronouns": "Pronouns",
+      "questions": "Questions and negatives",
+      "vocabulary": "Word choice",
+      "spelling": "Spelling",
+      "cases": "Cases",
+      "verb_forms": "Verb forms",
+      "consonant_gradation": "Consonant gradation",
+      "possessive": "Possessive suffixes",
+      "negation": "Negation"
+    },
+    "typeHints": {
+      "tenses": "went / have gone / was going",
+      "articles": "a, an, the",
+      "prepositions": "in, on, at, to, for",
+      "word_order": "where each word goes",
+      "agreement": "he works, they work",
+      "irregular_verbs": "buy → bought, go → went",
+      "plurals": "one child, two children",
+      "pronouns": "he / him, who / which",
+      "questions": "Do you…? I don't…",
+      "vocabulary": "the natural word for the idea",
+      "spelling": "writing words correctly",
+      "cases": "talo, talon, taloa, talossa",
+      "verb_forms": "minä puhun, hän puhuu",
+      "consonant_gradation": "kukka → kukan, katu → kadun",
+      "possessive": "kirjani, kirjasi",
+      "negation": "en tiedä, ei ole"
+    },
+    "translate": "Translate",
+    "translateHide": "Hide translation",
+    "translateFailed": "Couldn't translate",
+    "report": {
+      "title": "Conversation review",
+      "short": "Review",
+      "make": "Review this conversation",
+      "loading": "Reviewing the conversation…",
+      "didWell": "Went well",
+      "workOn": "Work on",
+      "drill": "Drill: {{topic}} →",
+      "savedLink": "Saved in Reviews →",
+      "notSaved": "This review isn't saved yet: the database update hasn't been run."
+    },
+    "reports": {
+      "title": "Reviews",
+      "lead": "After each call the coach reviews the conversation: what went well and what to work on. Delete the ones you no longer need.",
+      "empty": "No reviews yet. Finish a call (2+ replies) or tap “Review” in the chat.",
+      "start": "Start a conversation",
+      "call": "Voice call",
+      "chat": "Chat",
+      "turns": "replies: {{count}}",
+      "delete": "Delete"
+    }
   }
 }

@@ -3318,6 +3318,918 @@
   }
 }
 
+/* ── Writing practice (chat with corrections) ───────────── */
+.practice-label {
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--app-faint);
+}
+
+.practice-topic {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-align: left;
+  color: var(--app-ink);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.practice-topic:hover {
+  border-color: var(--app-line-strong);
+}
+.practice-topic[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--app-accent) 55%, var(--app-line));
+  background: var(--app-accent-soft);
+}
+
+.practice-book {
+  display: flex;
+  flex: 0 0 auto;
+  width: 9.5rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  transition: border-color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.practice-book:hover {
+  border-color: var(--app-line-strong);
+}
+.practice-book[aria-pressed='true'] {
+  border-color: color-mix(in oklab, var(--app-accent) 55%, var(--app-line));
+  background: var(--app-accent-soft);
+}
+.practice-book-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 0.4375rem;
+  background: var(--app-bg-2);
+}
+
+.practice-shell {
+  display: flex;
+  flex-direction: column;
+  /* Fits under the site header and the coach tabs, so only the messages scroll. */
+  height: calc(100dvh - 4rem - 4.5rem - 2.25rem);
+  min-height: 24rem;
+  overflow: hidden;
+  border: 1px solid var(--app-line);
+  border-radius: var(--radius-sheet);
+  background: var(--panel-fill);
+  box-shadow: var(--card-shadow);
+}
+@media (min-width: 640px) {
+  .practice-shell {
+    height: calc(100dvh - 4.5rem - 5rem - 4rem);
+  }
+}
+
+.practice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--app-line);
+}
+
+.practice-scroll {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.875rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.25rem 1rem;
+}
+@media (min-width: 640px) {
+  .practice-scroll {
+    padding: 1.5rem 1.5rem;
+  }
+}
+
+.practice-sample {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.practice-turn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.practice-bubble {
+  max-width: min(36rem, 88%);
+  padding: 0.6875rem 0.9375rem;
+  border-radius: 1.0625rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.practice-bubble--ai {
+  align-self: flex-start;
+  border-bottom-left-radius: 0.3125rem;
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-line);
+  color: var(--app-ink);
+}
+.practice-bubble--user {
+  align-self: flex-end;
+  border-bottom-right-radius: 0.3125rem;
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+  font-weight: 500;
+}
+
+.practice-feedback {
+  align-self: flex-end;
+  width: min(36rem, 92%);
+  padding: 0.75rem 0.9375rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--app-line);
+  background: var(--app-bg-2);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--app-ink);
+}
+.practice-feedback--ok {
+  border-color: color-mix(in oklab, var(--app-accent) 35%, var(--app-line));
+}
+
+.practice-diff {
+  font-size: 0.9375rem;
+  overflow-wrap: anywhere;
+}
+.practice-diff del {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  color: color-mix(in oklab, var(--app-danger) 85%, var(--app-ink));
+  background: color-mix(in oklab, var(--app-danger) 14%, transparent);
+  border-radius: 0.25rem;
+  padding: 0 0.125rem;
+}
+.practice-diff ins {
+  text-decoration: none;
+  font-weight: 600;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  border-radius: 0.25rem;
+  padding: 0 0.125rem;
+}
+
+.practice-mistake {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
+}
+.practice-mistake-pair {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+.practice-wrong {
+  color: color-mix(in oklab, var(--app-danger) 85%, var(--app-ink));
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+.practice-right {
+  color: var(--app-accent);
+}
+
+.practice-natural {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding-top: 0.625rem;
+  border-top: 1px dashed var(--app-line);
+}
+.practice-natural svg {
+  transform: translateY(0.125rem);
+}
+
+.practice-error {
+  font-size: 0.8125rem;
+  color: var(--app-danger);
+}
+
+.practice-typing {
+  display: inline-flex;
+  gap: 0.3125rem;
+  padding: 0.875rem 1rem;
+}
+.practice-typing span {
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 999px;
+  background: var(--app-muted);
+  animation: practice-dot 1.2s infinite ease-in-out;
+}
+.practice-typing span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+.practice-typing span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+@keyframes practice-dot {
+  0%,
+  80%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-3px);
+  }
+}
+
+.practice-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin: 0 0.75rem;
+  padding: 0.375rem 0.375rem 0.375rem 0.875rem;
+  border-radius: 1.125rem;
+  border: 1px solid var(--app-line-strong);
+  background: var(--app-surface-2);
+  transition: border-color var(--dur) var(--ease);
+}
+.practice-composer:focus-within {
+  border-color: color-mix(in oklab, var(--app-accent) 55%, var(--app-line-strong));
+}
+.practice-input {
+  flex: 1 1 auto;
+  min-height: 2.5rem;
+  max-height: 10rem;
+  padding: 0.5rem 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--app-ink);
+}
+.practice-input::placeholder {
+  color: var(--app-faint);
+}
+.practice-send {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+  transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+.practice-send:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.practice-send:not(:disabled):active {
+  transform: scale(0.94);
+}
+.practice-hint {
+  padding: 0.375rem 1rem 0.75rem;
+  font-size: 0.6875rem;
+  color: var(--app-faint);
+  text-align: center;
+}
+
+.practice-better-text {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  line-height: 1.55;
+  color: var(--app-ink);
+  overflow-wrap: anywhere;
+}
+.practice-phrase {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.5rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--app-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-accent) 22%, transparent);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+.practice-fixes {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px dashed var(--app-line);
+  font-size: 0.8125rem;
+}
+.practice-fixes .practice-diff {
+  font-size: 0.875rem;
+}
+.practice-mic {
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--app-muted);
+  transition: color var(--dur) var(--ease), background-color var(--dur) var(--ease);
+}
+.practice-mic:hover {
+  color: var(--app-ink);
+  background: var(--app-surface);
+}
+.practice-mic:disabled {
+  opacity: 0.35;
+}
+.practice-mic.is-listening {
+  color: var(--app-on-accent);
+  background: var(--app-danger);
+  animation: practice-pulse 1.4s infinite ease-in-out;
+}
+@keyframes practice-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--app-danger) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--app-danger) 0%, transparent);
+  }
+}
+.practice-ai-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.25rem;
+  max-width: min(38.5rem, 94%);
+}
+.practice-ai-row .practice-bubble {
+  max-width: 100%;
+}
+.practice-speak {
+  flex-shrink: 0;
+  opacity: 0.55;
+}
+.practice-ai-row:hover .practice-speak,
+.practice-speak:focus-visible {
+  opacity: 1;
+}
+@media (max-width: 639px) {
+  .practice-topic {
+    gap: 0.5rem;
+    padding: 0.5rem 0.625rem;
+    font-size: 0.8125rem;
+  }
+}
+
+/* Voice call overlay inside the practice chat */
+.practice-shell {
+  position: relative;
+}
+.practice-call {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+  padding: 2rem 1.25rem 1.25rem;
+  text-align: center;
+  background:
+    radial-gradient(60% 45% at 50% 32%, color-mix(in oklab, var(--app-accent) 10%, transparent), transparent 70%),
+    var(--panel-fill, var(--app-bg-2));
+  background-color: var(--app-bg-2);
+  animation: practice-call-in 260ms var(--ease-lux, ease) both;
+}
+@keyframes practice-call-in {
+  from {
+    opacity: 0;
+  }
+}
+.practice-orb {
+  position: relative;
+  display: grid;
+  width: 9.5rem;
+  height: 9.5rem;
+  margin-top: 2.25rem;
+  place-items: center;
+  border-radius: 999px;
+}
+.practice-orb::before,
+.practice-orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--app-accent) 16%, transparent);
+  opacity: 0;
+}
+.practice-orb-core {
+  position: relative;
+  display: grid;
+  width: 6.5rem;
+  height: 6.5rem;
+  place-items: center;
+  border-radius: 999px;
+  color: var(--app-on-accent);
+  background: var(--app-accent);
+  box-shadow: 0 0 40px color-mix(in oklab, var(--app-accent) 35%, transparent);
+  transition: transform 300ms var(--ease), background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+.practice-orb.is-listening::before {
+  animation: practice-ring 1.6s infinite ease-out;
+}
+.practice-orb.is-listening::after {
+  animation: practice-ring 1.6s 0.8s infinite ease-out;
+}
+.practice-orb.is-speaking .practice-orb-core {
+  animation: practice-breathe 1.1s infinite ease-in-out;
+}
+.practice-orb.is-thinking .practice-orb-core {
+  animation: practice-breathe 2.2s infinite ease-in-out;
+  opacity: 0.75;
+}
+.practice-orb.is-paused .practice-orb-core,
+.practice-orb.is-error .practice-orb-core {
+  color: var(--app-ink);
+  background: var(--app-surface-2);
+  box-shadow: inset 0 0 0 1px var(--app-line-strong);
+}
+@keyframes practice-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.7);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@keyframes practice-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.07);
+  }
+}
+.practice-call-status {
+  margin-top: 1.5rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.practice-call-captions {
+  display: flex;
+  width: 100%;
+  max-width: 32rem;
+  flex-direction: column;
+  gap: 0.625rem;
+  margin-top: 1.25rem;
+}
+.practice-call-partner {
+  font-size: 1rem;
+  line-height: 1.55;
+  color: var(--app-ink);
+}
+.practice-call-you {
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--app-accent);
+}
+.practice-hangup {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.375rem;
+  border-radius: 999px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--app-danger);
+  transition: filter var(--dur) var(--ease);
+}
+.practice-hangup:hover {
+  filter: brightness(1.08);
+}
+@media (prefers-reduced-motion: reduce) {
+  .practice-orb::before,
+  .practice-orb::after,
+  .practice-orb-core {
+    animation: none !important;
+  }
+}
+.practice-voice {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0 0.625rem;
+  min-height: 2rem;
+  border-radius: 999px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+}
+.practice-voice select {
+  min-width: 0;
+  max-width: 15rem;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-muted);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.practice-voice select option {
+  color: var(--app-ink);
+  background: var(--app-surface);
+}
+.practice-orb {
+  margin-top: 1.5rem;
+}
+.practice-tips {
+  display: flex;
+  width: 100%;
+  max-width: 32rem;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-top: 1.25rem;
+}
+.practice-tip {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.875rem;
+  background: var(--app-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-accent) 28%, transparent);
+  animation: practice-call-in 260ms var(--ease-lux, ease) both;
+}
+.practice-tip.is-old {
+  padding: 0.375rem 0.75rem;
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--app-line);
+  opacity: 0.75;
+}
+.practice-tip-text {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--app-ink);
+}
+.practice-tip.is-old .practice-tip-text {
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+@media (max-width: 639px) {
+  .practice-orb {
+    width: 7.5rem;
+    height: 7.5rem;
+  }
+  .practice-orb-core {
+    width: 5.25rem;
+    height: 5.25rem;
+  }
+  .practice-call {
+    padding-top: 1.25rem;
+  }
+}
+.practice-target {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 1.5rem;
+  padding: 0 0.25rem 0 0.4375rem;
+  border-radius: 0.375rem;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--app-accent) 28%, transparent);
+}
+.practice-target select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding: 0 0.25rem 0 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.practice-target select option {
+  color: var(--app-ink);
+  background: var(--app-surface);
+}
+
+/* ── AI coach (/coach) ─────────────────────────────────── */
+.coach-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 0.875rem;
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.coach-tabs::-webkit-scrollbar {
+  display: none;
+}
+.coach-tab {
+  display: inline-flex;
+  flex: 1 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--app-muted);
+  white-space: nowrap;
+  transition: background 0.15s, color 0.15s;
+}
+.coach-tab:hover {
+  color: var(--app-ink);
+}
+.coach-tab.is-active {
+  color: var(--app-on-accent);
+  background: var(--app-accent);
+}
+.coach-grid {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 900px) {
+  .coach-grid {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  }
+}
+.coach-card {
+  padding: 1.25rem;
+}
+@media (min-width: 640px) {
+  .coach-card {
+    padding: 1.5rem 1.75rem;
+  }
+}
+.coach-h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--app-ink);
+}
+.coach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 0.625rem;
+  background: var(--app-surface-2);
+  font-size: 0.8125rem;
+  color: var(--app-ink);
+}
+.coach-ring-track,
+.coach-ring-fill {
+  fill: none;
+  stroke-width: 7;
+}
+.coach-ring-track {
+  stroke: var(--app-surface-2);
+}
+.coach-ring-fill {
+  stroke: var(--app-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.6s ease;
+}
+.coach-ring {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.coach-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  font-size: 0.75rem;
+  color: var(--app-muted);
+}
+.coach-trend--good {
+  color: var(--app-accent);
+}
+.coach-trend--bad {
+  color: var(--app-danger);
+}
+.coach-spot {
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--app-line);
+}
+.coach-spot:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.coach-rank {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 999px;
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.coach-bar,
+.coach-progress {
+  height: 0.375rem;
+  border-radius: 999px;
+  background: var(--app-surface-2);
+  overflow: hidden;
+}
+.coach-bar > span,
+.coach-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--app-accent);
+  transition: width 0.4s ease;
+}
+.coach-types {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+}
+.coach-type {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: var(--panel-fill);
+  border: 1px solid var(--app-line);
+}
+.coach-type--weak {
+  border-color: color-mix(in oklab, var(--app-accent) 45%, transparent);
+  background: var(--app-accent-soft);
+}
+.coach-prompt {
+  font-size: 1.1875rem;
+  line-height: 1.5;
+  font-weight: 600;
+  color: var(--app-ink);
+}
+.coach-input {
+  display: block;
+  width: 100%;
+  min-height: 4.5rem;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  color: var(--app-ink);
+  font-size: 1rem;
+  resize: vertical;
+}
+.coach-input:focus {
+  outline: none;
+  border-color: var(--app-accent);
+}
+.coach-verdict {
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.875rem;
+}
+.coach-verdict--ok {
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+}
+.coach-verdict--no {
+  color: var(--app-danger);
+  background: color-mix(in oklab, var(--app-danger) 12%, transparent);
+}
+.coach-option {
+  min-height: 3rem;
+  padding: 0.625rem 0.875rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+  color: var(--app-ink);
+  font-weight: 600;
+  text-align: left;
+  transition: border-color 0.15s, background 0.15s;
+}
+.coach-option:hover {
+  border-color: var(--app-accent);
+}
+.coach-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 1.75rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--app-muted);
+  background: color-mix(in oklab, var(--app-ink) 6%, transparent);
+  transition: color 0.15s, background 0.15s;
+}
+.coach-save:hover {
+  color: var(--app-ink);
+}
+.coach-save--done {
+  color: var(--app-accent);
+  background: var(--app-accent-soft);
+}
+.coach-save--error {
+  color: var(--app-danger);
+}
+.practice-phrase .coach-save {
+  min-height: 1.375rem;
+  padding: 0 0.3rem;
+  align-self: center;
+}
+@media (max-width: 639px) {
+  .coach-tab {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-height: 3.25rem;
+    padding: 0.375rem 0.25rem;
+    font-size: 0.6875rem;
+    line-height: 1.15;
+    white-space: normal;
+    text-align: center;
+  }
+}
+.practice-line-tools {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+.practice-translation {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid color-mix(in oklab, var(--app-ink) 12%, transparent);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--app-muted);
+}
+.coach-next {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  padding: 0.75rem 0.875rem;
+  border-radius: 0.875rem;
+  background: var(--app-accent-soft);
+  color: var(--app-ink);
+  font-size: 0.9375rem;
+}
+.coach-sheet {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  background: var(--app-bg, #171322);
+  border-radius: inherit;
+}
+.coach-sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+@media (min-width: 640px) {
+  .coach-sheet-body {
+    padding: 1.5rem 1.75rem;
+  }
+}
 .btn-danger {
   color: #fff;
   background: var(--app-danger);
@@ -3325,7 +4237,124 @@
 .btn-danger:hover {
   filter: brightness(1.08);
 }
-
+/* The call's tips list: every turn's card, newest on top, older ones scroll. */
+/* One scroll area in the call: the tips list takes the free height, everything else stays put. */
+.practice-call {
+  overflow: hidden;
+}
+.practice-call > * {
+  flex-shrink: 0;
+}
+.practice-call > .practice-tips {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.125rem;
+  -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.25rem), transparent);
+  mask-image: linear-gradient(180deg, #000 calc(100% - 1.25rem), transparent);
+}
+.practice-call > .practice-tips + * {
+  margin-top: 0.75rem;
+}
+.practice-tip.is-fine:not(.is-old) {
+  background: transparent;
+}
+/* The call takes the whole screen, so nothing behind it scrolls. */
+.practice-call {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  height: 100dvh;
+  border-radius: 0;
+  padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  background-color: var(--app-bg);
+}
+@media (min-width: 640px) {
+  .practice-call {
+    padding-top: 2rem;
+    padding-bottom: 1.5rem;
+  }
+}
+@media (max-height: 760px) {
+  .practice-call .practice-orb-core {
+    width: 5rem;
+    height: 5rem;
+  }
+  .practice-call .practice-call-status {
+    margin-top: 0.875rem;
+  }
+}
+@media (max-width: 639px) {
+  .practice-call .practice-tip-text {
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  .practice-call-partner {
+    font-size: 1.0625rem;
+  }
+}
+@media (max-height: 760px) {
+  .practice-call .practice-orb {
+    width: 7rem;
+    height: 7rem;
+    margin-top: 1.25rem;
+  }
+}
+.practice-call-translation {
+  margin-top: -0.25rem;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--app-muted);
+}
+.practice-call-style {
+  display: inline-flex;
+  margin-top: 0.75rem;
+  padding: 0.1875rem;
+  gap: 0.1875rem;
+  border-radius: 999px;
+  border: 1px solid var(--app-line);
+  background: var(--app-surface-2);
+}
+.practice-call-style-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2rem;
+  padding: 0 0.875rem;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--app-muted);
+  transition: background-color 0.15s, color 0.15s;
+}
+.practice-call-style-btn.is-active {
+  background: var(--app-accent);
+  color: var(--app-on-accent);
+}
+.practice-call-walk-note {
+  max-width: 22rem;
+  margin: 1.25rem auto 0;
+  padding: 0.75rem 1rem;
+  border-radius: 1rem;
+  border: 1px dashed var(--app-line-strong);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--app-muted);
+}
+.practice-pocket-btn {
+  display: inline-flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 1.125rem;
+  border-radius: 999px;
+  border: 1px solid var(--app-line-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--app-ink);
+}
 /* Pocket screen: black (cheap on OLED), taps do nothing, only long presses count. */
 
 
@@ -3723,4 +4752,117 @@
   color: var(--app-ink);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+.practice-pocket {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  background: #000;
+  color: rgb(255 255 255 / 0.55);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.practice-pocket-status {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.practice-pocket.needs-hand .practice-pocket-status {
+  color: var(--app-accent);
+}
+.practice-pocket-ring {
+  position: relative;
+  width: 9rem;
+  height: 9rem;
+  border-radius: 999px;
+  border: 2px solid rgb(255 255 255 / 0.12);
+}
+.practice-pocket-ring span {
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: conic-gradient(var(--app-accent) var(--p, 0%), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px));
+}
+.practice-pocket.needs-hand .practice-pocket-ring {
+  border-color: color-mix(in oklab, var(--app-accent) 45%, transparent);
+  animation: practice-pocket-pulse 1.6s ease-in-out infinite;
+}
+@property --p {
+  syntax: '<percentage>';
+  inherits: false;
+  initial-value: 0%;
+}
+.practice-pocket.is-holding .practice-pocket-ring span,
+.practice-pocket-exit.is-holding::after {
+  animation: practice-pocket-fill var(--hold) linear forwards;
+}
+@keyframes practice-pocket-fill {
+  to {
+    --p: 100%;
+  }
+}
+@keyframes practice-pocket-pulse {
+  50% {
+    transform: scale(1.05);
+  }
+}
+.practice-pocket-hint {
+  max-width: 18rem;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-align: center;
+}
+.practice-pocket-exit {
+  position: absolute;
+  top: max(1rem, env(safe-area-inset-top));
+  right: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 2.5rem;
+  padding: 0 0.875rem;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  font-size: 0.8125rem;
+  color: rgb(255 255 255 / 0.7);
+  isolation: isolate;
+}
+.practice-pocket-exit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--app-accent) 35%, transparent) var(--p, 0%), transparent 0);
+}
+.practice-used {
+  display: inline-flex;
+  align-self: flex-end;
+  align-items: center;
+  gap: 0.375rem;
+  max-width: 100%;
+  margin-top: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--app-success) 16%, transparent);
+  color: var(--app-success);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.practice-tip-phrase {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-top: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--app-accent);
 }

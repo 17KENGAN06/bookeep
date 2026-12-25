@@ -27,7 +27,8 @@
     "goals": "Leseziele",
     "login": "Anmelden",
     "subscribe": "Abo",
-    "vocabulary": "Vokabeln"
+    "vocabulary": "Vokabeln",
+    "practice": "KI-Coach"
   },
   "home": {
     "eyebrow": "Vereinfacht · Englisch · Finnisch",
@@ -1067,5 +1068,343 @@
     "thrillers": "Sci-Fi & Thriller",
     "philosophy": "Philosophie & große Ideen",
     "biography": "Wahre Lebensgeschichten"
+  },
+  "practice": {
+    "title": "Schreibtraining",
+    "eyebrow": "Chat mit Korrekturen",
+    "lead": "Chatte auf Englisch oder Finnisch mit einem KI-Partner. Jede Nachricht kommt korrigiert zurück, mit kurzer Begründung und einer natürlicheren Formulierung.",
+    "levels": {
+      "A1": "Anfänger",
+      "A2": "Grundstufe",
+      "B1": "Mittelstufe"
+    },
+    "setup": {
+      "language": "Sprache",
+      "level": "Dein Niveau",
+      "topic": "Thema",
+      "free": "Freier Chat",
+      "freeHint": "Über alles reden",
+      "book": "Über ein Buch sprechen",
+      "bookHint": "Sprich über Handlung und Figuren eines Buchs aus dem Katalog.",
+      "noBooks": "In dieser Sprache gibt es noch keine Bücher.",
+      "start": "Chat starten",
+      "how": "Der Partner schreibt zuerst. Antworte mit eigenen Worten, Fehler sind willkommen.",
+      "target": "Vorschläge auf Niveau",
+      "targetSame": "Gleiches Niveau: deine Wörter, nur korrekt und natürlich.",
+      "targetUp": "Höheres Niveau: reichere Wörter und Wendungen zum Hineinwachsen."
+    },
+    "topics": {
+      "daily": "Alltag",
+      "travel": "Reisen",
+      "food": "Essen & Kochen",
+      "work": "Arbeit & Studium",
+      "hobbies": "Hobbys",
+      "films": "Filme & Serien",
+      "shopping": "Einkaufen",
+      "health": "Gesundheit & Stimmung",
+      "city": "Meine Stadt",
+      "interview": "Vorstellungsgespräch",
+      "psychology": "Psychologie",
+      "ideas": "Große Fragen",
+      "advice": "Über ein Problem reden",
+      "stories": "Geschichten aus dem Leben",
+      "debate": "Freundliche Debatte",
+      "goals": "Ziele und Träume",
+      "whatif": "Was wäre, wenn…",
+      "curveball": "Überraschende Fragen"
+    },
+    "chat": {
+      "placeholderEn": "Write in English…",
+      "placeholderFi": "Kirjoita suomeksi…",
+      "send": "Senden",
+      "newChat": "Neuer Chat",
+      "confirmNew": "Neu beginnen? Dieser Chat wird gelöscht.",
+      "cancel": "Abbrechen",
+      "thinking": "Schreibt…",
+      "hint": "Enter zum Senden · Umschalt + Enter für neue Zeile",
+      "tooLong": "Zu lang: höchstens {{max}} Zeichen pro Nachricht.",
+      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}",
+      "mic": "Diktieren",
+      "micStop": "Diktat beenden",
+      "listening": "Ich höre zu… sprich, dann Stopp drücken oder senden",
+      "micErrors": {
+        "denied": "Erlaube das Mikrofon im Browser, um zu diktieren.",
+        "no_speech": "Nichts gehört. Versuch es noch einmal.",
+        "failed": "Diktieren funktioniert in diesem Browser nicht."
+      }
+    },
+    "correction": {
+      "perfect": "Keine Fehler, super!",
+      "corrected": "Korrigiert",
+      "natural": "Natürlicher:",
+      "better": "Besser gesagt",
+      "phrases": "Nützliche Wendungen"
+    },
+    "errors": {
+      "auth_required": "Bitte melde dich erneut an.",
+      "subscription_required": "Das Schreibtraining gehört zum Abo.",
+      "rate_limited": "Zu viele Nachrichten auf einmal. Warte kurz und versuche es erneut.",
+      "daily_limit": "Das Tageslimit ist erreicht. Komm morgen wieder.",
+      "not_configured": "Das Training ist noch nicht verfügbar.",
+      "too_long": "Die Nachricht ist zu lang.",
+      "busy": "Die KI hat nicht rechtzeitig geantwortet. Versuch es noch einmal.",
+      "failed": "Senden fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+      "retry": "Erneut versuchen"
+    },
+    "locked": {
+      "eyebrow": "Mit Abo",
+      "title": "Das Schreibtraining gehört zum Abo",
+      "text": "Chatte mit einem KI-Partner auf Englisch oder Finnisch: Jede Nachricht wird korrigiert, erklärt und so umformuliert, wie Muttersprachler es sagen würden.",
+      "perks": {
+        "correct": "Eine stärkere Formulierung eine Stufe höher und kurze Korrekturen",
+        "topics": "Freier Chat oder eins von 10 Alltagsthemen",
+        "books": "Gespräche über die Bücher, die du liest"
+      },
+      "cta": "Zum Abo",
+      "sample": {
+        "ai": "Hi! What did you do last weekend?",
+        "user": "Last weekend I go in the cinema with my friend",
+        "corrected": "Last weekend I went to the cinema with my friend.",
+        "natural": "Last weekend I caught up with an old friend and we went to see a film.",
+        "why1": "Es geht um letztes Wochenende, also Vergangenheit",
+        "why2": "Zu einem Ort geht man „to“",
+        "phrase1": "catch up with a friend",
+        "meaning1": "Freunde nach langer Zeit treffen",
+        "phrase2": "go to see a film",
+        "meaning2": "ins Kino gehen",
+        "minor": "Kleinigkeiten: Punkt am Ende"
+      }
+    },
+    "call": {
+      "title": "Sprachanruf",
+      "start": "Anrufen",
+      "talk": "Tippen zum Sprechen",
+      "pause": "Pause",
+      "end": "Auflegen",
+      "spoken": "Gesprochen",
+      "note": "Browserstimme. Tipps erscheinen während des Anrufs, das Gespräch bleibt im Chat.",
+      "status": {
+        "speaking": "Spricht… tippen zum Unterbrechen",
+        "listening": "Ich höre zu… sprich jetzt",
+        "thinking": "Denkt nach…",
+        "paused": "Pause. Tippe auf das Mikrofon zum Sprechen",
+        "error": "Etwas ist schiefgelaufen"
+      },
+      "voice": "Stimme",
+      "tips": "Tipps",
+      "sayBetter": "Besser gesagt",
+      "sendNow": "Jetzt senden",
+      "tipsAt": "Tipps: {{level}}",
+      "pauseLabel": "Pause vor der Antwort",
+      "pauses": {
+        "short": "Schnelle Antwort",
+        "normal": "Normale Pause",
+        "long": "Lange Pause"
+      },
+      "soundsNatural": "Klingt natürlich",
+      "youSaid": "Du hast gesagt:",
+      "styleLabel": "Anrufmodus",
+      "styles": {
+        "screen": "Bildschirm",
+        "walk": "Spaziergang"
+      },
+      "walkNote": "Spaziergang: keine Tipps auf dem Bildschirm. Die KI sagt die bessere Version laut in ihrer Antwort.",
+      "pocket": {
+        "button": "Tasche",
+        "title": "Taschenmodus",
+        "exit": "Beenden (halten)",
+        "idle": "Tippen bewirkt nichts. Halte den Bildschirm gedrückt, wenn etwas schiefgeht.",
+        "hold": {
+          "retry": "Bildschirm halten, um es erneut zu versuchen",
+          "talk": "Bildschirm halten, um wieder zu sprechen",
+          "cut": "Bildschirm halten, um zu unterbrechen",
+          "send": "Bildschirm halten, um jetzt zu senden"
+        },
+        "status": {
+          "speaking": "KI spricht",
+          "listening": "Ich höre zu",
+          "thinking": "Ich denke…",
+          "paused": "Pause",
+          "error": "Etwas ist schiefgelaufen"
+        }
+      },
+      "voiceSource": {
+        "label": "Stimme",
+        "ai": "KI-Stimme",
+        "system": "Gerätestimme",
+        "iosHint": "Auf dem iPhone ist die Gerätestimme im Stumm-Modus nicht zu hören: Seitenschalter umlegen."
+      }
+    },
+    "used": "Du hast eine Lernphrase benutzt: {{phrases}}",
+    "phraseSaved": "„{{phrase}}“ zum Wortschatz hinzugefügt"
+  },
+  "coach": {
+    "title": "KI-Coach",
+    "eyebrow": "KI-Coach",
+    "loading": "Dein Fortschritt wird geladen…",
+    "vocabSetDescription": "Aus dem KI-Coach gespeicherte Ausdrücke",
+    "save": "Ins Vokabular",
+    "saved": "Im Vokabular",
+    "saveFailed": "Speichern fehlgeschlagen",
+    "youSaid": "So sagst du besser, was du geschrieben hast",
+    "tabs": {
+      "overview": "Überblick",
+      "talk": "Chat & Anruf",
+      "drills": "Übungen",
+      "test": "Einstufungstest",
+      "reports": "Auswertungen"
+    },
+    "dialog": {
+      "title": "Übungsdialog"
+    },
+    "overview": {
+      "title": "Dein Fortschritt"
+    },
+    "profile": {
+      "title": "Dein Profil",
+      "estimate": "KI-Einschätzung aus deinen Nachrichten",
+      "estimateShort": "AI:",
+      "test": "Letzter Einstufungstest",
+      "testShort": "Test:",
+      "strengths": "Läuft gut",
+      "updated": "Aktualisiert {{date}}",
+      "refresh": "Aktualisieren",
+      "soon": "Dein Profil wird erstellt. Schau etwas später wieder vorbei.",
+      "empty": "Chatte oder sprich mit der KI: nach etwa 8 Nachrichten (bisher {{count}}) beschreibt der Coach deine Stärken und Schwächen."
+    },
+    "plan": {
+      "title": "Diese Woche",
+      "edit": "Ziele ändern",
+      "done": "Fertig",
+      "calls": "Anrufe",
+      "drills": "Übungen",
+      "messages": "Nachrichten",
+      "note": "Die Woche läuft von Montag bis Sonntag."
+    },
+    "weak": {
+      "title": "Schwachstellen",
+      "notReady": "Statistiken erscheinen nach deinen ersten Nachrichten.",
+      "count": "{{count}}-mal · {{share}} % der Nachrichten",
+      "drill": "Üben",
+      "dialog": "Dialog",
+      "empty": "Noch keine wiederkehrenden Fehler. Chatte weiter: Der Coach erkennt Muster nach ein paar Nachrichten.",
+      "start": "Chat starten"
+    },
+    "trend": {
+      "down": "seltener",
+      "up": "häufiger",
+      "flat": "unverändert",
+      "new": "neu"
+    },
+    "test": {
+      "title": "Einstufungstest",
+      "lead": "15 Fragen von A1 bis C1, etwa 5 Minuten. Einmal im Monat, um deinen Fortschritt zu sehen.",
+      "last": "Letztes Ergebnis: {{level}} ({{date}}). Wiederhole ihn in einem Monat.",
+      "start": "Test starten",
+      "again": "Erneut machen",
+      "drillAccuracy": "Trefferquote in Übungen: {{value}} %",
+      "intro": "15 Fragen, je 3 pro Niveau von A1 bis C1. Wähle die passende Antwort. Wenn du es nicht weißt, überspringe: Raten macht das Ergebnis ungenauer.",
+      "dontKnow": "Weiß ich nicht",
+      "result": "Dein Niveau",
+      "levelNote": "Ein kurzer Test gibt eine grobe Einschätzung. Deine Gespräche zählen auch.",
+      "toOverview": "Zum Überblick",
+      "close": "Schließen"
+    },
+    "levelNames": {
+      "A1": "Anfänger",
+      "A2": "Grundstufe",
+      "B1": "Mittelstufe",
+      "B2": "Obere Mittelstufe",
+      "C1": "Fortgeschritten"
+    },
+    "drills": {
+      "title": "Übungen",
+      "lead": "5–10 Minuten für eine Schwachstelle: Fehler korrigieren, Lücke füllen, übersetzen. Oder ein kurzer Dialog, in dem die KI dich diese Grammatik benutzen lässt.",
+      "yours": "Deine Schwachstellen",
+      "all": "Weitere Themen",
+      "pick": "Thema wählen",
+      "exercises": "8 Aufgaben",
+      "dialogShort": "Dialog",
+      "quit": "Beenden",
+      "check": "Prüfen",
+      "next": "Weiter",
+      "right": "Richtig!",
+      "wrong": "Nicht ganz. Richtige Antwort:",
+      "iWasRight": "Meine Antwort ist auch richtig",
+      "great": "Super! Dieses Thema wird stärker.",
+      "keepGoing": "Gute Übung. Wiederhole sie in ein, zwei Tagen.",
+      "again": "Nochmal",
+      "other": "Anderes Thema",
+      "kind": {
+        "fix": "Fehler korrigieren",
+        "gap": "Lücke füllen",
+        "translate": "Übersetzen"
+      },
+      "placeholder": {
+        "fix": "Korrigiere den Satz",
+        "gap": "Fehlende(s) Wort(e)",
+        "translate": "Deine Übersetzung"
+      }
+    },
+    "types": {
+      "tenses": "Zeitformen",
+      "articles": "Artikel",
+      "prepositions": "Präpositionen",
+      "word_order": "Wortstellung",
+      "agreement": "He goes / they go",
+      "irregular_verbs": "Unregelmäßige Verben",
+      "plurals": "Plural",
+      "pronouns": "Pronomen",
+      "questions": "Fragen und Verneinung",
+      "vocabulary": "Wortwahl",
+      "spelling": "Rechtschreibung",
+      "cases": "Fälle",
+      "verb_forms": "Verbformen",
+      "consonant_gradation": "Stufenwechsel",
+      "possessive": "Possessivsuffixe",
+      "negation": "Verneinung"
+    },
+    "typeHints": {
+      "tenses": "went / have gone / was going",
+      "articles": "a, an, the",
+      "prepositions": "in, on, at, to, for",
+      "word_order": "wo jedes Wort steht",
+      "agreement": "he works, they work",
+      "irregular_verbs": "buy → bought, go → went",
+      "plurals": "one child, two children",
+      "pronouns": "he / him, who / which",
+      "questions": "Do you…? I don't…",
+      "vocabulary": "das natürliche Wort für die Idee",
+      "spelling": "Wörter richtig schreiben",
+      "cases": "talo, talon, taloa, talossa",
+      "verb_forms": "minä puhun, hän puhuu",
+      "consonant_gradation": "kukka → kukan, katu → kadun",
+      "possessive": "kirjani, kirjasi",
+      "negation": "en tiedä, ei ole"
+    },
+    "translate": "Übersetzen",
+    "translateHide": "Übersetzung ausblenden",
+    "translateFailed": "Übersetzung fehlgeschlagen",
+    "report": {
+      "title": "Gesprächsauswertung",
+      "short": "Auswertung",
+      "make": "Dieses Gespräch auswerten",
+      "loading": "Gespräch wird ausgewertet…",
+      "didWell": "Gut gelungen",
+      "workOn": "Daran arbeiten",
+      "drill": "Übung: {{topic}} →",
+      "savedLink": "In „Auswertungen“ gespeichert →",
+      "notSaved": "Diese Auswertung ist noch nicht gespeichert: Das Datenbank-Update wurde nicht ausgeführt."
+    },
+    "reports": {
+      "title": "Auswertungen",
+      "lead": "Nach jedem Anruf wertet der Coach das Gespräch aus: was gut lief und woran du arbeiten kannst. Nicht mehr benötigte kannst du löschen.",
+      "empty": "Noch keine Auswertungen. Beende einen Anruf (ab 2 Antworten) oder tippe im Chat auf „Auswertung“.",
+      "start": "Gespräch starten",
+      "call": "Anruf",
+      "chat": "Chat",
+      "turns": "Antworten: {{count}}",
+      "delete": "Löschen"
+    }
   }
 }
