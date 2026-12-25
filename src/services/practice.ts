@@ -41,6 +41,10 @@ export type PracticeCorrection = {
   natural: string;
   /** Useful expressions one level up (missing in chats saved before they existed). */
   phrases?: PracticePhrase[];
+  /** One new sentence structure, shown on the learner's own idea. */
+  structure?: { pattern: string; example: string; meaning: string };
+  /** Words written in the learner's own language, with the word to use instead. */
+  words?: { native: string; word: string; note: string }[];
   mistakes: PracticeMistake[];
   /** Capitals, full stops and similar small things, in one line. */
   minor?: string;

@@ -1180,14 +1180,17 @@
       "thinking": "Escribiendo…",
       "hint": "Intro para enviar · Mayús + Intro para nueva línea",
       "tooLong": "Demasiado largo: hasta {{max}} caracteres por mensaje.",
-      "stats": "Mensajes: {{count}} · correcciones: {{mistakes}}"
+      "stats": "Mensajes: {{count}} · correcciones: {{mistakes}}",
+      "nativeTip": "¿No sabes una palabra? Escríbela en español dentro de la frase y buscaré la palabra adecuada."
     },
     "correction": {
       "perfect": "¡Sin errores, muy bien!",
       "corrected": "Corregido",
       "natural": "Más natural:",
       "better": "Dilo mejor",
-      "phrases": "Expresiones útiles"
+      "phrases": "Expresiones útiles",
+      "words": "Palabras que necesitabas",
+      "structure": "Nueva estructura"
     },
     "errors": {
       "auth_required": "Vuelve a iniciar sesión.",

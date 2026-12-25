@@ -1179,14 +1179,17 @@
       "thinking": "Schreibt…",
       "hint": "Enter zum Senden · Umschalt + Enter für neue Zeile",
       "tooLong": "Zu lang: höchstens {{max}} Zeichen pro Nachricht.",
-      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}"
+      "stats": "Nachrichten: {{count}} · Korrekturen: {{mistakes}}",
+      "nativeTip": "Ein Wort fehlt dir? Schreib es auf Deutsch in den Satz, ich finde das passende Wort."
     },
     "correction": {
       "perfect": "Keine Fehler, super!",
       "corrected": "Korrigiert",
       "natural": "Natürlicher:",
       "better": "Besser gesagt",
-      "phrases": "Nützliche Wendungen"
+      "phrases": "Nützliche Wendungen",
+      "words": "Gesuchte Wörter",
+      "structure": "Neue Struktur"
     },
     "errors": {
       "auth_required": "Bitte melde dich erneut an.",

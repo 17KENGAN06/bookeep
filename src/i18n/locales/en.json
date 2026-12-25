@@ -1229,14 +1229,17 @@
       "thinking": "Writing…",
       "hint": "Enter to send · Shift + Enter for a new line",
       "tooLong": "Too long: up to {{max}} characters per message.",
-      "stats": "Messages: {{count}} · fixes: {{mistakes}}"
+      "stats": "Messages: {{count}} · fixes: {{mistakes}}",
+      "nativeTip": "Don't know a word? Write it in your language right in the sentence, I'll find the right word."
     },
     "correction": {
       "perfect": "No mistakes, well done!",
       "corrected": "Corrected",
       "natural": "More natural:",
       "better": "Say it better",
-      "phrases": "Useful phrases"
+      "phrases": "Useful phrases",
+      "words": "Words you needed",
+      "structure": "New structure"
     },
     "errors": {
       "auth_required": "Please sign in again.",

@@ -1180,14 +1180,17 @@
       "thinking": "Écrit…",
       "hint": "Entrée pour envoyer · Maj + Entrée pour une nouvelle ligne",
       "tooLong": "Trop long : {{max}} caractères maximum par message.",
-      "stats": "Messages : {{count}} · corrections : {{mistakes}}"
+      "stats": "Messages : {{count}} · corrections : {{mistakes}}",
+      "nativeTip": "Un mot te manque ? Écris-le en français dans la phrase, je trouverai le bon mot."
     },
     "correction": {
       "perfect": "Aucune erreur, bravo !",
       "corrected": "Corrigé",
       "natural": "Plus naturel :",
       "better": "Pour mieux le dire",
-      "phrases": "Expressions utiles"
+      "phrases": "Expressions utiles",
+      "words": "Mots qu'il te fallait",
+      "structure": "Nouvelle structure"
     },
     "errors": {
       "auth_required": "Reconnecte-toi, s'il te plaît.",
