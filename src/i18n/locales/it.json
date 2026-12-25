@@ -746,7 +746,8 @@
       "enterHint": "Invio aggiunge la scheda e lascia il modulo aperto.",
       "empty": "Questa lista non ha ancora schede. Aggiungile una alla volta o importa un elenco.",
       "example": "Esempio",
-      "fromBook": "Dal libro"
+      "fromBook": "Dal libro",
+      "removeFromSet": "Togli da questa lista"
     },
     "direction": {
       "label": "Lato della domanda",
@@ -814,8 +815,7 @@
       "again": "Gioca ancora",
       "toRepeat": "Da rivedere",
       "hint": "Aiuto",
-      "moreHint": "Un’altra lettera",
-      "dueInGame": "Parole da ripassare oggi in questo gioco: {{count}}. Le risposte contano."
+      "moreHint": "Un’altra lettera"
     },
     "flash": {
       "flip": "Gira la scheda",
@@ -996,7 +996,8 @@
       "moved_one": "{{count}} scheda spostata in «{{set}}»",
       "moved_other": "{{count}} schede spostate in «{{set}}»",
       "confirmDelete_one": "Elimina {{count}} scheda",
-      "confirmDelete_other": "Elimina {{count}} schede"
+      "confirmDelete_other": "Elimina {{count}} schede",
+      "clear": "Deseleziona"
     },
     "simplify": {
       "action": "Spiega in modo semplice + esempio",
@@ -1060,6 +1061,46 @@
       "groupToday": "Da ripassare oggi",
       "groupTodayNote": "Queste parole ti aspettano oggi",
       "groupStep": "Passo {{n}} · {{days}}"
+    },
+    "tabs": {
+      "words": "Parole",
+      "review": "Ripasso"
+    },
+    "view": {
+      "label": "Come mostrare le parole",
+      "days": "Per data",
+      "sets": "Liste e cartelle"
+    },
+    "days": {
+      "today": "Oggi",
+      "yesterday": "Ieri",
+      "lead": "Ogni parola resta legata al giorno in cui l’hai aggiunta. Scegli parole o un giorno intero e aggiungile a qualsiasi lista: restano anche nel loro giorno.",
+      "study": "Studia",
+      "pickDay": "Scegli giorno",
+      "studyNote": "Le parole di questo giorno in qualsiasi gioco. È allenamento: non cambia il ripasso.",
+      "words_one": "{{count}} parola",
+      "words_other": "{{count}} parole"
+    },
+    "add": {
+      "toSet": "In una lista",
+      "title_one": "Aggiungi {{count}} parola a una lista",
+      "title_other": "Aggiungi {{count}} parole a una lista",
+      "titleOne": "«{{term}}» nelle liste",
+      "hint": "La parola non viene copiata: resta nel suo giorno e nella sua lista, e compare anche qui.",
+      "newPlaceholder": "Nuova lista, es. Cibo",
+      "create": "Crea",
+      "home": "la sua lista",
+      "some": "già {{count}}",
+      "already": "Queste parole sono già in questa lista",
+      "removed": "Tolta da «{{set}}»",
+      "notReady": "L’aggiunta a più liste funzionerà dopo un aggiornamento del database. Riprova più tardi.",
+      "added_one": "{{count}} parola aggiunta a «{{set}}»",
+      "added_other": "{{count}} parole aggiunte a «{{set}}»"
+    },
+    "reviewTab": {
+      "separate": "Il ripasso è separato dai giochi: una parola avanza di un passo (3 → 7 → 30 giorni) solo qui.",
+      "words": "Parole per passo",
+      "gamesFree": "I giochi sono allenamento libero. Non cambiano il ripasso, che è nella scheda «Ripasso»."
     }
   },
   "articles": {

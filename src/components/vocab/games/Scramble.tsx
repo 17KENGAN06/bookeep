@@ -1,4 +1,3 @@
-import { vocabActions } from '@/hooks/useVocab';
 import { useEffect, useMemo, useState } from 'react';
 import { Delete, Lightbulb } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +55,6 @@ export function Scramble({ cards }: GameProps) {
   const finish = (all: Tile[]) => {
     const right = all.map((tile) => tile.ch).join('') === target.join('');
     setState(right ? 'right' : 'wrong');
-    vocabActions.practice(card!.id, right && hints <= 1);
     if (!right || hints > 1) setWrong((list) => (list.some((item) => item.id === card!.id) ? list : [...list, card!]));
     if (right) window.setTimeout(() => setIndex((value) => value + 1), 700);
   };

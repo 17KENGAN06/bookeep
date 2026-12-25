@@ -1,4 +1,3 @@
-import { vocabActions } from '@/hooks/useVocab';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GameProgress, GameResult, Prompt, TypeAnswer, shuffle, sides, type GameProps } from '@/components/vocab/kit';
@@ -51,7 +50,6 @@ export function Write({ cards, direction }: GameProps) {
         placeholder={promptIsTerm ? t('vocab.game.typeTranslation') : t('vocab.game.typeEnglish')}
         autoFocusKey={`${round}-${index}`}
         onDone={(right) => {
-          vocabActions.practice(card.id, right);
           if (!right) setWrong((list) => [...list, card]);
           setIndex((value) => value + 1);
         }}

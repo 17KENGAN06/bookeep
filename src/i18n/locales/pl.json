@@ -754,7 +754,8 @@
       "enterHint": "Enter dodaje fiszkę, formularz zostaje otwarty.",
       "empty": "W tym zestawie nie ma jeszcze fiszek. Dodaj je pojedynczo lub zaimportuj listę.",
       "example": "Przykład",
-      "fromBook": "Z książki"
+      "fromBook": "Z książki",
+      "removeFromSet": "Usuń z tego zestawu"
     },
     "direction": {
       "label": "Strona pytania",
@@ -824,8 +825,7 @@
       "again": "Jeszcze raz",
       "toRepeat": "Warto powtórzyć",
       "hint": "Podpowiedź",
-      "moreHint": "Jeszcze litera",
-      "dueInGame": "Słowa do powtórki dziś w tej grze: {{count}}. Odpowiedzi się liczą."
+      "moreHint": "Jeszcze litera"
     },
     "flash": {
       "flip": "Odwróć fiszkę",
@@ -1044,7 +1044,8 @@
       "confirmDelete_one": "Usuń {{count}} fiszkę",
       "confirmDelete_few": "Usuń {{count}} fiszki",
       "confirmDelete_many": "Usuń {{count}} fiszek",
-      "confirmDelete_other": "Usuń {{count}} fiszki"
+      "confirmDelete_other": "Usuń {{count}} fiszki",
+      "clear": "Odznacz"
     },
     "simplify": {
       "action": "Wyjaśnij prosto + przykład",
@@ -1109,6 +1110,52 @@
       "groupToday": "Powtórz dziś",
       "groupTodayNote": "Te słowa czekają na ciebie dziś",
       "groupStep": "Krok {{n}} · {{days}}"
+    },
+    "tabs": {
+      "words": "Słowa",
+      "review": "Powtórki"
+    },
+    "view": {
+      "label": "Jak pokazać słowa",
+      "days": "Według dat",
+      "sets": "Zestawy i foldery"
+    },
+    "days": {
+      "today": "Dzisiaj",
+      "yesterday": "Wczoraj",
+      "lead": "Każde słowo zostaje przy dniu, w którym je dodałeś. Zaznacz słowa albo cały dzień i dodaj je do dowolnych zestawów: w dniu też zostaną.",
+      "study": "Ucz się",
+      "pickDay": "Zaznacz dzień",
+      "studyNote": "Słowa z tego dnia w dowolnej grze. To trening: nie wpływa na powtórki.",
+      "words_one": "{{count}} słowo",
+      "words_other": "{{count}} słowa",
+      "words_few": "{{count}} słowa",
+      "words_many": "{{count}} słów"
+    },
+    "add": {
+      "toSet": "Do zestawu",
+      "title_one": "Dodaj {{count}} słowo do zestawu",
+      "title_other": "Dodaj {{count}} słowa do zestawu",
+      "title_few": "Dodaj {{count}} słowa do zestawu",
+      "title_many": "Dodaj {{count}} słów do zestawu",
+      "titleOne": "„{{term}}” do zestawów",
+      "hint": "Słowo nie jest kopiowane: zostaje w swoim dniu i swoim zestawie, a pojawia się też tutaj.",
+      "newPlaceholder": "Nowy zestaw, np. Jedzenie",
+      "create": "Utwórz",
+      "home": "jego zestaw",
+      "some": "już {{count}}",
+      "already": "Te słowa są już w tym zestawie",
+      "removed": "Usunięto z „{{set}}”",
+      "notReady": "Dodawanie do kilku zestawów zadziała po aktualizacji bazy. Spróbuj później.",
+      "added_one": "{{count}} słowo dodane do „{{set}}”",
+      "added_other": "{{count}} słowa dodane do „{{set}}”",
+      "added_few": "{{count}} słowa dodane do „{{set}}”",
+      "added_many": "{{count}} słów dodanych do „{{set}}”"
+    },
+    "reviewTab": {
+      "separate": "Powtórki są osobno od gier: słowo przechodzi dalej (3 → 7 → 30 dni) tylko tutaj.",
+      "words": "Słowa według kroków powtórek",
+      "gamesFree": "Gry to swobodny trening. Nie wpływają na powtórki, te są w zakładce „Powtórki”."
     }
   },
   "articles": {

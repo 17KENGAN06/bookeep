@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, BookOpen, Check, CheckSquare, ChevronDown, Gem, Download, Folder, LoaderCircle, Pencil, Plus, Repeat, Search, Sparkles, Square, Star, Trash2, Upload, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, CalendarDays, Check, CheckSquare, ChevronDown, Download, Folder, FolderMinus, FolderPlus, Info, LoaderCircle, Pencil, Plus, Search, Sparkles, Square, Star, Trash2, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -11,10 +11,9 @@ import { ExportDialog, ImportDialog } from '@/components/vocab/ImportExport';
 import { NotReady } from '@/components/vocab/NotReady';
 import { SpeakButton } from '@/components/vocab/kit';
 import { LEVELS, MODES } from '@/components/vocab/modes';
-import { reviewQueue } from '@/components/vocab/games/Review';
-import { StageTrack } from '@/components/vocab/Ladder';
-import { dueTime, isDue, LONG_TERM, stageOf, STEPS } from '@/utils/srs';
-import { useVocab } from '@/hooks/useVocab';
+import { AddToSetDialog } from '@/components/vocab/AddToSetDialog';
+import { cardsInSets, useVocab } from '@/hooks/useVocab';
+import { dayLabel, groupByDay } from '@/utils/vocabDays';
 import type { VocabCard } from '@/types/vocab';
 import { cn } from '@/utils/cn';
 import { explainSelection } from '@/services/explain';
@@ -29,9 +28,10 @@ export function VocabSetPage() {
   const navigate = useNavigate();
   const { notify } = useToast();
   const set = vocab.sets.find((item) => item.id === setId);
-  const cards = useMemo(() => vocab.cards.filter((card) => card.set_id === setId), [vocab.cards, setId]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const cards = useMemo(() => cardsInSets(vocab, [setId]), [vocab.cards, vocab.links, setId]);
   const counts = useMemo(() => countStatuses(cards), [cards]);
-  const due = useMemo(() => reviewQueue(cards).length, [cards]);
+  const [adding2, setAdding2] = useState<string[] | null>(null);
   const [query, setQuery] = useState('');
   const [starredOnly, setStarredOnly] = useState(false);
   const [adding, setAdding] = useState(params.get('add') === '1');
@@ -58,31 +58,19 @@ export function VocabSetPage() {
       .filter((card) => !q || `${card.term} ${card.definition} ${card.explanation}`.toLowerCase().includes(q));
   }, [cards, query, starredOnly]);
 
-  // Words grouped by where they are on the 3 → 7 → 30 days road; today's first.
-  const groups = useMemo(() => {
-    const buckets: Record<string, VocabCard[]> = { today: [], s0: [], s1: [], s2: [], long: [] };
-    for (const card of shown) {
-      const stage = stageOf(card);
-      if (stage === LONG_TERM) buckets.long.push(card);
-      else if (isDue(card)) buckets.today.push(card);
-      else buckets[`s${stage}`].push(card);
-    }
-    const soonest = (list: VocabCard[]) => [...list].sort((a, b) => dueTime(a) - dueTime(b));
-    return [
-      { key: 'today', title: t('vocab.ladder.groupToday'), note: t('vocab.ladder.groupTodayNote'), days: 0, cards: buckets.today },
-      ...[0, 1, 2].map((stage) => ({
-        key: `s${stage}`,
-        title: t('vocab.ladder.groupStep', { n: stage + 1, days: t(`vocab.ladder.stage${stage}`) }),
-        note: t(`vocab.ladder.note${stage}`),
-        days: STEPS[stage],
-        cards: soonest(buckets[`s${stage}`]),
+  // Words by the day they were added, newest first (the review steps live in the Review part).
+  const groups = useMemo(
+    () =>
+      groupByDay(shown).map((day) => ({
+        key: day.key,
+        title: dayLabel(day.key, i18n.resolvedLanguage ?? 'en', { today: t('vocab.days.today'), yesterday: t('vocab.days.yesterday') }),
+        cards: day.cards,
       })),
-      { key: 'long', title: t('vocab.ladder.stage3'), note: t('vocab.ladder.note3'), days: 0, cards: buckets.long },
-    ];
-  }, [shown, t]);
+    [shown, t, i18n.resolvedLanguage],
+  );
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
-  // Today's words are open; the rest open by default only in a small set, or while searching.
-  const isOpen = (key: string) => openGroups[key] ?? (key === 'today' || cards.length <= 12 || Boolean(query.trim()));
+  // The newest day is open; the rest open by default only in a small set, or while searching.
+  const isOpen = (key: string) => openGroups[key] ?? (key === groups[0]?.key || cards.length <= 12 || Boolean(query.trim()));
 
   if (vocab.authLoading) return <div className="min-h-[40vh]" />;
   if (!vocab.signedIn) return <Navigate to={`/login?next=/vocabulary/sets/${setId}`} replace />;
@@ -217,22 +205,10 @@ export function VocabSetPage() {
         </div>
 
         <h2 className="mt-10 text-xs font-bold tracking-[0.18em] text-muted uppercase">{t('vocab.study')}</h2>
-        {cards.length ? (
-          <Link to={`/vocabulary/sets/${set.id}/review`} className="vocab-start mt-3">
-            <span className="icon-tile icon-tile-sm text-accent">
-              <Repeat aria-hidden />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block font-semibold text-ink">
-                {due ? t('vocab.start.title', { count: due }) : t('vocab.start.titleDone')}
-              </span>
-              <span className="mt-0.5 block text-sm leading-snug text-muted">
-                {due ? t('vocab.start.text', { minutes: Math.max(1, Math.round(due / 4)) }) : t('vocab.start.textDone')}
-              </span>
-            </span>
-            <span className="btn btn-primary btn-sm shrink-0 max-sm:hidden">{due ? t('vocab.start.cta') : t('vocab.start.ctaDone')}</span>
-          </Link>
-        ) : null}
+        <p className="vocab-howto mt-3">
+          <Info className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden />
+          <span>{t('vocab.reviewTab.gamesFree')}</span>
+        </p>
         <p className="mt-6 text-sm text-muted">{t('vocab.levels.intro')}</p>
         {LEVELS.map((level) => (
           <section key={level} className="mt-5">
@@ -316,6 +292,10 @@ export function VocabSetPage() {
               </button>
             ) : null}
             <span className="flex-1" />
+            <button type="button" className="btn btn-primary btn-sm" disabled={!selected.length} onClick={() => setAdding2(selected)}>
+              <FolderPlus className="h-4 w-4" aria-hidden />
+              {t('vocab.add.toSet')}
+            </button>
             <select
               className="field-control !min-h-9 !w-auto !py-0 !pr-8 text-sm"
               value=""
@@ -338,7 +318,12 @@ export function VocabSetPage() {
                 type="button"
                 className="btn btn-sm !bg-danger !text-white"
                 onClick={() => {
-                  void vocab.deleteCards(selected).catch(() => notify(t('vocab.errors.save'), 'error'));
+                  // Words added from other sets only leave this set; this set's own words are deleted.
+                  const own = cards.filter((card) => selected.includes(card.id) && card.set_id === set.id).map((card) => card.id);
+                  const linked = selected.filter((id) => !own.includes(id));
+                  void Promise.all([own.length ? vocab.deleteCards(own) : null, linked.length ? vocab.removeFromSet(linked, set.id) : null]).catch(() =>
+                    notify(t('vocab.errors.save'), 'error'),
+                  );
                   stopSelecting();
                 }}
               >
@@ -372,7 +357,7 @@ export function VocabSetPage() {
           <div className="mt-5 space-y-3">
             {groups.map((group) =>
               group.cards.length ? (
-                <section key={group.key} className={cn('word-group', group.key === 'today' && 'is-today', group.key === 'long' && 'is-long')}>
+                <section key={group.key} className={cn('word-group', group.key === groups[0]?.key && 'is-today')}>
                   <button
                     type="button"
                     className="word-group-head"
@@ -380,11 +365,10 @@ export function VocabSetPage() {
                     onClick={() => setOpenGroups((value) => ({ ...value, [group.key]: !isOpen(group.key) }))}
                   >
                     <span className="word-group-icon" aria-hidden>
-                      {group.key === 'today' ? <Repeat className="h-3.5 w-3.5" /> : group.key === 'long' ? <Gem className="h-3.5 w-3.5" /> : group.days}
+                      <CalendarDays className="h-3.5 w-3.5" />
                     </span>
                     <span className="min-w-0 flex-1 text-left">
-                      <span className="block truncate font-semibold text-ink">{group.title}</span>
-                      <span className="block truncate text-xs text-muted">{group.note}</span>
+                      <span className="block truncate font-semibold text-ink first-letter:uppercase">{group.title}</span>
                     </span>
                     <span className="word-group-count tabular-nums">{group.cards.length}</span>
                     <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform', isOpen(group.key) && 'rotate-180')} aria-hidden />
@@ -395,6 +379,8 @@ export function VocabSetPage() {
                         <CardRow
                           key={card.id}
                           card={card}
+                          setId={set.id}
+                          onAddToSet={() => setAdding2([card.id])}
                           selecting={selecting}
                           checked={selected.includes(card.id)}
                           onToggle={() => toggle(card.id)}
@@ -419,6 +405,7 @@ export function VocabSetPage() {
           }}
         />
       ) : null}
+      {adding2 ? <AddToSetDialog cardIds={adding2} onClose={() => setAdding2(null)} onDone={stopSelecting} /> : null}
       {exporting ? <ExportDialog onClose={() => setExporting(false)} cards={cards} title={set.title} /> : null}
     </>
   );
@@ -511,11 +498,16 @@ function CardForm({
 
 function CardRow({
   card,
+  setId,
+  onAddToSet,
   selecting,
   checked,
   onToggle,
 }: {
   card: VocabCard;
+  /** The set this list shows: a word added here from another set only leaves it. */
+  setId: string;
+  onAddToSet: () => void;
   selecting: boolean;
   checked: boolean;
   onToggle: () => void;
@@ -584,7 +576,11 @@ function CardRow({
           </span>
           <span className="truncate text-sm text-muted">{card.definition || '—'}</span>
         </div>
-        <StageTrack card={card} className="word-row-stage" />
+        {card.set_id !== setId ? (
+          <span className="word-row-sets">
+            <span className="word-set-chip">{vocab.sets.find((item) => item.id === card.set_id)?.title ?? '—'}</span>
+          </span>
+        ) : null}
         <div className={cn('word-row-actions', selecting && 'pointer-events-none opacity-40')} onClick={(event) => event.stopPropagation()}>
           <SpeakButton text={card.term} />
           <button
@@ -597,18 +593,33 @@ function CardRow({
           >
             <Star className="h-4 w-4" fill={card.starred ? 'currentColor' : 'none'} aria-hidden />
           </button>
+          <button type="button" className="icon-btn icon-btn-sm" onClick={onAddToSet} aria-label={t('vocab.add.toSet')} title={t('vocab.add.toSet')}>
+            <FolderPlus className="h-4 w-4" aria-hidden />
+          </button>
           <button type="button" className="icon-btn icon-btn-sm" onClick={() => setEditing(true)} aria-label={t('vocab.card.edit')} title={t('vocab.card.edit')}>
             <Pencil className="h-4 w-4" aria-hidden />
           </button>
-          <button
-            type="button"
-            className="icon-btn icon-btn-sm hover:!text-danger"
-            onClick={() => void vocab.deleteCards([card.id]).catch(() => notify(t('vocab.errors.save'), 'error'))}
-            aria-label={t('vocab.card.delete')}
-            title={t('vocab.card.delete')}
-          >
-            <Trash2 className="h-4 w-4" aria-hidden />
-          </button>
+          {card.set_id !== setId ? (
+            <button
+              type="button"
+              className="icon-btn icon-btn-sm hover:!text-danger"
+              onClick={() => void vocab.removeFromSet([card.id], setId).catch(() => notify(t('vocab.errors.save'), 'error'))}
+              aria-label={t('vocab.card.removeFromSet')}
+              title={t('vocab.card.removeFromSet')}
+            >
+              <FolderMinus className="h-4 w-4" aria-hidden />
+            </button>
+          ) : (
+            <button
+              type="button"
+              className="icon-btn icon-btn-sm hover:!text-danger"
+              onClick={() => void vocab.deleteCards([card.id]).catch(() => notify(t('vocab.errors.save'), 'error'))}
+              aria-label={t('vocab.card.delete')}
+              title={t('vocab.card.delete')}
+            >
+              <Trash2 className="h-4 w-4" aria-hidden />
+            </button>
+          )}
         </div>
         {details && !selecting ? (
           <ChevronDown className={cn('word-row-chevron', open && 'rotate-180')} aria-hidden />

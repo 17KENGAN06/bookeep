@@ -796,7 +796,8 @@
       "enterHint": "Enter adds the card and keeps the form open.",
       "empty": "No cards in this set yet. Add them one by one or import a list.",
       "example": "Example",
-      "fromBook": "From the book"
+      "fromBook": "From the book",
+      "removeFromSet": "Take out of this set"
     },
     "direction": {
       "label": "Question side",
@@ -864,8 +865,7 @@
       "again": "Play again",
       "toRepeat": "Worth another look",
       "hint": "Hint",
-      "moreHint": "One more letter",
-      "dueInGame": "Due for review today in this game: {{count}}. Your answers count."
+      "moreHint": "One more letter"
     },
     "flash": {
       "flip": "Flip card",
@@ -1046,7 +1046,8 @@
       "moved_one": "{{count}} card moved to “{{set}}”",
       "moved_other": "{{count}} cards moved to “{{set}}”",
       "confirmDelete_one": "Delete {{count}} card",
-      "confirmDelete_other": "Delete {{count}} cards"
+      "confirmDelete_other": "Delete {{count}} cards",
+      "clear": "Clear selection"
     },
     "simplify": {
       "action": "Explain simply + example",
@@ -1109,6 +1110,46 @@
       "groupToday": "Review today",
       "groupTodayNote": "These words are waiting for you",
       "groupStep": "Step {{n}} · {{days}}"
+    },
+    "tabs": {
+      "words": "Words",
+      "review": "Review"
+    },
+    "view": {
+      "label": "How to show words",
+      "days": "By date",
+      "sets": "Sets and folders"
+    },
+    "days": {
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "lead": "Every word stays with the day you added it. Pick words or a whole day and add them to any sets: they stay in their day too.",
+      "study": "Study",
+      "pickDay": "Pick day",
+      "studyNote": "This day's words in any game. It is practice: it does not change your review.",
+      "words_one": "{{count}} word",
+      "words_other": "{{count}} words"
+    },
+    "add": {
+      "toSet": "Add to set",
+      "title_one": "Add {{count}} word to a set",
+      "title_other": "Add {{count}} words to a set",
+      "titleOne": "“{{term}}” in sets",
+      "hint": "The word is not copied: it stays in its day and its own set and simply shows up here as well.",
+      "newPlaceholder": "New set, e.g. Food",
+      "create": "Create",
+      "home": "its own set",
+      "some": "{{count}} already",
+      "already": "These words are already in this set",
+      "removed": "Taken out of “{{set}}”",
+      "notReady": "Adding to several sets will work after a database update. Please try later.",
+      "added_one": "{{count}} word added to “{{set}}”",
+      "added_other": "{{count}} words added to “{{set}}”"
+    },
+    "reviewTab": {
+      "separate": "Review is separate from the games: a word moves to its next step (3 → 7 → 30 days) only here.",
+      "words": "Words by review step",
+      "gamesFree": "Games are free practice. They do not change your review; that lives in the Review tab."
     }
   },
   "articles": {

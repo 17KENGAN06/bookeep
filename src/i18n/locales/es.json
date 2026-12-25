@@ -746,7 +746,8 @@
       "enterHint": "Enter añade la tarjeta y deja el formulario abierto.",
       "empty": "Esta lista aún no tiene tarjetas. Añádelas una a una o importa una lista.",
       "example": "Ejemplo",
-      "fromBook": "Del libro"
+      "fromBook": "Del libro",
+      "removeFromSet": "Quitar de esta lista"
     },
     "direction": {
       "label": "Lado de la pregunta",
@@ -814,8 +815,7 @@
       "again": "Jugar otra vez",
       "toRepeat": "Para repasar",
       "hint": "Pista",
-      "moreHint": "Otra letra",
-      "dueInGame": "Palabras para repasar hoy en este juego: {{count}}. Tus respuestas cuentan."
+      "moreHint": "Otra letra"
     },
     "flash": {
       "flip": "Girar tarjeta",
@@ -996,7 +996,8 @@
       "moved_one": "{{count}} tarjeta movida a «{{set}}»",
       "moved_other": "{{count}} tarjetas movidas a «{{set}}»",
       "confirmDelete_one": "Eliminar {{count}} tarjeta",
-      "confirmDelete_other": "Eliminar {{count}} tarjetas"
+      "confirmDelete_other": "Eliminar {{count}} tarjetas",
+      "clear": "Quitar selección"
     },
     "simplify": {
       "action": "Explicar fácil + ejemplo",
@@ -1060,6 +1061,46 @@
       "groupToday": "Repasar hoy",
       "groupTodayNote": "Estas palabras te esperan hoy",
       "groupStep": "Paso {{n}} · {{days}}"
+    },
+    "tabs": {
+      "words": "Palabras",
+      "review": "Repaso"
+    },
+    "view": {
+      "label": "Cómo mostrar las palabras",
+      "days": "Por fecha",
+      "sets": "Listas y carpetas"
+    },
+    "days": {
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "lead": "Cada palabra se queda en el día en que la añadiste. Elige palabras o un día entero y añádelas a cualquier lista: también se quedan en su día.",
+      "study": "Estudiar",
+      "pickDay": "Elegir día",
+      "studyNote": "Las palabras de este día en cualquier juego. Es práctica: no cambia tu repaso.",
+      "words_one": "{{count}} palabra",
+      "words_other": "{{count}} palabras"
+    },
+    "add": {
+      "toSet": "A una lista",
+      "title_one": "Añadir {{count}} palabra a una lista",
+      "title_other": "Añadir {{count}} palabras a una lista",
+      "titleOne": "«{{term}}» en listas",
+      "hint": "La palabra no se copia: sigue en su día y en su lista, y además aparece aquí.",
+      "newPlaceholder": "Nueva lista, p. ej. Comida",
+      "create": "Crear",
+      "home": "su lista",
+      "some": "ya {{count}}",
+      "already": "Estas palabras ya están en esta lista",
+      "removed": "Quitada de «{{set}}»",
+      "notReady": "Añadir a varias listas funcionará tras actualizar la base de datos. Inténtalo más tarde.",
+      "added_one": "{{count}} palabra añadida a «{{set}}»",
+      "added_other": "{{count}} palabras añadidas a «{{set}}»"
+    },
+    "reviewTab": {
+      "separate": "El repaso va aparte de los juegos: una palabra avanza un paso (3 → 7 → 30 días) solo aquí.",
+      "words": "Palabras por paso",
+      "gamesFree": "Los juegos son práctica libre. No cambian tu repaso, que está en la pestaña «Repaso»."
     }
   },
   "articles": {

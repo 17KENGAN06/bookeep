@@ -746,7 +746,8 @@
       "enterHint": "Enter lisää kortin ja lomake pysyy auki.",
       "empty": "Sarjassa ei ole vielä kortteja. Lisää ne yksitellen tai tuo luettelo.",
       "example": "Esimerkki",
-      "fromBook": "Kirjasta"
+      "fromBook": "Kirjasta",
+      "removeFromSet": "Poista tästä sarjasta"
     },
     "direction": {
       "label": "Kysymyksen puoli",
@@ -814,8 +815,7 @@
       "again": "Pelaa uudelleen",
       "toRepeat": "Kertaa nämä",
       "hint": "Vihje",
-      "moreHint": "Vielä kirjain",
-      "dueInGame": "Tänään kerrattavia sanoja tässä pelissä: {{count}}. Vastauksesi lasketaan."
+      "moreHint": "Vielä kirjain"
     },
     "flash": {
       "flip": "Käännä kortti",
@@ -996,7 +996,8 @@
       "moved_one": "{{count}} kortti siirretty sarjaan ”{{set}}”",
       "moved_other": "{{count}} korttia siirretty sarjaan ”{{set}}”",
       "confirmDelete_one": "Poista {{count}} kortti",
-      "confirmDelete_other": "Poista {{count}} korttia"
+      "confirmDelete_other": "Poista {{count}} korttia",
+      "clear": "Poista valinnat"
     },
     "simplify": {
       "action": "Selitä helposti + esimerkki",
@@ -1059,6 +1060,46 @@
       "groupToday": "Kertaa tänään",
       "groupTodayNote": "Nämä sanat odottavat sinua tänään",
       "groupStep": "Vaihe {{n}} · {{days}}"
+    },
+    "tabs": {
+      "words": "Sanat",
+      "review": "Kertaus"
+    },
+    "view": {
+      "label": "Sanojen näyttö",
+      "days": "Päivittäin",
+      "sets": "Sarjat ja kansiot"
+    },
+    "days": {
+      "today": "Tänään",
+      "yesterday": "Eilen",
+      "lead": "Jokainen sana pysyy päivässä, jolloin lisäsit sen. Valitse sanoja tai koko päivä ja lisää ne mihin tahansa sarjoihin: päivään ne jäävät myös.",
+      "study": "Opiskele",
+      "pickDay": "Valitse päivä",
+      "studyNote": "Tämän päivän sanat missä tahansa pelissä. Se on harjoittelua: kertaus ei muutu.",
+      "words_one": "{{count}} sana",
+      "words_other": "{{count}} sanaa"
+    },
+    "add": {
+      "toSet": "Sarjaan",
+      "title_one": "Lisää {{count}} sana sarjaan",
+      "title_other": "Lisää {{count}} sanaa sarjaan",
+      "titleOne": "”{{term}}” sarjoihin",
+      "hint": "Sanaa ei kopioida: se pysyy päivässään ja omassa sarjassaan ja näkyy lisäksi täällä.",
+      "newPlaceholder": "Uusi sarja, esim. Ruoka",
+      "create": "Luo",
+      "home": "sen oma sarja",
+      "some": "jo {{count}}",
+      "already": "Nämä sanat ovat jo tässä sarjassa",
+      "removed": "Poistettu sarjasta ”{{set}}”",
+      "notReady": "Useaan sarjaan lisääminen toimii tietokannan päivityksen jälkeen. Yritä myöhemmin.",
+      "added_one": "{{count}} sana lisätty sarjaan ”{{set}}”",
+      "added_other": "{{count}} sanaa lisätty sarjaan ”{{set}}”"
+    },
+    "reviewTab": {
+      "separate": "Kertaus on erillään peleistä: sana siirtyy seuraavaan vaiheeseen (3 → 7 → 30 päivää) vain täällä.",
+      "words": "Sanat vaiheittain",
+      "gamesFree": "Pelit ovat vapaata harjoittelua. Ne eivät muuta kertausta, joka on välilehdellä ”Kertaus”."
     }
   },
   "articles": {

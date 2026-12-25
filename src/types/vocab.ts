@@ -16,6 +16,9 @@ export type VocabSet = {
   updated_at: string;
 };
 
+/** A word added to one more set (besides its own set). */
+export type VocabSetLink = { set_id: string; card_id: string };
+
 export type SrsState = {
   ease: number;
   interval_days: number;

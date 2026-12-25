@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState, type ComponentType } from 'react';
+import { useMemo, useState, type ComponentType } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, CalendarCheck, Info, Shuffle, Star } from 'lucide-react';
+import { ArrowLeft, Info, Shuffle, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -19,8 +19,8 @@ import { Scramble, scrambleFits } from '@/components/vocab/games/Scramble';
 import { Test } from '@/components/vocab/games/Test';
 import { TrueFalse } from '@/components/vocab/games/TrueFalse';
 import { Write } from '@/components/vocab/games/Write';
-import { stepTally, useVocab } from '@/hooks/useVocab';
-import { isDue } from '@/utils/srs';
+import { cardsInSets, useVocab } from '@/hooks/useVocab';
+import { dayKey, dayLabel, isDayKey } from '@/utils/vocabDays';
 import type { StudyMode } from '@/types/vocab';
 import { cn } from '@/utils/cn';
 
@@ -59,11 +59,16 @@ function readDirection(): Direction {
   }
 }
 
-/** One game for one set, or the daily review over every set (/vocabulary/review). */
+/**
+ * One game for one set or for the words of one day (/vocabulary/day/:day/:mode),
+ * or the daily review over every set (/vocabulary/review). Only the review moves words along
+ * 3 → 7 → 30 days; the games are free practice and never change it.
+ */
 export function VocabStudyPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const params = useParams();
-  const allSets = !params.setId;
+  const day = isDayKey(params.day) ? params.day : null;
+  const allSets = !params.setId && !day;
   const setId = params.setId ?? '';
   const info = modeInfo(allSets ? 'review' : params.mode);
   const vocab = useVocab();
@@ -76,11 +81,12 @@ export function VocabStudyPage() {
   const [search] = useSearchParams();
   const folder = allSets ? vocab.folders.find((item) => item.id === search.get('folder')) : undefined;
   const setCards = useMemo(() => {
-    if (!allSets) return vocab.cards.filter((card) => card.set_id === setId);
+    if (day) return vocab.cards.filter((card) => dayKey(card.created_at) === day);
+    if (!allSets) return cardsInSets(vocab, [setId]);
     if (!folder) return vocab.cards;
-    const ids = new Set(vocab.sets.filter((item) => item.folder_id === folder.id).map((item) => item.id));
-    return vocab.cards.filter((card) => ids.has(card.set_id));
-  }, [allSets, folder, vocab.cards, vocab.sets, setId]);
+    return cardsInSets(vocab, vocab.sets.filter((item) => item.folder_id === folder.id).map((item) => item.id));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allSets, day, folder, vocab.cards, vocab.links, vocab.sets, setId]);
   const hasStarred = setCards.some((card) => card.starred);
   const cards = useMemo(
     () => (starredOnly && hasStarred ? setCards.filter((card) => card.starred) : setCards),
@@ -94,23 +100,29 @@ export function VocabStudyPage() {
   }, [cards, info?.mode]);
   const limited = Boolean(info?.rounds && roundSize && playable.length > roundSize);
   // The game gets the cards as they were when it started; later edits (stars, reviews) don't reshuffle it.
-  // Words due for review today go into a round first, so playing a game is also the day's review.
   const frozen = useMemo(
     () =>
       limited
-        ? shuffle([...shuffle(playable.filter((card) => isDue(card))), ...shuffle(playable.filter((card) => !isDue(card)))].slice(0, roundSize))
+        ? shuffle(playable).slice(0, roundSize)
         : info?.mode === 'gap' || info?.mode === 'scramble'
           ? playable
           : cards,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [round, starredOnly, vocab.status, setId, folder?.id, roundSize, info?.mode],
+    [round, starredOnly, vocab.status, setId, day, folder?.id, roundSize, info?.mode],
   );
 
-  const dueHere = useMemo(() => (info?.mode === 'review' ? 0 : frozen.filter((card) => isDue(card)).length), [frozen, info?.mode]);
   const gameKey = `${info?.mode}-${round}`;
-  useEffect(() => stepTally.reset(), [gameKey]);
 
-  const backTo = allSets ? (folder ? `/vocabulary?folder=${folder.id}` : '/vocabulary') : `/vocabulary/sets/${setId}`;
+  const backTo = day
+    ? `/vocabulary?day=${day}`
+    : allSets
+      ? folder
+        ? `/vocabulary?tab=review&folder=${folder.id}`
+        : '/vocabulary?tab=review'
+      : `/vocabulary/sets/${setId}`;
+  const dayTitle = day ? dayLabel(day, i18n.resolvedLanguage ?? 'en', { today: t('vocab.days.today'), yesterday: t('vocab.days.yesterday') }) : '';
+  // A day's words can't be "reviewed" here: the review lives on its own page.
+  if (day && info?.mode === 'review') return <Navigate to="/vocabulary/review" replace />;
 
   if (vocab.authLoading) return <div className="min-h-[40vh]" />;
   if (!vocab.signedIn) return <Navigate to="/login?next=/vocabulary" replace />;
@@ -124,7 +136,7 @@ export function VocabStudyPage() {
       </Container>
     );
   }
-  if (!allSets && !set) return <Navigate to="/vocabulary" replace />;
+  if (!allSets && !day && !set) return <Navigate to="/vocabulary" replace />;
 
   const Game = GAMES[info.mode];
   const title = t(`vocab.modes.${info.mode}.name`);
@@ -156,7 +168,7 @@ export function VocabStudyPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to={backTo} className="text-link inline-flex min-w-0 items-center gap-1.5 text-sm">
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">{allSets ? (folder?.title ?? t('vocab.title')) : set?.title}</span>
+            <span className="truncate">{day ? dayTitle : allSets ? (folder?.title ?? t('vocab.title')) : set?.title}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             {hasStarred ? (
@@ -227,15 +239,8 @@ export function VocabStudyPage() {
           </div>
         ) : null}
 
-        {enough && dueHere ? (
-          <p className="vocab-due-note mb-5">
-            <CalendarCheck className="h-4 w-4 shrink-0" aria-hidden />
-            <span>{t('vocab.game.dueInGame', { count: dueHere })}</span>
-          </p>
-        ) : null}
-
         {enough ? (
-          <Game key={gameKey} cards={frozen} pool={vocab.cards} direction={direction} setKey={allSets ? 'all' : setId} />
+          <Game key={gameKey} cards={frozen} pool={vocab.cards} direction={direction} setKey={day ? `day-${day}` : allSets ? 'all' : setId} />
         ) : (
           <p className="vocab-empty-note">{t('vocab.modes.needCards', { count: info.minCards })}</p>
         )}

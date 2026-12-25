@@ -1,7 +1,6 @@
 import { useMemo } from 'react';
-import { CalendarClock, Gem, Repeat } from 'lucide-react';
+import { CalendarClock, Gem } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { stepTally } from '@/hooks/useVocab';
 import type { VocabCard } from '@/types/vocab';
 import { daysUntil, forecast, isDue, ladderCounts, LONG_TERM, stageOf, STEPS } from '@/utils/srs';
 import { cn } from '@/utils/cn';
@@ -15,20 +14,6 @@ export function stepsLine(text: string, steps: { up: number; long: number; again
   if (parts.length !== values.length) return text;
   const kept = parts.filter((_, i) => values[i] > 0);
   return kept.length ? kept.join(' · ') : text;
-}
-
-/** What today's reviews did during a game, from any game's answers (see vocabActions.practice). */
-export function StepSummary() {
-  const { t } = useTranslation();
-  const tally = stepTally.read();
-  if (!tally.up && !tally.again) return null;
-  const steps = { up: tally.up, long: tally.longTerm, again: tally.again, reset: tally.reset };
-  return (
-    <p className="step-summary">
-      <Repeat className="h-4 w-4 shrink-0 text-accent" aria-hidden />
-      <span>{stepsLine(t('vocab.review.tallySteps', steps), steps)}</span>
-    </p>
-  );
 }
 
 /** "in 3 days" in the site language. */

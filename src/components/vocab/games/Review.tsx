@@ -85,7 +85,6 @@ export function Review({ cards, direction }: GameProps) {
     const when = next === null ? t('vocab.review.nextNone') : t('vocab.review.nextIn', { when: inDays(Math.max(1, next)) });
     return (
       <GameResult
-        steps={false}
         title={total ? t('vocab.review.done') : t('vocab.review.nothing')}
         score={total ? String(total) : undefined}
         detail={

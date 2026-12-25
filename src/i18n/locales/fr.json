@@ -746,7 +746,8 @@
       "enterHint": "Entrée ajoute la carte et garde le formulaire ouvert.",
       "empty": "Cette liste n'a pas encore de cartes. Ajoutez-les une par une ou importez une liste.",
       "example": "Exemple",
-      "fromBook": "Du livre"
+      "fromBook": "Du livre",
+      "removeFromSet": "Retirer de cette liste"
     },
     "direction": {
       "label": "Côté question",
@@ -814,8 +815,7 @@
       "again": "Rejouer",
       "toRepeat": "À revoir",
       "hint": "Indice",
-      "moreHint": "Encore une lettre",
-      "dueInGame": "Mots à réviser aujourd’hui dans ce jeu : {{count}}. Vos réponses comptent."
+      "moreHint": "Encore une lettre"
     },
     "flash": {
       "flip": "Retourner la carte",
@@ -996,7 +996,8 @@
       "moved_one": "{{count}} carte déplacée vers « {{set}} »",
       "moved_other": "{{count}} cartes déplacées vers « {{set}} »",
       "confirmDelete_one": "Supprimer {{count}} carte",
-      "confirmDelete_other": "Supprimer {{count}} cartes"
+      "confirmDelete_other": "Supprimer {{count}} cartes",
+      "clear": "Tout désélectionner"
     },
     "simplify": {
       "action": "Expliquer simplement + exemple",
@@ -1060,6 +1061,46 @@
       "groupToday": "À réviser aujourd’hui",
       "groupTodayNote": "Ces mots vous attendent aujourd’hui",
       "groupStep": "Étape {{n}} · {{days}}"
+    },
+    "tabs": {
+      "words": "Mots",
+      "review": "Révision"
+    },
+    "view": {
+      "label": "Affichage des mots",
+      "days": "Par date",
+      "sets": "Listes et dossiers"
+    },
+    "days": {
+      "today": "Aujourd’hui",
+      "yesterday": "Hier",
+      "lead": "Chaque mot reste rattaché au jour où vous l’avez ajouté. Choisissez des mots ou une journée entière et ajoutez-les à n’importe quelle liste : ils restent aussi dans leur jour.",
+      "study": "Étudier",
+      "pickDay": "Choisir le jour",
+      "studyNote": "Les mots de ce jour dans n’importe quel jeu. C’est de l’entraînement : la révision ne change pas.",
+      "words_one": "{{count}} mot",
+      "words_other": "{{count}} mots"
+    },
+    "add": {
+      "toSet": "Dans une liste",
+      "title_one": "Ajouter {{count}} mot à une liste",
+      "title_other": "Ajouter {{count}} mots à une liste",
+      "titleOne": "« {{term}} » dans les listes",
+      "hint": "Le mot n’est pas copié : il reste dans son jour et sa liste, et apparaît aussi ici.",
+      "newPlaceholder": "Nouvelle liste, ex. Nourriture",
+      "create": "Créer",
+      "home": "sa liste",
+      "some": "déjà {{count}}",
+      "already": "Ces mots sont déjà dans cette liste",
+      "removed": "Retiré de « {{set}} »",
+      "notReady": "L’ajout à plusieurs listes marchera après une mise à jour de la base. Réessayez plus tard.",
+      "added_one": "{{count}} mot ajouté à « {{set}} »",
+      "added_other": "{{count}} mots ajoutés à « {{set}} »"
+    },
+    "reviewTab": {
+      "separate": "La révision est séparée des jeux : un mot passe à l’étape suivante (3 → 7 → 30 jours) seulement ici.",
+      "words": "Mots par étape",
+      "gamesFree": "Les jeux sont un entraînement libre. Ils ne changent pas la révision, qui est dans l’onglet « Révision »."
     }
   },
   "articles": {

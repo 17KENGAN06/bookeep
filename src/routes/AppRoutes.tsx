@@ -81,6 +81,7 @@ export function AppRoutes() {
             <Route path="reports" element={<CoachReportsPage />} />
           </Route>
           <Route path="/practice" element={<Navigate to="/coach/chat" replace />} />
+          <Route path="/vocabulary/day/:day/:mode" element={<VocabGate><VocabStudyPage /></VocabGate>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/subscribe" element={<SubscribePage />} />

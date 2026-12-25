@@ -1,4 +1,3 @@
-import { vocabActions } from '@/hooks/useVocab';
 import { useEffect, useState } from 'react';
 import { Timer, Trophy } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -72,7 +71,6 @@ export function Match({ cards, setKey }: GameProps) {
     const first = tiles.find((item) => item.id === selected)!;
     if (first.cardId === tile.cardId) {
       setCleared((list) => [...list, tile.cardId]);
-      vocabActions.practice(tile.cardId, true);
       setSelected(null);
     } else {
       setMiss([first.id, tile.id]);

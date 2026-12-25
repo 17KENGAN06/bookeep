@@ -746,7 +746,8 @@
       "enterHint": "Enter fügt die Karte hinzu, das Formular bleibt offen.",
       "empty": "Dieses Set hat noch keine Karten. Füge sie einzeln hinzu oder importiere eine Liste.",
       "example": "Beispiel",
-      "fromBook": "Aus dem Buch"
+      "fromBook": "Aus dem Buch",
+      "removeFromSet": "Aus diesem Set nehmen"
     },
     "direction": {
       "label": "Fragenseite",
@@ -814,8 +815,7 @@
       "again": "Nochmal spielen",
       "toRepeat": "Noch einmal ansehen",
       "hint": "Tipp",
-      "moreHint": "Noch ein Buchstabe",
-      "dueInGame": "Heute fällige Wörter in diesem Spiel: {{count}}. Deine Antworten zählen."
+      "moreHint": "Noch ein Buchstabe"
     },
     "flash": {
       "flip": "Karte umdrehen",
@@ -996,7 +996,8 @@
       "moved_one": "{{count}} Karte nach „{{set}}“ verschoben",
       "moved_other": "{{count}} Karten nach „{{set}}“ verschoben",
       "confirmDelete_one": "{{count}} Karte löschen",
-      "confirmDelete_other": "{{count}} Karten löschen"
+      "confirmDelete_other": "{{count}} Karten löschen",
+      "clear": "Auswahl aufheben"
     },
     "simplify": {
       "action": "Einfach erklären + Beispiel",
@@ -1059,6 +1060,46 @@
       "groupToday": "Heute wiederholen",
       "groupTodayNote": "Diese Wörter warten heute auf dich",
       "groupStep": "Schritt {{n}} · {{days}}"
+    },
+    "tabs": {
+      "words": "Wörter",
+      "review": "Wiederholen"
+    },
+    "view": {
+      "label": "Wörter anzeigen",
+      "days": "Nach Datum",
+      "sets": "Sets und Ordner"
+    },
+    "days": {
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "lead": "Jedes Wort bleibt beim Tag, an dem du es hinzugefügt hast. Wähle Wörter oder einen ganzen Tag und füge sie beliebigen Sets hinzu: im Tag bleiben sie auch.",
+      "study": "Lernen",
+      "pickDay": "Tag wählen",
+      "studyNote": "Die Wörter dieses Tages in jedem Spiel. Das ist Übung: Sie ändert deine Wiederholung nicht.",
+      "words_one": "{{count}} Wort",
+      "words_other": "{{count}} Wörter"
+    },
+    "add": {
+      "toSet": "Zum Set",
+      "title_one": "{{count}} Wort zu einem Set hinzufügen",
+      "title_other": "{{count}} Wörter zu einem Set hinzufügen",
+      "titleOne": "„{{term}}“ in Sets",
+      "hint": "Das Wort wird nicht kopiert: Es bleibt in seinem Tag und seinem Set und erscheint zusätzlich hier.",
+      "newPlaceholder": "Neues Set, z. B. Essen",
+      "create": "Erstellen",
+      "home": "sein Set",
+      "some": "schon {{count}}",
+      "already": "Diese Wörter sind schon in diesem Set",
+      "removed": "Aus „{{set}}“ entfernt",
+      "notReady": "Mehrere Sets funktionieren nach einem Datenbank-Update. Bitte später versuchen.",
+      "added_one": "{{count}} Wort zu „{{set}}“ hinzugefügt",
+      "added_other": "{{count}} Wörter zu „{{set}}“ hinzugefügt"
+    },
+    "reviewTab": {
+      "separate": "Wiederholen ist getrennt von den Spielen: Ein Wort geht nur hier einen Schritt weiter (3 → 7 → 30 Tage).",
+      "words": "Wörter nach Schritt",
+      "gamesFree": "Spiele sind freie Übung. Sie ändern die Wiederholung nicht, die findest du im Tab „Wiederholen“."
     }
   },
   "articles": {

@@ -1,4 +1,3 @@
-import { vocabActions } from '@/hooks/useVocab';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { GameProgress, GameResult, OptionButton, Prompt, optionsFor, shuffle, sides, useKeys, type GameProps, dueFirst } from '@/components/vocab/kit';
@@ -24,7 +23,6 @@ export function Test({ cards, pool, direction }: GameProps) {
   const choose = (i: number) => {
     if (chosen !== null || !q) return;
     setChosen(i);
-    vocabActions.practice(q.card.id, q.options[i] === right);
     if (q.options[i] !== right) setWrong((list) => [...list, q.card]);
   };
   const next = () => {

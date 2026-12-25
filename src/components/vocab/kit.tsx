@@ -6,7 +6,6 @@ import { useTranslation } from 'react-i18next';
 import type { VocabCard } from '@/types/vocab';
 import { checkAnswer, type Verdict } from '@/utils/vocabAnswer';
 import { isDue } from '@/utils/srs';
-import { StepSummary } from '@/components/vocab/Ladder';
 import { cn } from '@/utils/cn';
 
 /** Which side is shown as the question: the word, or its translation. */
@@ -440,10 +439,7 @@ export function GameResult({
   mistakes,
   onRestart,
   extra,
-  steps = true,
 }: {
-  /** Show what the game's answers did to today's reviews (off for the review itself). */
-  steps?: boolean;
   title: string;
   score?: ReactNode;
   detail?: ReactNode;
@@ -458,7 +454,6 @@ export function GameResult({
       <h2 className="mt-3 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{title}</h2>
       {score ? <p className="mt-4 font-display text-5xl font-semibold tracking-tight text-accent tabular-nums">{score}</p> : null}
       {detail ? <p className="mt-3 text-sm text-muted">{detail}</p> : null}
-      {steps ? <StepSummary /> : null}
       {mistakes?.length ? (
         <div className="mx-auto mt-6 max-w-md text-left">
           <p className="mb-2 text-xs font-bold tracking-[0.16em] text-muted uppercase">{t('vocab.game.toRepeat')}</p>

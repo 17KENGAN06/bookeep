@@ -1,4 +1,3 @@
-import { vocabActions } from '@/hooks/useVocab';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -60,7 +59,6 @@ export function Learn({ cards, pool, direction }: GameProps) {
   const pick = (i: number) => {
     if (picked !== null) return;
     setPicked(i);
-    if (step) vocabActions.practice(step.card.id, options[i] === right);
   };
   const pickedRight = picked !== null && options[picked] === right;
 

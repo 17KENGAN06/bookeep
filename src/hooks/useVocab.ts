@@ -2,8 +2,8 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchPublishedBooks } from '@/services/books';
 import { VocabNotReadyError, vocabBackend } from '@/services/vocab';
-import type { NewVocabCard, VocabCard, VocabFolder, VocabSet } from '@/types/vocab';
-import { isDue, schedule, stageOf, LONG_TERM, type Grade } from '@/utils/srs';
+import type { NewVocabCard, VocabCard, VocabFolder, VocabSet, VocabSetLink } from '@/types/vocab';
+import { schedule, type Grade } from '@/utils/srs';
 import { rememberBookLanguages, rememberCardLanguages } from '@/utils/vocabLanguage';
 
 /**
@@ -19,9 +19,12 @@ type State = {
   folders: VocabFolder[];
   sets: VocabSet[];
   cards: VocabCard[];
+  links: VocabSetLink[];
+  linksReady: boolean;
 };
 
-let state: State = { owner: null, status: 'idle', folders: [], sets: [], cards: [] };
+const EMPTY = { folders: [], sets: [], cards: [], links: [], linksReady: true };
+let state: State = { owner: null, status: 'idle', ...EMPTY };
 const listeners = new Set<() => void>();
 let loading: Promise<void> | null = null;
 
@@ -37,16 +40,16 @@ function subscribe(listener: () => void) {
 
 async function load(owner: string, force = false) {
   if (!force && state.owner === owner && (state.status === 'ready' || loading)) return loading ?? undefined;
-  setState({ owner, status: 'loading', ...(state.owner !== owner ? { folders: [], sets: [], cards: [] } : {}) });
+  setState({ owner, status: 'loading', ...(state.owner !== owner ? EMPTY : {}) });
   loading = vocabBackend()
     .load()
-    .then(async ({ folders, sets, cards }) => {
+    .then(async ({ folders, sets, cards, links, linksReady }) => {
       // Which language each saved word is in (English or Finnish book), for read-aloud.
       await fetchPublishedBooks()
         .then(rememberBookLanguages)
         .catch(() => undefined);
       rememberCardLanguages(cards);
-      if (state.owner === owner) setState({ status: 'ready', folders, sets, cards });
+      if (state.owner === owner) setState({ status: 'ready', folders, sets, cards, links, linksReady });
     })
     .catch((error: unknown) => {
       if (state.owner === owner) setState({ status: error instanceof VocabNotReadyError ? 'not_ready' : 'error' });
@@ -60,24 +63,6 @@ async function load(owner: string, force = false) {
 function resync() {
   if (state.owner) void load(state.owner, true);
 }
-
-/** What reviews did since the current game started: shown on its result screen. */
-export type StepTally = { up: number; longTerm: number; again: number; reset: number };
-let tally: StepTally = { up: 0, longTerm: 0, again: 0, reset: 0 };
-
-function countStep(card: VocabCard, stage: number, grade: Grade) {
-  if (grade === 1) tally = { ...tally, reset: tally.reset + 1 };
-  else if (grade === 2) tally = { ...tally, again: tally.again + 1 };
-  else if (stage === LONG_TERM && stageOf(card) !== LONG_TERM) tally = { ...tally, up: tally.up + 1, longTerm: tally.longTerm + 1 };
-  else tally = { ...tally, up: tally.up + 1 };
-}
-
-export const stepTally = {
-  reset() {
-    tally = { up: 0, longTerm: 0, again: 0, reset: 0 };
-  },
-  read: () => tally,
-};
 
 const TARGETS_KEY = 'bookeep_vocab_targets';
 
@@ -155,7 +140,13 @@ export const vocabActions = {
   },
 
   async deleteSet(id: string) {
-    setState({ sets: state.sets.filter((set) => set.id !== id), cards: state.cards.filter((card) => card.set_id !== id) });
+    const cards = state.cards.filter((card) => card.set_id !== id);
+    const left = new Set(cards.map((card) => card.id));
+    setState({
+      sets: state.sets.filter((set) => set.id !== id),
+      cards,
+      links: state.links.filter((link) => link.set_id !== id && left.has(link.card_id)),
+    });
     await vocabBackend().deleteSet(id).catch((error) => {
       resync();
       throw error;
@@ -181,11 +172,14 @@ export const vocabActions = {
 
   async moveCards(ids: string[], setId: string) {
     const move = new Set(ids);
+    const linked = state.links.filter((link) => link.set_id === setId && move.has(link.card_id)).map((link) => link.card_id);
     setState({
       cards: state.cards.map((card) => (move.has(card.id) ? { ...card, set_id: setId } : card)),
+      links: state.links.filter((link) => !(link.set_id === setId && move.has(link.card_id))),
       sets: touchSet(setId),
     });
-    await vocabBackend().moveCards(ids, setId).catch((error) => {
+    const backend = vocabBackend();
+    await Promise.all([backend.moveCards(ids, setId), linked.length ? backend.removeLinks(setId, linked) : null]).catch((error) => {
       resync();
       throw error;
     });
@@ -193,7 +187,7 @@ export const vocabActions = {
 
   async deleteCards(ids: string[]) {
     const drop = new Set(ids);
-    setState({ cards: state.cards.filter((card) => !drop.has(card.id)) });
+    setState({ cards: state.cards.filter((card) => !drop.has(card.id)), links: state.links.filter((link) => !drop.has(link.card_id)) });
     await vocabBackend().deleteCards(ids).catch((error) => {
       resync();
       throw error;
@@ -203,20 +197,35 @@ export const vocabActions = {
   /** Review answer: the word moves along 3 → 7 → 30 days (or back). */
   review(card: VocabCard, grade: Grade) {
     const next = schedule(card, grade);
-    countStep(card, next.reps, grade);
     void vocabActions.updateCard(card.id, next).catch(() => undefined);
     return { ...card, ...next };
   },
 
   /**
-   * An answer in any game. Only a word due today counts: right moves it to the next step,
-   * wrong keeps it on its step for tomorrow. Practice with other words changes nothing.
-   * Once counted the word is no longer due, so only the first answer of the day counts.
+   * Adds words to one more set. They keep their own set and their date, and stay one word:
+   * the same review steps wherever they are shown.
    */
-  practice(cardId: string, right: boolean) {
-    const card = state.cards.find((item) => item.id === cardId);
-    if (!card || !isDue(card)) return null;
-    return vocabActions.review(card, right ? 3 : 2);
+  async addToSet(cardIds: string[], setId: string) {
+    const own = new Set(state.cards.filter((card) => card.set_id === setId).map((card) => card.id));
+    const have = new Set(state.links.filter((link) => link.set_id === setId).map((link) => link.card_id));
+    const add = [...new Set(cardIds)].filter((id) => !own.has(id) && !have.has(id));
+    if (!add.length) return 0;
+    setState({ links: [...state.links, ...add.map((card_id) => ({ set_id: setId, card_id }))], sets: touchSet(setId) });
+    await vocabBackend().addLinks(setId, add).catch((error) => {
+      resync();
+      throw error;
+    });
+    return add.length;
+  },
+
+  /** Takes words out of a set they were added to; the words themselves stay. */
+  async removeFromSet(cardIds: string[], setId: string) {
+    const drop = new Set(cardIds);
+    setState({ links: state.links.filter((link) => !(link.set_id === setId && drop.has(link.card_id))) });
+    await vocabBackend().removeLinks(setId, cardIds).catch((error) => {
+      resync();
+      throw error;
+    });
   },
 
   /**
@@ -256,6 +265,21 @@ export const vocabActions = {
   },
 };
 
+/** Words in these sets: their own words and words added to them, each once. */
+export function cardsInSets(
+  vocab: { cards: VocabCard[]; links: VocabSetLink[] },
+  setIds: Iterable<string>,
+): VocabCard[] {
+  const ids = new Set(setIds);
+  const linked = new Set(vocab.links.filter((link) => ids.has(link.set_id)).map((link) => link.card_id));
+  return vocab.cards.filter((card) => ids.has(card.set_id) || linked.has(card.id));
+}
+
+/** Every set a word is in: its own first, then the ones it was added to. */
+export function setsOfCard(vocab: { links: VocabSetLink[] }, card: VocabCard): string[] {
+  return [card.set_id, ...vocab.links.filter((link) => link.card_id === card.id && link.set_id !== card.set_id).map((link) => link.set_id)];
+}
+
 /** The vocabulary of the signed-in account (or of this browser in a local preview). */
 export function useVocab() {
   const { user, isConfigured, isLoading } = useAuth();
@@ -265,7 +289,7 @@ export function useVocab() {
   useEffect(() => {
     if (isLoading) return;
     if (!owner) {
-      if (state.owner) setState({ owner: null, status: 'idle', folders: [], sets: [], cards: [] });
+      if (state.owner) setState({ owner: null, status: 'idle', ...EMPTY });
       return;
     }
     void load(owner);
@@ -277,6 +301,8 @@ export function useVocab() {
     folders: mine ? snapshot.folders : [],
     sets: mine ? snapshot.sets : [],
     cards: mine ? snapshot.cards : [],
+    links: mine ? snapshot.links : [],
+    linksReady: mine ? snapshot.linksReady : true,
     signedIn: Boolean(owner),
     authLoading: isLoading,
     ...vocabActions,
