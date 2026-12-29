@@ -1134,7 +1134,7 @@
       "startsOn": "Suunnitelma alkaa {{date}}.",
       "noWords": "ei sanoja",
       "dayEmpty": "Tälle päivälle ei riittänyt sanoja. Lisää sanoja alla.",
-      "locked": "Nämä ovat tulevan päivän sanat. Niitä voi opetella peleissä omana päivänään.",
+      "locked": "Tämä päivä on vasta tulossa: voit opetella sen jo nyt, ja sanat pysyvät omalla päivällään.",
       "studyNote": "Päivän sanat missä tahansa pelissä. 3 päivän päästä ne tulevat suunnitelman kertaukseen.",
       "preparing": "Valmistellaan päivän sanoja…",
       "moreTitle": "Lisää sanoja suunnitelmaan",

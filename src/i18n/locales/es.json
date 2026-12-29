@@ -1135,7 +1135,7 @@
       "startsOn": "El plan empieza el {{date}}.",
       "noWords": "sin palabras",
       "dayEmpty": "No alcanzaron las palabras para este día. Añade palabras abajo.",
-      "locked": "Son las palabras de un día que viene. Podrás estudiarlas en los juegos en su día.",
+      "locked": "Este día aún no ha llegado: puedes estudiarlo ya, y las palabras siguen en su fecha.",
       "studyNote": "Las palabras del día en cualquier juego. En 3 días llegan al repaso del plan.",
       "preparing": "Preparando las palabras del día…",
       "moreTitle": "Añadir palabras al plan",

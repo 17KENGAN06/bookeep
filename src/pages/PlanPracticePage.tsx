@@ -13,7 +13,7 @@ import { PlanTranslateError } from '@/services/vocabPlan';
 import type { PlanSentence, VocabPlan } from '@/types/vocab';
 import { cn } from '@/utils/cn';
 import { dayLabel } from '@/utils/vocabDays';
-import { lastOpenDay, planDayKey, wordIndexesFor } from '@/utils/vocabPlan';
+import { planDayKey, wordIndexesFor } from '@/utils/vocabPlan';
 
 /**
  * Sentence practice for one day of a word plan: every word of the day in several short sentences,
@@ -547,8 +547,8 @@ export function PlanPracticePage() {
   const missing = plan ? indexes.filter((index) => !plan.words[index]?.sentences?.length).length : 0;
 
   useEffect(() => {
-    if (!plan || day < 1 || day > lastOpenDay(plan)) return;
-    void deliver(plan.id).catch(() => undefined);
+    if (!plan || day < 1 || !indexes.length) return;
+    void deliver(plan.id, day).catch(() => undefined);
     if (!missing) return;
     let active = true;
     setLoading(true);
@@ -591,7 +591,7 @@ export function PlanPracticePage() {
       </Container>
     );
   }
-  if (!plan || day < 1 || day > lastOpenDay(plan) || !indexes.length) return <Navigate to={backTo} replace />;
+  if (!plan || day < 1 || !indexes.length) return <Navigate to={backTo} replace />;
 
   const locale = i18n.resolvedLanguage ?? 'en';
   const title = t(`vocab.practice.kinds.${kind}.name`);

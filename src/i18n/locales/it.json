@@ -1135,7 +1135,7 @@
       "startsOn": "Il piano inizia il {{date}}.",
       "noWords": "nessuna parola",
       "dayEmpty": "Per questo giorno non sono bastate le parole. Aggiungile qui sotto.",
-      "locked": "Sono le parole di un giorno futuro. Potrai studiarle nei giochi nel loro giorno.",
+      "locked": "Questo giorno deve ancora arrivare: puoi studiarlo già ora, le parole restano alla loro data.",
       "studyNote": "Le parole del giorno in qualsiasi gioco. Tra 3 giorni arrivano nel ripasso del piano.",
       "preparing": "Preparo le parole del giorno…",
       "moreTitle": "Aggiungi parole al piano",

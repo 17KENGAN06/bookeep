@@ -453,30 +453,6 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
           </div>
           {!pickedCount ? (
             <p className="border-t border-line px-4 py-3 text-sm text-muted">{t('vocab.plan.dayEmpty')}</p>
-          ) : !pickedOpen ? (
-            <>
-              <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-sm text-muted">
-                <CalendarRange className="h-4 w-4 shrink-0" aria-hidden />
-                {t('vocab.plan.locked')}
-              </p>
-              <ul className="word-list">
-                {wordIndexesFor(plan, picked).map((index) => (
-                  <li key={index} className="word-row">
-                    <div className="word-row-main !cursor-default">
-                      <div className="word-row-text">
-                        <span className="truncate font-semibold text-ink" lang={plan.language}>
-                          {plan.words[index].term}
-                        </span>
-                        <span className="truncate text-sm text-muted">{plan.words[index].definition || '—'}</span>
-                      </div>
-                      <div className="word-row-actions !opacity-100">
-                        <SpeakButton text={plan.words[index].term} language={plan.language} />
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
           ) : (
             <>
               <div className="plan-practice border-t border-line px-4 py-4">
@@ -496,10 +472,11 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
               </div>
               <div className="border-t border-line px-4 py-3">
                 <p className="text-xs text-muted">{t('vocab.plan.studyNote')}</p>
-                <DayGames plan={plan} day={picked} count={pickedCards.length} />
+                <DayGames plan={plan} day={picked} count={pickedCount} />
+                {!pickedOpen ? <p className="mt-2.5 text-xs text-faint">{t('vocab.plan.locked')}</p> : null}
               </div>
               <ul className="word-list">
-                {pickedCards.map((card) => (
+                {(pickedOpen ? pickedCards : []).map((card) => (
                   <li key={card.id} className="word-row">
                     <div className="word-row-main !cursor-default">
                       <div className="word-row-text">
@@ -514,7 +491,23 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
                     </div>
                   </li>
                 ))}
-                {!pickedCards.length ? <li className="px-4 py-3 text-sm text-muted">{t('vocab.plan.preparing')}</li> : null}
+                {!pickedOpen || !pickedCards.length
+                  ? wordIndexesFor(plan, picked).map((index) => (
+                      <li key={index} className="word-row">
+                        <div className="word-row-main !cursor-default">
+                          <div className="word-row-text">
+                            <span className="truncate font-semibold text-ink" lang={plan.language}>
+                              {plan.words[index].term}
+                            </span>
+                            <span className="truncate text-sm text-muted">{plan.words[index].definition || '—'}</span>
+                          </div>
+                          <div className="word-row-actions !opacity-100">
+                            <SpeakButton text={plan.words[index].term} language={plan.language} />
+                          </div>
+                        </div>
+                      </li>
+                    ))
+                  : null}
               </ul>
             </>
           )}

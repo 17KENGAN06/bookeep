@@ -1184,7 +1184,7 @@
       "startsOn": "The plan starts on {{date}}.",
       "noWords": "no words",
       "dayEmpty": "There weren’t enough words for this day. Add words below.",
-      "locked": "These are the words of a coming day. You can study them in games on that day.",
+      "locked": "This day is still ahead: you can study it now, and the words stay on their own date.",
       "studyNote": "Today’s words in any game. In 3 days they come to the plan review.",
       "preparing": "Getting today’s words ready…",
       "moreTitle": "Add words to the plan",

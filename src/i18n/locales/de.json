@@ -1134,7 +1134,7 @@
       "startsOn": "Der Plan beginnt am {{date}}.",
       "noWords": "keine Wörter",
       "dayEmpty": "Für diesen Tag haben die Wörter nicht gereicht. Füge unten Wörter hinzu.",
-      "locked": "Das sind die Wörter eines kommenden Tages. In den Spielen lernst du sie an ihrem Tag.",
+      "locked": "Dieser Tag kommt erst noch: Du kannst ihn schon jetzt lernen, die Wörter bleiben an ihrem Datum.",
       "studyNote": "Die Wörter des Tages in jedem Spiel. Nach 3 Tagen kommen sie in die Plan-Wiederholung.",
       "preparing": "Wörter des Tages werden vorbereitet…",
       "moreTitle": "Wörter zum Plan hinzufügen",

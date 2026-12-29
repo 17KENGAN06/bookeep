@@ -271,7 +271,7 @@ export const vocabActions = {
   },
 };
 
-const delivering = new Set<string>();
+const delivering = new Map<string, Promise<void>>();
 
 export const planActions = {
   /** A new month plan: its own set, and the translated words waiting for their days. */
@@ -351,18 +351,31 @@ export const planActions = {
    * Gives out the words of today and of earlier days that are still waiting: they become cards
    * in the plan's set (dated today), so games, the list by date and the review see them.
    */
-  async deliver(id: string) {
-    if (delivering.has(id)) return;
+  deliver(id: string, day?: number): Promise<void> {
+    // One delivery per plan at a time; a later call (e.g. for a day opened early) waits its turn.
+    const previous = delivering.get(id) ?? Promise.resolve();
+    const next = previous.catch(() => undefined).then(() => planActions.deliverNow(id, day));
+    delivering.set(id, next);
+    void next.finally(() => {
+      if (delivering.get(id) === next) delivering.delete(id);
+    }).catch(() => undefined);
+    return next;
+  },
+
+  /** Also gives out the words of `day` when it is played ahead of its date. */
+  async deliverNow(id: string, day?: number) {
     const plan = state.plans.find((item) => item.id === id);
     if (!plan || !state.sets.some((set) => set.id === plan.set_id)) return;
     const upTo = lastOpenDay(plan);
     const waiting: number[] = [];
-    for (let day = 1; day <= upTo; day += 1) {
-      for (const index of wordIndexesFor(plan, day)) if (!plan.words[index].card_id) waiting.push(index);
+    const days = new Set<number>();
+    for (let d = 1; d <= upTo; d += 1) days.add(d);
+    if (day && day >= 1) days.add(day);
+    for (const d of [...days].sort((a, b) => a - b)) {
+      for (const index of wordIndexesFor(plan, d)) if (!plan.words[index].card_id) waiting.push(index);
     }
     if (!waiting.length) return;
-    delivering.add(id);
-    try {
+    {
       const created = await vocabActions.addCards(
         plan.set_id,
         waiting.map((index) => ({
@@ -379,8 +392,6 @@ export const planActions = {
         if (words[index]) words[index].card_id = created[i].id;
       });
       await planActions.updatePlan(id, { words });
-    } finally {
-      delivering.delete(id);
     }
   },
 };

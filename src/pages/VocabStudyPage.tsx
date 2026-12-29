@@ -22,7 +22,7 @@ import { TrueFalse } from '@/components/vocab/games/TrueFalse';
 import { Write } from '@/components/vocab/games/Write';
 import { cardsInSets, splitCards, useVocab } from '@/hooks/useVocab';
 import { dayKey, dayLabel, isDayKey } from '@/utils/vocabDays';
-import { lastOpenDay, planDayKey } from '@/utils/vocabPlan';
+import { planDayKey } from '@/utils/vocabPlan';
 import type { StudyMode } from '@/types/vocab';
 import { cn } from '@/utils/cn';
 
@@ -85,15 +85,15 @@ export function VocabStudyPage() {
   const { deliver } = vocab;
   // Opened straight from a link: today's plan words may not be cards yet.
   useEffect(() => {
-    if (plan) void deliver(plan.id).catch(() => undefined);
-  }, [plan, deliver]);
+    if (plan) void deliver(plan.id, planDay).catch(() => undefined);
+  }, [plan, deliver, planDay]);
   // /vocabulary/review?folder=… reviews one folder's sets.
   const [search] = useSearchParams();
   const folder = allSets ? vocab.folders.find((item) => item.id === search.get('folder')) : undefined;
   const reviewPlan = allSets ? vocab.plans.find((item) => item.id === search.get('plan')) : undefined;
   const planScope = allSets && (search.get('scope') === 'plan' || Boolean(reviewPlan));
   const setCards = useMemo(() => {
-    if (params.planId) return plan && planDay <= lastOpenDay(plan) ? planDayCards(plan, planDay, vocab.cards) : [];
+    if (params.planId) return plan ? planDayCards(plan, planDay, vocab.cards) : [];
     const parts = splitCards(vocab);
     // A day of words from books (plan words have their own days in the plan).
     if (day) return parts.book.filter((card) => dayKey(card.created_at) === day);
