@@ -2,6 +2,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchPublishedBooks } from '@/services/books';
 import { VocabNotReadyError, vocabBackend } from '@/services/vocab';
+import { fetchSentences } from '@/services/vocabPlan';
 import type { NewVocabCard, PlanWord, VocabCard, VocabFolder, VocabPlan, VocabSet, VocabSetLink } from '@/types/vocab';
 import { schedule, type Grade } from '@/utils/srs';
 import { rememberBookLanguages, rememberCardLanguages, rememberTermLanguage } from '@/utils/vocabLanguage';
@@ -318,6 +319,25 @@ export const planActions = {
     return fresh.length;
   },
 
+  /** Practice sentences for these words of the plan, asked from the AI once and kept in the plan. */
+  async ensureSentences(id: string, indexes: number[]) {
+    const plan = state.plans.find((item) => item.id === id);
+    if (!plan) return;
+    const need = indexes.filter((index) => plan.words[index] && !plan.words[index].sentences?.length);
+    if (!need.length) return;
+    const found = await fetchSentences(
+      need.map((index) => ({ term: plan.words[index].term, definition: plan.words[index].definition })),
+      plan.language,
+      plan.target,
+    );
+    const latest = state.plans.find((item) => item.id === id) ?? plan;
+    const words = latest.words.map((word) => ({ ...word }));
+    need.forEach((index, i) => {
+      if (words[index] && found[i]?.length) words[index].sentences = found[i];
+    });
+    await planActions.updatePlan(id, { words });
+  },
+
   /** Removes the plan; the words of days already given stay in its set. */
   async deletePlan(id: string) {
     setState({ plans: state.plans.filter((plan) => plan.id !== id) });
@@ -373,6 +393,25 @@ export function cardsInSets(
   const ids = new Set(setIds);
   const linked = new Set(vocab.links.filter((link) => ids.has(link.set_id)).map((link) => link.card_id));
   return vocab.cards.filter((card) => ids.has(card.set_id) || linked.has(card.id));
+}
+
+/**
+ * The vocabulary has two separate parts: words saved while reading a book ("Words" and its own
+ * review) and the words of word plans (the "Plan" tab with its own review). Older words that are
+ * neither (hand-made sets, imports, the AI trainer) are kept and shown apart.
+ */
+export function splitCards(vocab: { cards: VocabCard[]; sets: VocabSet[]; plans: VocabPlan[] }) {
+  const planSets = new Set(vocab.plans.map((plan) => plan.set_id));
+  const bookSets = new Set(vocab.sets.filter((set) => set.book_id).map((set) => set.id));
+  const book: VocabCard[] = [];
+  const plan: VocabCard[] = [];
+  const other: VocabCard[] = [];
+  for (const card of vocab.cards) {
+    if (planSets.has(card.set_id)) plan.push(card);
+    else if (card.book_id || bookSets.has(card.set_id)) book.push(card);
+    else other.push(card);
+  }
+  return { book, plan, other, planSets };
 }
 
 /** Every set a word is in: its own first, then the ones it was added to. */

@@ -27,6 +27,7 @@ const AdminLoginPage = lazyPage(() => import('@/pages/admin/AdminLoginPage').the
 const ReaderPage = lazyPage(loadReaderPage);
 const ArticlesPage = lazyPage(() => import('@/pages/ArticlesPage').then((module) => module.ArticlesPage));
 const ArticlePage = lazyPage(() => import('@/pages/ArticlePage').then((module) => module.ArticlePage));
+const PlanPracticePage = lazyPage(() => import('@/pages/PlanPracticePage').then((module) => module.PlanPracticePage));
 const VocabularyPage = lazyPage(() => import('@/pages/VocabularyPage').then((module) => module.VocabularyPage));
 const VocabSetPage = lazyPage(() => import('@/pages/VocabSetPage').then((module) => module.VocabSetPage));
 const PracticePage = lazyPage(() => import('@/pages/PracticePage').then((module) => module.PracticePage));
@@ -82,6 +83,7 @@ export function AppRoutes() {
           </Route>
           <Route path="/practice" element={<Navigate to="/coach/chat" replace />} />
           <Route path="/vocabulary/day/:day/:mode" element={<VocabGate><VocabStudyPage /></VocabGate>} />
+          <Route path="/vocabulary/plan/:planId/:planDay/practice" element={<VocabGate><PlanPracticePage /></VocabGate>} />
           <Route path="/vocabulary/plan/:planId/:planDay/:mode" element={<VocabGate><VocabStudyPage /></VocabGate>} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />

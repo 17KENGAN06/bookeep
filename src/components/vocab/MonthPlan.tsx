@@ -5,7 +5,9 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/common/Toast';
 import { SpeakButton } from '@/components/vocab/kit';
 import { LEVELS, MODES } from '@/components/vocab/modes';
-import { useVocab } from '@/hooks/useVocab';
+import { ReviewLadder } from '@/components/vocab/Ladder';
+import { ReviewPanel } from '@/components/vocab/ReviewPanel';
+import { splitCards, useVocab } from '@/hooks/useVocab';
 import { PlanTranslateError, translateWords } from '@/services/vocabPlan';
 import type { VocabCard, VocabPlan } from '@/types/vocab';
 import { cn } from '@/utils/cn';
@@ -319,6 +321,7 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const moreWords = useMemo(() => parseWordList(more), [more]);
   const c = coverage(plan.words.length, plan.per_day, total);
+  const planCards = useMemo(() => vocab.cards.filter((card) => card.set_id === plan.set_id), [vocab.cards, plan.set_id]);
 
   const pickedCards = picked ? planDayCards(plan, picked, vocab.cards) : [];
   const pickedOpen = picked !== null && picked <= openUpTo;
@@ -372,6 +375,10 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
       </div>
 
       <CoverageNote words={plan.words.length} perDay={plan.per_day} days={total} />
+
+      {planCards.length ? (
+        <ReviewPanel cards={planCards} to={`/vocabulary/review?plan=${plan.id}`} title={t('vocab.split.planReviewTitle')} note={t('vocab.split.planReviewNote')} compact />
+      ) : null}
 
       {now.when === 'before' ? (
         <p className="plan-note">
@@ -453,6 +460,21 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
             </p>
           ) : (
             <>
+              <div className="plan-practice border-t border-line px-4 py-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="icon-tile icon-tile-sm text-accent" aria-hidden>
+                    <Sparkles />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-ink">{t('vocab.practice.title')}</p>
+                    <p className="text-sm text-muted">{t('vocab.practice.lead')}</p>
+                  </div>
+                  <Link to={`/vocabulary/plan/${plan.id}/${picked}/practice`} className="btn btn-primary">
+                    <Sparkles className="h-4 w-4" aria-hidden />
+                    {t('vocab.practice.start')}
+                  </Link>
+                </div>
+              </div>
               <div className="border-t border-line px-4 py-3">
                 <p className="text-xs text-muted">{t('vocab.plan.studyNote')}</p>
                 <DayGames plan={plan} day={picked} count={pickedCards.length} />
@@ -567,6 +589,7 @@ export function MonthPlans() {
     );
   }
 
+  const planCards = splitCards(vocab).plan;
   const sorted = [...vocab.plans].sort((a, b) => (a.start_date < b.start_date ? -1 : a.start_date > b.start_date ? 1 : 0));
   return (
     <div className="mt-6">
@@ -577,6 +600,11 @@ export function MonthPlans() {
           {t('vocab.plan.new')}
         </button>
       </div>
+      {planCards.length ? (
+        <div className="mt-5">
+          <ReviewPanel cards={planCards} to="/vocabulary/review?scope=plan" title={t('vocab.split.planReviewTitle')} note={t('vocab.split.planReviewNote')} />
+        </div>
+      ) : null}
       <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {sorted.map((item) => {
           const now = planToday(item);
@@ -618,6 +646,7 @@ export function MonthPlans() {
           );
         })}
       </div>
+      {planCards.length ? <ReviewLadder cards={planCards} className="mt-8" /> : null}
     </div>
   );
 }

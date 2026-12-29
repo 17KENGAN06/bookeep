@@ -1135,7 +1135,7 @@
       "noWords": "keine Wörter",
       "dayEmpty": "Für diesen Tag haben die Wörter nicht gereicht. Füge unten Wörter hinzu.",
       "locked": "Die Wörter dieses Tages öffnen sich an ihrem Tag.",
-      "studyNote": "Die Wörter des Tages in jedem Spiel. Nach 3 Tagen erscheinen sie in der Wiederholung.",
+      "studyNote": "Die Wörter des Tages in jedem Spiel. Nach 3 Tagen kommen sie in die Plan-Wiederholung.",
       "preparing": "Wörter des Tages werden vorbereitet…",
       "moreTitle": "Wörter zum Plan hinzufügen",
       "moreLead": "Neue Wörter kommen ans Ende des Plans.",
@@ -1170,6 +1170,69 @@
       "badRange": "Wähle Daten: 1 bis {{count}} Tage, das Ende nicht vor dem Anfang.",
       "enough_one": "Die Wörter reichen für den ganzen Plan ({{count}} Tag).",
       "enough_other": "Die Wörter reichen für den ganzen Plan ({{count}} Tage)."
+    },
+    "practice": {
+      "title": "Üben in Sätzen",
+      "lead": "Jedes Wort des Tages in mehreren lebendigen Sätzen: einsetzen, verstehen, bauen, schreiben.",
+      "start": "Starten",
+      "newWord": "Neues Wort",
+      "showTranslation": "Übersetzung zeigen",
+      "buildHint": "Tippe die Wörter der Reihe nach an",
+      "reset": "Zurücksetzen",
+      "typeHint": "Schreibe das Wort für „{{word}}“ in der richtigen Form.",
+      "typePlaceholder": "Wort für die Lücke",
+      "checkQuestion": "Steht das Wort hier richtig?",
+      "checkYes": "Ja, richtig",
+      "checkNo": "Nein, falsches Wort",
+      "checkFixed": "Richtig:",
+      "noSentences": "Für diese Wörter gibt es noch keine Sätze.",
+      "doneGreat": "Super! Die Wörter des Tages sitzen",
+      "doneGood": "Gut! Noch etwas üben",
+      "doneKeep": "Guter Anfang: wiederhole die Fehler",
+      "summary": "{{right}} von {{total}} richtig",
+      "bestCombo": "beste Serie: {{count}}",
+      "onlyMistakes": "Nur Fehler",
+      "backToPlan": "Zurück zum Plan",
+      "combo": "Serie: {{count}}",
+      "preparing": "Die KI schreibt Sätze für die Wörter des Tages…",
+      "retry": "Noch einmal versuchen",
+      "kinds": {
+        "mix": {
+          "name": "Tagesmarathon",
+          "text": "Alles hintereinander: kennenlernen, Lücken, Bedeutung, Satzbau, Schreiben. Fehler kommen am Ende wieder."
+        },
+        "pick": {
+          "name": "Lücke füllen",
+          "text": "Wähle das Wort, das in die Lücke passt."
+        },
+        "meaning": {
+          "name": "Sinn verstehen",
+          "text": "Lies den Satz und wähle die Übersetzung."
+        },
+        "build": {
+          "name": "Satz bauen",
+          "text": "Ordne die Wörter nach der Übersetzung."
+        },
+        "type": {
+          "name": "Wort schreiben",
+          "text": "Schreibe das Wort in der richtigen Form in die Lücke."
+        },
+        "check": {
+          "name": "Richtig oder falsch",
+          "text": "Entscheide, ob das Wort richtig steht."
+        }
+      }
+    },
+    "split": {
+      "reviewNote": "Hier werden nur Wörter aus Büchern wiederholt. Plan-Wörter haben ihre eigene Wiederholung im Tab „Plan“.",
+      "wordsLead": "Wörter, die du beim Lesen gespeichert hast, nach Tagen. Jeden Tag kannst du in den Spielen lernen.",
+      "empty": "Markiere ein Wort im Buch, tippe auf „Erklären“ und dann „In den Wortschatz“. Das Wort erscheint hier.",
+      "otherTitle": "Andere Wörter: {{count}}",
+      "otherText": "Alte Sets, Importe und Wörter aus dem KI-Trainer. Sie bleiben erhalten, sind aber nicht Teil der Wiederholung der Buchwörter.",
+      "tip": "Tipp: Markiere beim Lesen ein Wort, tippe auf „Erklären“ und dann „In den Wortschatz“. Es landet hier mit Übersetzung und dem Satz aus dem Buch.",
+      "planReview": "Plan-Wiederholung",
+      "planReviewTitle": "Plan-Wiederholung heute",
+      "planReviewNote": "Plan-Wörter werden getrennt von Buchwörtern wiederholt: 3 → 7 → 30 Tage."
     }
   },
   "articles": {

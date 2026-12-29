@@ -20,7 +20,7 @@ import { Scramble, scrambleFits } from '@/components/vocab/games/Scramble';
 import { Test } from '@/components/vocab/games/Test';
 import { TrueFalse } from '@/components/vocab/games/TrueFalse';
 import { Write } from '@/components/vocab/games/Write';
-import { cardsInSets, useVocab } from '@/hooks/useVocab';
+import { cardsInSets, splitCards, useVocab } from '@/hooks/useVocab';
 import { dayKey, dayLabel, isDayKey } from '@/utils/vocabDays';
 import { lastOpenDay, planDayKey } from '@/utils/vocabPlan';
 import type { StudyMode } from '@/types/vocab';
@@ -90,14 +90,21 @@ export function VocabStudyPage() {
   // /vocabulary/review?folder=… reviews one folder's sets.
   const [search] = useSearchParams();
   const folder = allSets ? vocab.folders.find((item) => item.id === search.get('folder')) : undefined;
+  const reviewPlan = allSets ? vocab.plans.find((item) => item.id === search.get('plan')) : undefined;
+  const planScope = allSets && (search.get('scope') === 'plan' || Boolean(reviewPlan));
   const setCards = useMemo(() => {
     if (params.planId) return plan && planDay <= lastOpenDay(plan) ? planDayCards(plan, planDay, vocab.cards) : [];
-    if (day) return vocab.cards.filter((card) => dayKey(card.created_at) === day);
+    const parts = splitCards(vocab);
+    // A day of words from books (plan words have their own days in the plan).
+    if (day) return parts.book.filter((card) => dayKey(card.created_at) === day);
     if (!allSets) return cardsInSets(vocab, [setId]);
-    if (!folder) return vocab.cards;
+    // /vocabulary/review: words from books. ?scope=plan: words of all plans; ?plan=…: one plan.
+    if (reviewPlan) return vocab.cards.filter((card) => card.set_id === reviewPlan.set_id);
+    if (planScope) return parts.plan;
+    if (!folder) return parts.book;
     return cardsInSets(vocab, vocab.sets.filter((item) => item.folder_id === folder.id).map((item) => item.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allSets, day, folder, vocab.cards, vocab.links, vocab.sets, setId, plan, planDay]);
+  }, [allSets, day, folder, vocab.cards, vocab.links, vocab.sets, vocab.plans, setId, plan, planDay, planScope, reviewPlan]);
   const hasStarred = setCards.some((card) => card.starred);
   const cards = useMemo(
     () => (starredOnly && hasStarred ? setCards.filter((card) => card.starred) : setCards),
@@ -119,7 +126,7 @@ export function VocabStudyPage() {
           ? playable
           : cards,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [round, starredOnly, vocab.status, setId, day, folder?.id, roundSize, info?.mode, plan?.id, planDay, setCards.length],
+    [round, starredOnly, vocab.status, setId, day, folder?.id, roundSize, info?.mode, plan?.id, planDay, setCards.length, planScope, reviewPlan?.id],
   );
 
   const gameKey = `${info?.mode}-${round}`;
@@ -129,9 +136,11 @@ export function VocabStudyPage() {
     : day
     ? `/vocabulary?day=${day}`
     : allSets
-      ? folder
-        ? `/vocabulary?tab=review&folder=${folder.id}`
-        : '/vocabulary?tab=review'
+      ? reviewPlan
+        ? `/vocabulary?tab=plan&plan=${reviewPlan.id}`
+        : planScope
+          ? '/vocabulary?tab=plan'
+          : '/vocabulary?tab=review'
       : `/vocabulary/sets/${setId}`;
   const dayWords = { today: t('vocab.days.today'), yesterday: t('vocab.days.yesterday') };
   const dayTitle = day
@@ -187,7 +196,7 @@ export function VocabStudyPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to={backTo} className="text-link inline-flex min-w-0 items-center gap-1.5 text-sm">
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">{day || params.planId ? dayTitle : allSets ? (folder?.title ?? t('vocab.title')) : set?.title}</span>
+            <span className="truncate">{day || params.planId ? dayTitle : allSets ? (planScope ? t('vocab.split.planReview') : (folder?.title ?? t('vocab.title'))) : set?.title}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             {hasStarred ? (
@@ -259,7 +268,7 @@ export function VocabStudyPage() {
         ) : null}
 
         {enough ? (
-          <Game key={gameKey} cards={frozen} pool={vocab.cards} direction={direction} setKey={params.planId ? `plan-${params.planId}-${planDay}` : day ? `day-${day}` : allSets ? 'all' : setId} />
+          <Game key={gameKey} cards={frozen} pool={vocab.cards} direction={direction} setKey={params.planId ? `plan-${params.planId}-${planDay}` : day ? `day-${day}` : allSets ? (planScope ? `plan-review-${reviewPlan?.id ?? 'all'}` : 'all') : setId} />
         ) : (
           <p className="vocab-empty-note">{t('vocab.modes.needCards', { count: info.minCards })}</p>
         )}

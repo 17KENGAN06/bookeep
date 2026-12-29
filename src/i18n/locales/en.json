@@ -722,7 +722,7 @@
   "vocab": {
     "title": "Vocabulary",
     "eyebrow": "Your words",
-    "lead": "Words and phrases you saved while reading, in sets you can study with games and spaced repetition.",
+    "lead": "Words from books, word plans and 3 → 7 → 30 day review.",
     "sets": "Sets",
     "cards": "Cards",
     "study": "Study",
@@ -1185,7 +1185,7 @@
       "noWords": "no words",
       "dayEmpty": "There weren’t enough words for this day. Add words below.",
       "locked": "This day’s words open on that day.",
-      "studyNote": "Today’s words in any game. In 3 days they show up in Review.",
+      "studyNote": "Today’s words in any game. In 3 days they come to the plan review.",
       "preparing": "Getting today’s words ready…",
       "moreTitle": "Add words to the plan",
       "moreLead": "New words go to the end of the plan.",
@@ -1220,6 +1220,69 @@
       "badRange": "Choose dates: 1 to {{count}} days, the end not before the start.",
       "enough_one": "Enough words for the whole plan ({{count}} day).",
       "enough_other": "Enough words for the whole plan ({{count}} days)."
+    },
+    "practice": {
+      "title": "Practice in sentences",
+      "lead": "Each word of the day in several lively sentences: fill in, understand, build, write.",
+      "start": "Start",
+      "newWord": "New word",
+      "showTranslation": "Show translation",
+      "buildHint": "Tap the words in order",
+      "reset": "Reset",
+      "typeHint": "Type the word for “{{word}}” in the right form.",
+      "typePlaceholder": "Word for the gap",
+      "checkQuestion": "Is the word in the right place here?",
+      "checkYes": "Yes, right",
+      "checkNo": "No, wrong word",
+      "checkFixed": "Correct:",
+      "noSentences": "There are no sentences for these words yet.",
+      "doneGreat": "Great! Today’s words are yours",
+      "doneGood": "Good! A bit more practice",
+      "doneKeep": "A fine start: go over the mistakes",
+      "summary": "{{right}} of {{total}} right",
+      "bestCombo": "best streak: {{count}}",
+      "onlyMistakes": "Only mistakes",
+      "backToPlan": "Back to the plan",
+      "combo": "Streak: {{count}}",
+      "preparing": "AI is writing sentences for today’s words…",
+      "retry": "Try again",
+      "kinds": {
+        "mix": {
+          "name": "Day marathon",
+          "text": "Everything in a row: meet the word, gaps, meaning, building, writing. Mistakes come back at the end."
+        },
+        "pick": {
+          "name": "Fill the gap",
+          "text": "Choose the word that fits the gap."
+        },
+        "meaning": {
+          "name": "Get the meaning",
+          "text": "Read the sentence and choose its translation."
+        },
+        "build": {
+          "name": "Build the sentence",
+          "text": "Put the words in order using the translation."
+        },
+        "type": {
+          "name": "Write the word",
+          "text": "Type the word into the gap in the right form."
+        },
+        "check": {
+          "name": "True or false",
+          "text": "Decide whether the word is in the right place."
+        }
+      }
+    },
+    "split": {
+      "reviewNote": "Only words from books are reviewed here. Plan words have their own review in the Plan tab.",
+      "wordsLead": "Words you saved while reading, by day. Any day can be studied in the games.",
+      "empty": "Select a word in a book, tap Explain, then Add to vocabulary. The word appears here.",
+      "otherTitle": "Other words: {{count}}",
+      "otherText": "Old sets, imports and words from the AI trainer. They are kept, but not part of the review of book words.",
+      "tip": "Tip: while reading, select a word, tap Explain, then Add to vocabulary. It lands here with its translation and the sentence from the book.",
+      "planReview": "Plan review",
+      "planReviewTitle": "Plan review today",
+      "planReviewNote": "Plan words are reviewed apart from book words: 3 → 7 → 30 days."
     }
   },
   "articles": {

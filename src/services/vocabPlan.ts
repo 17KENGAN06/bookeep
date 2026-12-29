@@ -1,5 +1,6 @@
 import { env, isSupabaseConfigured } from '@/config/env';
 import { getSupabaseClient } from '@/services/supabase';
+import type { PlanSentence } from '@/types/vocab';
 
 /** One translated word of a month plan. */
 export type TranslatedWord = { term: string; definition: string; example: string };
@@ -17,16 +18,16 @@ export class PlanTranslateError extends Error {
 
 /** Words per request: small enough for one quick answer from the model. */
 const CHUNK = 40;
+const SENTENCE_CHUNK = 15;
 
-async function post(words: string[], language: string, ui: string): Promise<TranslatedWord[]> {
+async function call(path: string, payload: unknown): Promise<unknown> {
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const session = await getSupabaseClient()?.auth.getSession().catch(() => null);
   const token = session?.data.session?.access_token;
   if (!token && isSupabaseConfigured()) throw new PlanTranslateError('auth_required');
   if (token) headers.Authorization = `Bearer ${token}`;
 
-  const send = () =>
-    fetch(`${env.apiUrl}/api/vocab/translate`, { method: 'POST', headers, body: JSON.stringify({ words, language, ui }) });
+  const send = () => fetch(`${env.apiUrl}${path}`, { method: 'POST', headers, body: JSON.stringify(payload) });
   let response: Response;
   try {
     response = await send();
@@ -45,7 +46,11 @@ async function post(words: string[], language: string, ui: string): Promise<Tran
     if (response.status === 503) throw new PlanTranslateError('not_configured');
     throw new PlanTranslateError('failed');
   }
-  const data = (await response.json().catch(() => null)) as { items?: Partial<TranslatedWord>[] } | null;
+  return response.json().catch(() => null);
+}
+
+async function post(words: string[], language: string, ui: string): Promise<TranslatedWord[]> {
+  const data = (await call('/api/vocab/translate', { words, language, ui })) as { items?: Partial<TranslatedWord>[] } | null;
   const items = Array.isArray(data?.items) ? data.items : [];
   // Same order as sent; a word the model skipped keeps an empty translation (editable later).
   return words.map((term, i) => ({
@@ -66,6 +71,25 @@ export async function translateWords(
   for (let i = 0; i < words.length; i += CHUNK) {
     out.push(...(await post(words.slice(i, i + CHUNK), language, ui)));
     onProgress?.(out.length);
+  }
+  return out;
+}
+
+/** Three practice sentences per word (same order as given; empty when the AI had none). */
+export async function fetchSentences(
+  words: { term: string; definition: string }[],
+  language: 'en' | 'fi',
+  ui: string,
+): Promise<PlanSentence[][]> {
+  const out: PlanSentence[][] = [];
+  for (let i = 0; i < words.length; i += SENTENCE_CHUNK) {
+    const part = words.slice(i, i + SENTENCE_CHUNK);
+    const data = (await call('/api/vocab/sentences', { words: part, language, ui })) as { items?: { sentences?: PlanSentence[] }[] } | null;
+    const items = Array.isArray(data?.items) ? data.items : [];
+    part.forEach((_, j) => {
+      const list = Array.isArray(items[j]?.sentences) ? items[j].sentences! : [];
+      out.push(list.filter((row) => row && typeof row.text === 'string' && typeof row.form === 'string' && row.text.includes(row.form)));
+    });
   }
   return out;
 }

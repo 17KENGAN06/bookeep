@@ -1,26 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, CheckSquare, ChevronDown, FolderPlus, GraduationCap, Search, Square, Trash2, X } from 'lucide-react';
+import { CalendarDays, CheckSquare, ChevronDown, GraduationCap, Search, Square, Trash2, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/common/Toast';
-import { AddToSetDialog } from '@/components/vocab/AddToSetDialog';
 import { SpeakButton } from '@/components/vocab/kit';
 import { LEVELS, MODES } from '@/components/vocab/modes';
-import { setsOfCard, useVocab } from '@/hooks/useVocab';
+import { useVocab } from '@/hooks/useVocab';
+import type { VocabCard } from '@/types/vocab';
 import { cn } from '@/utils/cn';
 import { dayLabel, groupByDay } from '@/utils/vocabDays';
 
 /**
- * Every saved word, by the day it was added. A day can be studied on its own (any game, free
- * practice), and words can be picked one by one or a whole day at a time and put into sets.
+ * Words saved from books, by the day they were added. A day can be studied on its own (any game,
+ * free practice); words can be picked one by one or a whole day at a time and deleted.
  */
-export function WordsByDay({ openDay }: { openDay?: string | null }) {
+export function WordsByDay({ cards: source, openDay, lead, noGames }: { cards: VocabCard[]; openDay?: string | null; lead?: string; noGames?: boolean }) {
   const { t, i18n } = useTranslation();
   const vocab = useVocab();
   const { notify } = useToast();
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<string[]>([]);
-  const [adding, setAdding] = useState<string[] | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [gamesFor, setGamesFor] = useState<string | null>(null);
@@ -28,10 +27,9 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
 
   const days = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const cards = q ? vocab.cards.filter((card) => `${card.term} ${card.definition}`.toLowerCase().includes(q)) : vocab.cards;
+    const cards = q ? source.filter((card) => `${card.term} ${card.definition}`.toLowerCase().includes(q)) : source;
     return groupByDay(cards);
-  }, [vocab.cards, query]);
-  const setTitle = useMemo(() => new Map(vocab.sets.map((set) => [set.id, set.title])), [vocab.sets]);
+  }, [source, query]);
 
   useEffect(() => {
     if (!openDay) return;
@@ -47,12 +45,12 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
     setConfirmDelete(false);
   };
 
-  if (!vocab.cards.length) return null;
+  if (!source.length) return null;
 
   return (
     <div className="mt-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="max-w-xl text-sm leading-relaxed text-muted">{t('vocab.days.lead')}</p>
+        <p className="max-w-xl text-sm leading-relaxed text-muted">{lead ?? ''}</p>
         <label className="relative min-w-0 flex-1 sm:max-w-64">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
           <input
@@ -69,10 +67,6 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
         <div className="vocab-select-bar">
           <span className="font-semibold text-ink tabular-nums">{t('vocab.select.count', { count: selected.length })}</span>
           <span className="flex-1" />
-          <button type="button" className="btn btn-primary btn-sm" onClick={() => setAdding(selected)}>
-            <FolderPlus className="h-4 w-4" aria-hidden />
-            {t('vocab.add.toSet')}
-          </button>
           {confirmDelete ? (
             <button
               type="button"
@@ -120,7 +114,7 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
                   </span>
                   <ChevronDown className={cn('h-4 w-4 shrink-0 text-muted transition-transform', expanded && 'rotate-180')} aria-hidden />
                 </button>
-                <button
+                {noGames ? null : <button
                   type="button"
                   className={cn('btn btn-ghost btn-sm', gamesFor === day.key && 'text-accent')}
                   aria-expanded={gamesFor === day.key}
@@ -128,7 +122,7 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
                 >
                   <GraduationCap className="h-4 w-4" aria-hidden />
                   <span className="max-sm:sr-only">{t('vocab.days.study')}</span>
-                </button>
+                </button>}
                 <button
                   type="button"
                   className="btn btn-ghost btn-sm"
@@ -169,7 +163,6 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
                 <ul className="word-list">
                   {day.cards.map((card) => {
                     const checked = selected.includes(card.id);
-                    const sets = setsOfCard(vocab, card);
                     return (
                       <li key={card.id} className={cn('word-row', checked && 'is-checked')}>
                         <div className="word-row-main" onClick={() => toggle(card.id)}>
@@ -182,25 +175,8 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
                             </span>
                             <span className="truncate text-sm text-muted">{card.definition || '—'}</span>
                           </div>
-                          <span className="word-row-sets" title={sets.map((id) => setTitle.get(id)).filter(Boolean).join(', ')}>
-                            {sets.slice(0, 2).map((id) => (
-                              <span key={id} className="word-set-chip">
-                                {setTitle.get(id) ?? '—'}
-                              </span>
-                            ))}
-                            {sets.length > 2 ? <span className="word-set-chip">+{sets.length - 2}</span> : null}
-                          </span>
                           <div className="word-row-actions !opacity-100" onClick={(event) => event.stopPropagation()}>
                             <SpeakButton text={card.term} />
-                            <button
-                              type="button"
-                              className="icon-btn icon-btn-sm !inline-flex"
-                              onClick={() => setAdding([card.id])}
-                              aria-label={t('vocab.add.toSet')}
-                              title={t('vocab.add.toSet')}
-                            >
-                              <FolderPlus className="h-4 w-4" aria-hidden />
-                            </button>
                           </div>
                         </div>
                       </li>
@@ -214,7 +190,6 @@ export function WordsByDay({ openDay }: { openDay?: string | null }) {
         {!days.length ? <p className="mt-6 text-center text-sm text-faint">{t('vocab.noMatches')}</p> : null}
       </div>
 
-      {adding ? <AddToSetDialog cardIds={adding} onClose={() => setAdding(null)} onDone={clear} /> : null}
     </div>
   );
 }

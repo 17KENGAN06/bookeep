@@ -72,7 +72,12 @@ export type PlanWord = {
   definition: string;
   example: string;
   card_id: string | null;
+  /** Practice sentences, written by the AI the first time the day is practised. */
+  sentences?: PlanSentence[];
 };
+
+/** A practice sentence: `form` is the word exactly as it is written in `text`. */
+export type PlanSentence = { text: string; form: string; translation: string };
 
 /** New words for a month or any dates: `per_day` words a day from `start_date` to `end_date`. */
 export type VocabPlan = {

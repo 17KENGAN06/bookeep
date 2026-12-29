@@ -1135,7 +1135,7 @@
       "noWords": "ei sanoja",
       "dayEmpty": "Tälle päivälle ei riittänyt sanoja. Lisää sanoja alla.",
       "locked": "Päivän sanat aukeavat omana päivänään.",
-      "studyNote": "Päivän sanat missä tahansa pelissä. 3 päivän päästä ne tulevat Kertaukseen.",
+      "studyNote": "Päivän sanat missä tahansa pelissä. 3 päivän päästä ne tulevat suunnitelman kertaukseen.",
       "preparing": "Valmistellaan päivän sanoja…",
       "moreTitle": "Lisää sanoja suunnitelmaan",
       "moreLead": "Uudet sanat menevät suunnitelman loppuun.",
@@ -1170,6 +1170,69 @@
       "badRange": "Valitse päivät: 1–{{count}} päivää, loppu ei ennen alkua.",
       "enough_one": "Sanat riittävät koko suunnitelmaan ({{count}} pv).",
       "enough_other": "Sanat riittävät koko suunnitelmaan ({{count}} pv)."
+    },
+    "practice": {
+      "title": "Harjoittelu lauseissa",
+      "lead": "Jokainen päivän sana useassa elävässä lauseessa: täydennä, ymmärrä, rakenna, kirjoita.",
+      "start": "Aloita",
+      "newWord": "Uusi sana",
+      "showTranslation": "Näytä käännös",
+      "buildHint": "Napauta sanoja oikeassa järjestyksessä",
+      "reset": "Tyhjennä",
+      "typeHint": "Kirjoita sana ”{{word}}” oikeassa muodossa.",
+      "typePlaceholder": "Sana aukkoon",
+      "checkQuestion": "Onko sana tässä oikealla paikallaan?",
+      "checkYes": "Kyllä, oikein",
+      "checkNo": "Ei, väärä sana",
+      "checkFixed": "Oikein:",
+      "noSentences": "Näille sanoille ei ole vielä lauseita.",
+      "doneGreat": "Hienoa! Päivän sanat ovat sinun",
+      "doneGood": "Hyvä! Vielä vähän harjoitusta",
+      "doneKeep": "Hyvä alku: kertaa virheet",
+      "summary": "{{right}} / {{total}} oikein",
+      "bestCombo": "paras putki: {{count}}",
+      "onlyMistakes": "Vain virheet",
+      "backToPlan": "Takaisin suunnitelmaan",
+      "combo": "Putki: {{count}}",
+      "preparing": "Tekoäly kirjoittaa lauseita päivän sanoille…",
+      "retry": "Yritä uudelleen",
+      "kinds": {
+        "mix": {
+          "name": "Päivän maraton",
+          "text": "Kaikki peräkkäin: tutustu, aukot, merkitys, rakentaminen, kirjoitus. Virheet palaavat lopussa."
+        },
+        "pick": {
+          "name": "Täydennä aukko",
+          "text": "Valitse sana, joka sopii aukkoon."
+        },
+        "meaning": {
+          "name": "Ymmärrä merkitys",
+          "text": "Lue lause ja valitse sen käännös."
+        },
+        "build": {
+          "name": "Rakenna lause",
+          "text": "Järjestä sanat käännöksen mukaan."
+        },
+        "type": {
+          "name": "Kirjoita sana",
+          "text": "Kirjoita sana aukkoon oikeassa muodossa."
+        },
+        "check": {
+          "name": "Totta vai tarua",
+          "text": "Päätä, onko sana oikealla paikallaan."
+        }
+      }
+    },
+    "split": {
+      "reviewNote": "Täällä kerrataan vain kirjojen sanoja. Suunnitelman sanoilla on oma kertauksensa Suunnitelma-välilehdellä.",
+      "wordsLead": "Lukiessa tallentamasi sanat päivittäin. Minkä tahansa päivän voi opetella peleissä.",
+      "empty": "Valitse sana kirjasta, napauta Selitä ja sitten Sanastoon. Sana näkyy täällä.",
+      "otherTitle": "Muut sanat: {{count}}",
+      "otherText": "Vanhat sarjat, tuonnit ja tekoälyvalmentajan sanat. Ne on tallessa, mutta eivät ole mukana kirjasanojen kertauksessa.",
+      "tip": "Vinkki: valitse lukiessasi sana, napauta Selitä ja sitten Sanastoon. Sana tulee tänne käännöksen ja kirjan lauseen kanssa.",
+      "planReview": "Suunnitelman kertaus",
+      "planReviewTitle": "Suunnitelman kertaus tänään",
+      "planReviewNote": "Suunnitelman sanat kerrataan erikseen kirjojen sanoista: 3 → 7 → 30 päivää."
     }
   },
   "articles": {

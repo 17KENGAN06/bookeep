@@ -1136,7 +1136,7 @@
       "noWords": "sin palabras",
       "dayEmpty": "No alcanzaron las palabras para este día. Añade palabras abajo.",
       "locked": "Las palabras de este día se abrirán en su día.",
-      "studyNote": "Las palabras del día en cualquier juego. En 3 días aparecerán en Repaso.",
+      "studyNote": "Las palabras del día en cualquier juego. En 3 días llegan al repaso del plan.",
       "preparing": "Preparando las palabras del día…",
       "moreTitle": "Añadir palabras al plan",
       "moreLead": "Las nuevas palabras van al final del plan.",
@@ -1171,6 +1171,69 @@
       "badRange": "Elige fechas: de 1 a {{count}} días, el final no antes del inicio.",
       "enough_one": "Hay palabras para todo el plan ({{count}} día).",
       "enough_other": "Hay palabras para todo el plan ({{count}} días)."
+    },
+    "practice": {
+      "title": "Práctica en frases",
+      "lead": "Cada palabra del día en varias frases vivas: completa, entiende, construye, escribe.",
+      "start": "Empezar",
+      "newWord": "Palabra nueva",
+      "showTranslation": "Mostrar traducción",
+      "buildHint": "Toca las palabras en orden",
+      "reset": "Borrar",
+      "typeHint": "Escribe la palabra para «{{word}}» en la forma correcta.",
+      "typePlaceholder": "Palabra para el hueco",
+      "checkQuestion": "¿La palabra está bien puesta aquí?",
+      "checkYes": "Sí, bien",
+      "checkNo": "No, no es esa",
+      "checkFixed": "Correcto:",
+      "noSentences": "Aún no hay frases para estas palabras.",
+      "doneGreat": "¡Genial! Las palabras del día ya son tuyas",
+      "doneGood": "¡Bien! Un poco más de práctica",
+      "doneKeep": "Buen comienzo: repasa los errores",
+      "summary": "{{right}} de {{total}} bien",
+      "bestCombo": "mejor racha: {{count}}",
+      "onlyMistakes": "Solo errores",
+      "backToPlan": "Volver al plan",
+      "combo": "Racha: {{count}}",
+      "preparing": "La IA escribe frases para las palabras del día…",
+      "retry": "Intentar de nuevo",
+      "kinds": {
+        "mix": {
+          "name": "Maratón del día",
+          "text": "Todo seguido: conocer, huecos, sentido, construir, escribir. Los errores vuelven al final."
+        },
+        "pick": {
+          "name": "Completa el hueco",
+          "text": "Elige la palabra que va en el hueco."
+        },
+        "meaning": {
+          "name": "Entiende el sentido",
+          "text": "Lee la frase y elige su traducción."
+        },
+        "build": {
+          "name": "Construye la frase",
+          "text": "Ordena las palabras según la traducción."
+        },
+        "type": {
+          "name": "Escribe la palabra",
+          "text": "Escribe la palabra en el hueco en la forma correcta."
+        },
+        "check": {
+          "name": "Verdadero o falso",
+          "text": "Decide si la palabra está bien puesta."
+        }
+      }
+    },
+    "split": {
+      "reviewNote": "Aquí solo se repasan las palabras de los libros. Las palabras del plan tienen su propio repaso en la pestaña Plan.",
+      "wordsLead": "Las palabras que guardaste leyendo, por días. Cualquier día se puede estudiar en los juegos.",
+      "empty": "Selecciona una palabra en un libro, toca «Explicar» y luego «Al vocabulario». La palabra aparece aquí.",
+      "otherTitle": "Otras palabras: {{count}}",
+      "otherText": "Conjuntos antiguos, importaciones y palabras del entrenador IA. Se conservan, pero no entran en el repaso de las palabras de los libros.",
+      "tip": "Consejo: al leer, selecciona una palabra, toca «Explicar» y luego «Al vocabulario». Llega aquí con su traducción y la frase del libro.",
+      "planReview": "Repaso del plan",
+      "planReviewTitle": "Repaso del plan hoy",
+      "planReviewNote": "Las palabras del plan se repasan aparte de las de los libros: 3 → 7 → 30 días."
     }
   },
   "articles": {

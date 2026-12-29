@@ -1136,7 +1136,7 @@
       "noWords": "pas de mots",
       "dayEmpty": "Il n’y a pas eu assez de mots pour ce jour. Ajoutez-en ci-dessous.",
       "locked": "Les mots de ce jour s’ouvriront le jour venu.",
-      "studyNote": "Les mots du jour dans n’importe quel jeu. Dans 3 jours, ils apparaîtront dans la Révision.",
+      "studyNote": "Les mots du jour dans n’importe quel jeu. Dans 3 jours, ils arrivent dans la révision du plan.",
       "preparing": "Préparation des mots du jour…",
       "moreTitle": "Ajouter des mots au plan",
       "moreLead": "Les nouveaux mots vont à la fin du plan.",
@@ -1171,6 +1171,69 @@
       "badRange": "Choisissez des dates : de 1 à {{count}} jours, la fin pas avant le début.",
       "enough_one": "Assez de mots pour tout le plan ({{count}} jour).",
       "enough_other": "Assez de mots pour tout le plan ({{count}} jours)."
+    },
+    "practice": {
+      "title": "Entraînement en phrases",
+      "lead": "Chaque mot du jour dans plusieurs phrases vivantes : compléter, comprendre, construire, écrire.",
+      "start": "Commencer",
+      "newWord": "Nouveau mot",
+      "showTranslation": "Voir la traduction",
+      "buildHint": "Touchez les mots dans l’ordre",
+      "reset": "Effacer",
+      "typeHint": "Écrivez le mot pour « {{word}} » à la bonne forme.",
+      "typePlaceholder": "Mot pour le trou",
+      "checkQuestion": "Le mot est-il à sa place ici ?",
+      "checkYes": "Oui, correct",
+      "checkNo": "Non, mauvais mot",
+      "checkFixed": "Correct :",
+      "noSentences": "Pas encore de phrases pour ces mots.",
+      "doneGreat": "Bravo ! Les mots du jour sont acquis",
+      "doneGood": "Bien ! Encore un peu de pratique",
+      "doneKeep": "Bon début : revoyez les erreurs",
+      "summary": "{{right}} sur {{total}} justes",
+      "bestCombo": "meilleure série : {{count}}",
+      "onlyMistakes": "Seulement les erreurs",
+      "backToPlan": "Retour au plan",
+      "combo": "Série : {{count}}",
+      "preparing": "L’IA écrit des phrases pour les mots du jour…",
+      "retry": "Réessayer",
+      "kinds": {
+        "mix": {
+          "name": "Marathon du jour",
+          "text": "Tout à la suite : découverte, trous, sens, construction, écriture. Les erreurs reviennent à la fin."
+        },
+        "pick": {
+          "name": "Compléter",
+          "text": "Choisissez le mot qui va dans le trou."
+        },
+        "meaning": {
+          "name": "Comprendre le sens",
+          "text": "Lisez la phrase et choisissez sa traduction."
+        },
+        "build": {
+          "name": "Construire la phrase",
+          "text": "Remettez les mots dans l’ordre d’après la traduction."
+        },
+        "type": {
+          "name": "Écrire le mot",
+          "text": "Écrivez le mot dans le trou à la bonne forme."
+        },
+        "check": {
+          "name": "Vrai ou faux",
+          "text": "Décidez si le mot est à sa place."
+        }
+      }
+    },
+    "split": {
+      "reviewNote": "Ici, seuls les mots des livres sont révisés. Les mots du plan ont leur propre révision dans l’onglet Plan.",
+      "wordsLead": "Les mots enregistrés pendant la lecture, par jour. Chaque jour peut être travaillé dans les jeux.",
+      "empty": "Sélectionnez un mot dans un livre, touchez « Expliquer », puis « Au vocabulaire ». Le mot apparaît ici.",
+      "otherTitle": "Autres mots : {{count}}",
+      "otherText": "Anciennes listes, imports et mots du coach IA. Ils sont conservés, mais hors de la révision des mots des livres.",
+      "tip": "Astuce : en lisant, sélectionnez un mot, touchez « Expliquer », puis « Au vocabulaire ». Il arrive ici avec sa traduction et la phrase du livre.",
+      "planReview": "Révision du plan",
+      "planReviewTitle": "Révision du plan aujourd’hui",
+      "planReviewNote": "Les mots du plan se révisent à part des mots des livres : 3 → 7 → 30 jours."
     }
   },
   "articles": {

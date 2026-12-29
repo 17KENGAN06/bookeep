@@ -1201,7 +1201,7 @@
       "noWords": "brak słówek",
       "dayEmpty": "Na ten dzień zabrakło słówek. Dodaj je poniżej.",
       "locked": "Słówka tego dnia otworzą się w swoim dniu.",
-      "studyNote": "Słówka dnia w każdej grze. Za 3 dni pojawią się w Powtórce.",
+      "studyNote": "Słówka dnia w każdej grze. Za 3 dni trafią do powtórki planu.",
       "preparing": "Przygotowuję słówka dnia…",
       "moreTitle": "Dodaj słówka do planu",
       "moreLead": "Nowe słówka trafią na koniec planu.",
@@ -1244,6 +1244,69 @@
       "enough_few": "Słówek wystarczy na cały plan ({{count}} dni).",
       "enough_many": "Słówek wystarczy na cały plan ({{count}} dni).",
       "enough_other": "Słówek wystarczy na cały plan ({{count}} dnia)."
+    },
+    "practice": {
+      "title": "Ćwiczenie w zdaniach",
+      "lead": "Każde słówko dnia w kilku żywych zdaniach: wstaw, zrozum, ułóż, napisz.",
+      "start": "Zacznij",
+      "newWord": "Nowe słówko",
+      "showTranslation": "Pokaż tłumaczenie",
+      "buildHint": "Klikaj słowa po kolei",
+      "reset": "Wyczyść",
+      "typeHint": "Wpisz słowo „{{word}}” w odpowiedniej formie.",
+      "typePlaceholder": "Słowo w lukę",
+      "checkQuestion": "Czy słowo stoi tu na swoim miejscu?",
+      "checkYes": "Tak, dobrze",
+      "checkNo": "Nie, to nie to",
+      "checkFixed": "Poprawnie:",
+      "noSentences": "Dla tych słówek nie ma jeszcze zdań.",
+      "doneGreat": "Świetnie! Słówka dnia są twoje",
+      "doneGood": "Dobrze! Jeszcze trochę praktyki",
+      "doneKeep": "Dobry początek: powtórz błędy",
+      "summary": "{{right}} z {{total}} dobrze",
+      "bestCombo": "najlepsza seria: {{count}}",
+      "onlyMistakes": "Tylko błędy",
+      "backToPlan": "Do planu",
+      "combo": "Seria: {{count}}",
+      "preparing": "AI pisze zdania dla słówek dnia…",
+      "retry": "Spróbuj ponownie",
+      "kinds": {
+        "mix": {
+          "name": "Maraton dnia",
+          "text": "Wszystko po kolei: poznanie, luki, sens, układanie, pisanie. Błędy wrócą na końcu."
+        },
+        "pick": {
+          "name": "Wstaw słowo",
+          "text": "Wybierz słowo, które pasuje do luki."
+        },
+        "meaning": {
+          "name": "Zrozum sens",
+          "text": "Przeczytaj zdanie i wybierz tłumaczenie."
+        },
+        "build": {
+          "name": "Ułóż zdanie",
+          "text": "Ułóż zdanie ze słów według tłumaczenia."
+        },
+        "type": {
+          "name": "Napisz słowo",
+          "text": "Wpisz słowo w lukę w odpowiedniej formie."
+        },
+        "check": {
+          "name": "Prawda czy fałsz",
+          "text": "Zdecyduj, czy słowo stoi na swoim miejscu."
+        }
+      }
+    },
+    "split": {
+      "reviewNote": "Tu powtarzasz tylko słówka z książek. Słówka planu mają własną powtórkę w zakładce „Plan”.",
+      "wordsLead": "Słówka zapisane podczas czytania, według dni. Każdy dzień możesz ćwiczyć w grach.",
+      "empty": "Zaznacz słowo w książce, kliknij „Wyjaśnij”, a potem „Do słownika”. Słowo pojawi się tutaj.",
+      "otherTitle": "Inne słówka: {{count}}",
+      "otherText": "Stare zestawy, import i słówka z trenera AI. Są zachowane, ale nie biorą udziału w powtórce słówek z książek.",
+      "tip": "Wskazówka: podczas czytania zaznacz słowo, kliknij „Wyjaśnij”, a potem „Do słownika”. Trafi tu z tłumaczeniem i zdaniem z książki.",
+      "planReview": "Powtórka planu",
+      "planReviewTitle": "Powtórka planu dziś",
+      "planReviewNote": "Słówka planu powtarzasz osobno od słówek z książek: 3 → 7 → 30 dni."
     }
   },
   "articles": {

@@ -1136,7 +1136,7 @@
       "noWords": "nessuna parola",
       "dayEmpty": "Per questo giorno non sono bastate le parole. Aggiungile qui sotto.",
       "locked": "Le parole di questo giorno si apriranno nel loro giorno.",
-      "studyNote": "Le parole del giorno in qualsiasi gioco. Tra 3 giorni appariranno nel Ripasso.",
+      "studyNote": "Le parole del giorno in qualsiasi gioco. Tra 3 giorni arrivano nel ripasso del piano.",
       "preparing": "Preparo le parole del giorno…",
       "moreTitle": "Aggiungi parole al piano",
       "moreLead": "Le nuove parole vanno alla fine del piano.",
@@ -1171,6 +1171,69 @@
       "badRange": "Scegli le date: da 1 a {{count}} giorni, la fine non prima dell’inizio.",
       "enough_one": "Parole sufficienti per tutto il piano ({{count}} giorno).",
       "enough_other": "Parole sufficienti per tutto il piano ({{count}} giorni)."
+    },
+    "practice": {
+      "title": "Esercizio nelle frasi",
+      "lead": "Ogni parola del giorno in più frasi vive: completa, capisci, costruisci, scrivi.",
+      "start": "Inizia",
+      "newWord": "Parola nuova",
+      "showTranslation": "Mostra traduzione",
+      "buildHint": "Tocca le parole in ordine",
+      "reset": "Azzera",
+      "typeHint": "Scrivi la parola per «{{word}}» nella forma giusta.",
+      "typePlaceholder": "Parola per lo spazio",
+      "checkQuestion": "La parola qui è al posto giusto?",
+      "checkYes": "Sì, giusto",
+      "checkNo": "No, sbagliata",
+      "checkFixed": "Corretto:",
+      "noSentences": "Non ci sono ancora frasi per queste parole.",
+      "doneGreat": "Ottimo! Le parole del giorno sono tue",
+      "doneGood": "Bene! Ancora un po’ di pratica",
+      "doneKeep": "Buon inizio: ripassa gli errori",
+      "summary": "{{right}} su {{total}} giuste",
+      "bestCombo": "serie migliore: {{count}}",
+      "onlyMistakes": "Solo errori",
+      "backToPlan": "Torna al piano",
+      "combo": "Serie: {{count}}",
+      "preparing": "L’IA scrive frasi per le parole del giorno…",
+      "retry": "Riprova",
+      "kinds": {
+        "mix": {
+          "name": "Maratona del giorno",
+          "text": "Tutto di fila: conoscere, spazi, senso, costruzione, scrittura. Gli errori tornano alla fine."
+        },
+        "pick": {
+          "name": "Completa",
+          "text": "Scegli la parola che va nello spazio."
+        },
+        "meaning": {
+          "name": "Capisci il senso",
+          "text": "Leggi la frase e scegli la traduzione."
+        },
+        "build": {
+          "name": "Costruisci la frase",
+          "text": "Metti in ordine le parole seguendo la traduzione."
+        },
+        "type": {
+          "name": "Scrivi la parola",
+          "text": "Scrivi la parola nello spazio nella forma giusta."
+        },
+        "check": {
+          "name": "Vero o falso",
+          "text": "Decidi se la parola è al posto giusto."
+        }
+      }
+    },
+    "split": {
+      "reviewNote": "Qui si ripassano solo le parole dei libri. Le parole del piano hanno il loro ripasso nella scheda Piano.",
+      "wordsLead": "Le parole salvate durante la lettura, per giorno. Ogni giorno si può studiare nei giochi.",
+      "empty": "Seleziona una parola in un libro, tocca «Spiega» e poi «Nel vocabolario». La parola appare qui.",
+      "otherTitle": "Altre parole: {{count}}",
+      "otherText": "Vecchi set, importazioni e parole dell’allenatore IA. Sono conservate, ma fuori dal ripasso delle parole dei libri.",
+      "tip": "Consiglio: mentre leggi, seleziona una parola, tocca «Spiega» e poi «Nel vocabolario». Arriva qui con traduzione e frase del libro.",
+      "planReview": "Ripasso del piano",
+      "planReviewTitle": "Ripasso del piano oggi",
+      "planReviewNote": "Le parole del piano si ripassano a parte dalle parole dei libri: 3 → 7 → 30 giorni."
     }
   },
   "articles": {

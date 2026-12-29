@@ -248,7 +248,7 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
   const [translation, setTranslation] = useState<Translation | null>(null);
   const [showTranslation, setShowTranslation] = useState(false);
   // Loads the account's vocabulary while reading, so saving a word is quick.
-  const vocab = useVocab();
+  useVocab();
   const [saved, setSaved] = useState<Saved | null>(null);
   const translateAbortRef = useRef<AbortController | null>(null);
   const [picked, setPicked] = useState<Picked | null>(null);
@@ -487,7 +487,8 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
         }
       }
       await vocabActions.ensureLoaded();
-      const set = await vocabActions.targetSet({ id: book.id, title: book.title });
+      // Words from a book always go to that book's own words (no sets or folders to choose).
+      const set = await vocabActions.bookSet({ id: book.id, title: book.title });
       const key = normalizeAnswer(item.text);
       const existing = vocabActions.currentCards().find((card) => card.set_id === set.id && normalizeAnswer(card.term) === key);
       let cardId = existing?.id ?? null;
@@ -512,24 +513,6 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
     } catch (error) {
       console.error('[vocab] add failed', error);
       if (openRef.current?.text === item.text) setSaved({ status: 'error', reason: saveFailure(error) });
-    }
-  };
-
-  // Another set for the word just saved; later words from this book go there too.
-  const moveSaved = async (target: string) => {
-    if (saved?.status !== 'saved' || !saved.cardId || !target || target === saved.setId) return;
-    try {
-      let set = vocab.sets.find((item) => item.id === target);
-      if (target === '__new') {
-        const name = new Intl.DateTimeFormat(uiLanguage, { day: 'numeric', month: 'long' }).format(new Date());
-        set = await vocabActions.createSet(name);
-      }
-      if (!set) return;
-      await vocabActions.moveCards([saved.cardId], set.id);
-      vocabActions.rememberTarget(book.id, set.id);
-      setSaved({ ...saved, setId: set.id, setTitle: set.title });
-    } catch {
-      setSaved({ status: 'error' });
     }
   };
 
@@ -712,28 +695,10 @@ export function SelectionExplainer({ stageRef, pageText, resetKey, book, page, c
                 </Link>
               ) : saved?.status === 'saved' ? (
                 <>
-                  <Link to={`/vocabulary/sets/${saved.setId}`} className="explain-reveal explain-saved" onClick={close}>
+                  <Link to="/vocabulary" className="explain-reveal explain-saved" onClick={close}>
                     <BookmarkCheck className="h-3.5 w-3.5" aria-hidden />
                     {saved.already ? t('vocab.reader.already') : t('vocab.reader.saved')}
                   </Link>
-                  {saved.cardId ? (
-                    <select
-                      className="explain-set-select"
-                      value={saved.setId}
-                      onChange={(event) => void moveSaved(event.target.value)}
-                      aria-label={t('vocab.reader.chooseSet')}
-                      title={t('vocab.reader.chooseSet')}
-                    >
-                      {vocab.sets.map((item) => (
-                        <option key={item.id} value={item.id}>
-                          {item.title}
-                        </option>
-                      ))}
-                      <option value="__new">{t('vocab.select.newSet')}</option>
-                    </select>
-                  ) : (
-                    <span className="max-w-[9rem] truncate text-xs text-muted">{saved.setTitle}</span>
-                  )}
                 </>
               ) : (
                 <button
