@@ -1200,7 +1200,7 @@
       "startsOn": "Plan zacznie się {{date}}.",
       "noWords": "brak słówek",
       "dayEmpty": "Na ten dzień zabrakło słówek. Dodaj je poniżej.",
-      "locked": "Słówka tego dnia otworzą się w swoim dniu.",
+      "locked": "To słówka przyszłego dnia. Ćwiczyć je w grach możesz w ich dniu.",
       "studyNote": "Słówka dnia w każdej grze. Za 3 dni trafią do powtórki planu.",
       "preparing": "Przygotowuję słówka dnia…",
       "moreTitle": "Dodaj słówka do planu",

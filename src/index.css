@@ -4614,7 +4614,7 @@
 .plan-day.is-past .plan-day-count { color: var(--app-accent); }
 .plan-day.is-today { background: var(--app-accent); border-color: var(--app-accent); color: var(--app-on-accent); }
 .plan-day.is-today .plan-day-count { color: var(--app-on-accent); opacity: 0.8; }
-.plan-day.is-future .plan-day-count { color: var(--app-faint); }
+.plan-day.is-future .plan-day-count { color: var(--app-muted); }
 .plan-day.is-empty { border-style: dashed; }
 .plan-day.is-empty .plan-day-count { color: var(--app-warning); }
 .plan-day.is-outside { opacity: 0.3; cursor: default; }

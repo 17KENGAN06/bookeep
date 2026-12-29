@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ArrowLeft, CalendarRange, Check, Languages, Loader2, Lock, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, CalendarRange, Check, Languages, Loader2, Plus, Sparkles, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components/common/Toast';
 import { SpeakButton } from '@/components/vocab/kit';
@@ -426,7 +426,7 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
                       aria-label={`${i + 1}: ${count ? t('vocab.days.words', { count }) : t('vocab.plan.noWords')}`}
                     >
                       <span className="plan-day-num">{i + 1}</span>
-                      <span className="plan-day-count">{count ? open ? count : <Lock className="h-3 w-3" aria-hidden /> : '—'}</span>
+                      <span className="plan-day-count">{count ? count : '—'}</span>
                     </button>
                   );
                 })}
@@ -454,10 +454,29 @@ function PlanDetail({ plan, onBack }: { plan: VocabPlan; onBack: () => void }) {
           {!pickedCount ? (
             <p className="border-t border-line px-4 py-3 text-sm text-muted">{t('vocab.plan.dayEmpty')}</p>
           ) : !pickedOpen ? (
-            <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-sm text-muted">
-              <Lock className="h-4 w-4 shrink-0" aria-hidden />
-              {t('vocab.plan.locked')}
-            </p>
+            <>
+              <p className="flex items-center gap-2 border-t border-line px-4 py-3 text-sm text-muted">
+                <CalendarRange className="h-4 w-4 shrink-0" aria-hidden />
+                {t('vocab.plan.locked')}
+              </p>
+              <ul className="word-list">
+                {wordIndexesFor(plan, picked).map((index) => (
+                  <li key={index} className="word-row">
+                    <div className="word-row-main !cursor-default">
+                      <div className="word-row-text">
+                        <span className="truncate font-semibold text-ink" lang={plan.language}>
+                          {plan.words[index].term}
+                        </span>
+                        <span className="truncate text-sm text-muted">{plan.words[index].definition || '—'}</span>
+                      </div>
+                      <div className="word-row-actions !opacity-100">
+                        <SpeakButton text={plan.words[index].term} language={plan.language} />
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
           ) : (
             <>
               <div className="plan-practice border-t border-line px-4 py-4">
