@@ -2,9 +2,10 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchPublishedBooks } from '@/services/books';
 import { VocabNotReadyError, vocabBackend } from '@/services/vocab';
-import type { NewVocabCard, VocabCard, VocabFolder, VocabSet, VocabSetLink } from '@/types/vocab';
+import type { NewVocabCard, PlanWord, VocabCard, VocabFolder, VocabPlan, VocabSet, VocabSetLink } from '@/types/vocab';
 import { schedule, type Grade } from '@/utils/srs';
-import { rememberBookLanguages, rememberCardLanguages } from '@/utils/vocabLanguage';
+import { rememberBookLanguages, rememberCardLanguages, rememberTermLanguage } from '@/utils/vocabLanguage';
+import { lastOpenDay, wordIndexesFor } from '@/utils/vocabPlan';
 
 /**
  * One shared copy of the account's vocabulary for the reader and the vocabulary pages.
@@ -21,9 +22,11 @@ type State = {
   cards: VocabCard[];
   links: VocabSetLink[];
   linksReady: boolean;
+  plans: VocabPlan[];
+  plansReady: boolean;
 };
 
-const EMPTY = { folders: [], sets: [], cards: [], links: [], linksReady: true };
+const EMPTY = { folders: [], sets: [], cards: [], links: [], linksReady: true, plans: [], plansReady: true };
 let state: State = { owner: null, status: 'idle', ...EMPTY };
 const listeners = new Set<() => void>();
 let loading: Promise<void> | null = null;
@@ -43,13 +46,14 @@ async function load(owner: string, force = false) {
   setState({ owner, status: 'loading', ...(state.owner !== owner ? EMPTY : {}) });
   loading = vocabBackend()
     .load()
-    .then(async ({ folders, sets, cards, links, linksReady }) => {
+    .then(async ({ folders, sets, cards, links, linksReady, plans, plansReady }) => {
       // Which language each saved word is in (English or Finnish book), for read-aloud.
       await fetchPublishedBooks()
         .then(rememberBookLanguages)
         .catch(() => undefined);
       rememberCardLanguages(cards);
-      if (state.owner === owner) setState({ status: 'ready', folders, sets, cards, links, linksReady });
+      plans.forEach((plan) => rememberTermLanguage(plan.words.map((word) => word.term), plan.language));
+      if (state.owner === owner) setState({ status: 'ready', folders, sets, cards, links, linksReady, plans, plansReady });
     })
     .catch((error: unknown) => {
       if (state.owner === owner) setState({ status: error instanceof VocabNotReadyError ? 'not_ready' : 'error' });
@@ -141,6 +145,7 @@ export const vocabActions = {
 
   async deleteSet(id: string) {
     const cards = state.cards.filter((card) => card.set_id !== id);
+    setState({ plans: state.plans.filter((plan) => plan.set_id !== id) });
     const left = new Set(cards.map((card) => card.id));
     setState({
       sets: state.sets.filter((set) => set.id !== id),
@@ -265,6 +270,101 @@ export const vocabActions = {
   },
 };
 
+const delivering = new Set<string>();
+
+export const planActions = {
+  /** A new month plan: its own set, and the translated words waiting for their days. */
+  async createPlan(input: Pick<VocabPlan, 'language' | 'target' | 'start_date' | 'end_date' | 'per_day'> & { title: string; words: Omit<PlanWord, 'card_id'>[] }) {
+    const set = await vocabActions.createSet(input.title);
+    try {
+      const plan = await vocabBackend().createPlan({
+        set_id: set.id,
+        language: input.language,
+        target: input.target,
+        start_date: input.start_date,
+        end_date: input.end_date,
+        per_day: input.per_day,
+        words: input.words.map((word) => ({ ...word, card_id: null })),
+      });
+      rememberTermLanguage(plan.words.map((word) => word.term), plan.language);
+      setState({ plans: [plan, ...state.plans] });
+      await planActions.deliver(plan.id);
+      return plan;
+    } catch (error) {
+      // No plans table yet (migration 020): don't leave an empty set behind.
+      await vocabActions.deleteSet(set.id).catch(() => undefined);
+      throw error;
+    }
+  },
+
+  async updatePlan(id: string, patch: Partial<Pick<VocabPlan, 'per_day' | 'words'>>) {
+    setState({ plans: state.plans.map((plan) => (plan.id === id ? { ...plan, ...patch } : plan)) });
+    await vocabBackend().updatePlan(id, patch).catch((error) => {
+      resync();
+      throw error;
+    });
+  },
+
+  /** More words at the end of the plan: they fill the days that had none. */
+  async addPlanWords(id: string, words: Omit<PlanWord, 'card_id'>[]) {
+    const plan = state.plans.find((item) => item.id === id);
+    if (!plan) return 0;
+    const have = new Set(plan.words.map((word) => word.term.toLowerCase()));
+    const fresh = words.filter((word) => !have.has(word.term.toLowerCase())).map((word) => ({ ...word, card_id: null }));
+    if (!fresh.length) return 0;
+    rememberTermLanguage(fresh.map((word) => word.term), plan.language);
+    await planActions.updatePlan(id, { words: [...plan.words, ...fresh] });
+    await planActions.deliver(id);
+    return fresh.length;
+  },
+
+  /** Removes the plan; the words of days already given stay in its set. */
+  async deletePlan(id: string) {
+    setState({ plans: state.plans.filter((plan) => plan.id !== id) });
+    await vocabBackend().deletePlan(id).catch((error) => {
+      resync();
+      throw error;
+    });
+  },
+
+  /**
+   * Gives out the words of today and of earlier days that are still waiting: they become cards
+   * in the plan's set (dated today), so games, the list by date and the review see them.
+   */
+  async deliver(id: string) {
+    if (delivering.has(id)) return;
+    const plan = state.plans.find((item) => item.id === id);
+    if (!plan || !state.sets.some((set) => set.id === plan.set_id)) return;
+    const upTo = lastOpenDay(plan);
+    const waiting: number[] = [];
+    for (let day = 1; day <= upTo; day += 1) {
+      for (const index of wordIndexesFor(plan, day)) if (!plan.words[index].card_id) waiting.push(index);
+    }
+    if (!waiting.length) return;
+    delivering.add(id);
+    try {
+      const created = await vocabActions.addCards(
+        plan.set_id,
+        waiting.map((index) => ({
+          term: plan.words[index].term,
+          definition: plan.words[index].definition,
+          example: plan.words[index].example,
+          definition_lang: plan.target,
+        })),
+      );
+      if (created.length !== waiting.length) return;
+      const latest = state.plans.find((item) => item.id === id) ?? plan;
+      const words = latest.words.map((word) => ({ ...word }));
+      waiting.forEach((index, i) => {
+        if (words[index]) words[index].card_id = created[i].id;
+      });
+      await planActions.updatePlan(id, { words });
+    } finally {
+      delivering.delete(id);
+    }
+  },
+};
+
 /** Words in these sets: their own words and words added to them, each once. */
 export function cardsInSets(
   vocab: { cards: VocabCard[]; links: VocabSetLink[] },
@@ -303,8 +403,11 @@ export function useVocab() {
     cards: mine ? snapshot.cards : [],
     links: mine ? snapshot.links : [],
     linksReady: mine ? snapshot.linksReady : true,
+    plans: mine ? snapshot.plans : [],
+    plansReady: mine ? snapshot.plansReady : true,
     signedIn: Boolean(owner),
     authLoading: isLoading,
     ...vocabActions,
+    ...planActions,
   };
 }

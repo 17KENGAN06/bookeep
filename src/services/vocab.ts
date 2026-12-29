@@ -1,5 +1,5 @@
 import { getSupabaseClient } from '@/services/supabase';
-import type { NewVocabCard, SrsState, VocabCard, VocabFolder, VocabSet, VocabSetLink } from '@/types/vocab';
+import type { NewVocabCard, SrsState, VocabCard, VocabFolder, VocabPlan, VocabSet, VocabSetLink } from '@/types/vocab';
 
 /**
  * Vocabulary storage. Signed-in accounts keep it in Supabase (migration 012); a local preview
@@ -14,6 +14,7 @@ export class VocabNotReadyError extends Error {
 
 const SET_COLUMNS = 'id, title, description, book_id, folder_id, created_at, updated_at';
 const FOLDER_COLUMNS = 'id, title, created_at, updated_at';
+const PLAN_COLUMNS = 'id, set_id, language, target, start_date, end_date, per_day, words, created_at, updated_at';
 const CARD_COLUMNS =
   'id, set_id, term, definition, explanation, context, example, definition_lang, book_id, page, starred, ease, interval_days, reps, lapses, due_at, last_reviewed_at, created_at, updated_at';
 
@@ -25,7 +26,13 @@ export type VocabData = {
   links: VocabSetLink[];
   /** False while migration 018 is not run: words stay in one set each. */
   linksReady: boolean;
+  /** Month plans of new words (migration 020). */
+  plans: VocabPlan[];
+  /** False while migration 020 is not run: everything but the plans works. */
+  plansReady: boolean;
 };
+
+export type NewVocabPlan = Pick<VocabPlan, 'set_id' | 'language' | 'target' | 'start_date' | 'end_date' | 'per_day' | 'words'>;
 
 type Backend = {
   load(): Promise<VocabData>;
@@ -41,6 +48,9 @@ type Backend = {
   deleteCards(ids: string[]): Promise<void>;
   addLinks(setId: string, cardIds: string[]): Promise<void>;
   removeLinks(setId: string, cardIds: string[]): Promise<void>;
+  createPlan(input: NewVocabPlan): Promise<VocabPlan>;
+  updatePlan(id: string, patch: Partial<Pick<VocabPlan, 'per_day' | 'words'>>): Promise<void>;
+  deletePlan(id: string): Promise<void>;
 };
 
 function isMissingTable(error: { code?: string; message?: string } | null) {
@@ -80,6 +90,16 @@ function cardRow(setId: string, card: NewVocabCard) {
   };
 }
 
+function normalizePlan(row: VocabPlan): VocabPlan {
+  return {
+    ...row,
+    start_date: String(row.start_date).slice(0, 10),
+    end_date: String(row.end_date).slice(0, 10),
+    per_day: Number(row.per_day) || 1,
+    words: Array.isArray(row.words) ? row.words : [],
+  };
+}
+
 function normalizeCard(row: VocabCard): VocabCard {
   return { ...row, ease: Number(row.ease), interval_days: Number(row.interval_days) };
 }
@@ -87,11 +107,12 @@ function normalizeCard(row: VocabCard): VocabCard {
 const supabaseBackend: Backend = {
   async load() {
     const supabase = getSupabaseClient()!;
-    const [folders, sets, cards, links] = await Promise.all([
+    const [folders, sets, cards, links, plans] = await Promise.all([
       supabase.from('vocab_folders').select(FOLDER_COLUMNS).order('title', { ascending: true }),
       supabase.from('vocab_sets').select(SET_COLUMNS).order('updated_at', { ascending: false }),
       supabase.from('vocab_cards').select(CARD_COLUMNS).order('created_at', { ascending: true }).limit(10000),
       supabase.from('vocab_set_cards').select('set_id, card_id').limit(20000),
+      supabase.from('vocab_plans').select(PLAN_COLUMNS).order('start_date', { ascending: false }),
     ]);
     check(folders.error);
     check(sets.error);
@@ -103,6 +124,8 @@ const supabaseBackend: Backend = {
       cards: ((cards.data ?? []) as VocabCard[]).map(normalizeCard),
       links: links.error ? [] : ((links.data ?? []) as VocabSetLink[]),
       linksReady: !links.error,
+      plans: plans.error ? [] : ((plans.data ?? []) as VocabPlan[]).map(normalizePlan),
+      plansReady: !plans.error,
     };
   },
   async createFolder(title) {
@@ -188,11 +211,27 @@ const supabaseBackend: Backend = {
     const { error } = await getSupabaseClient()!.from('vocab_set_cards').delete().eq('set_id', setId).in('card_id', cardIds);
     if (error) throw error;
   },
+  async createPlan(input) {
+    const { data, error } = await getSupabaseClient()!.from('vocab_plans').insert(input).select(PLAN_COLUMNS).single();
+    if (error) throw error;
+    return normalizePlan(data as VocabPlan);
+  },
+  async updatePlan(id, patch) {
+    const { error } = await getSupabaseClient()!
+      .from('vocab_plans')
+      .update({ ...patch, updated_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) throw error;
+  },
+  async deletePlan(id) {
+    const { error } = await getSupabaseClient()!.from('vocab_plans').delete().eq('id', id);
+    if (error) throw error;
+  },
 };
 
 const LOCAL_KEY = 'bookeep_vocab_local';
 
-type LocalData = Omit<VocabData, 'linksReady'>;
+type LocalData = Omit<VocabData, 'linksReady' | 'plansReady'>;
 
 function readLocal(): VocabData {
   try {
@@ -205,17 +244,19 @@ function readLocal(): VocabData {
         cards: (data.cards ?? []).map((card) => ({ ...card, example: card.example ?? '' })),
         links: data.links ?? [],
         linksReady: true,
+        plans: data.plans ?? [],
+        plansReady: true,
       };
     }
   } catch {
     // fall through
   }
-  return { folders: [], sets: [], cards: [], links: [], linksReady: true };
+  return { folders: [], sets: [], cards: [], links: [], linksReady: true, plans: [], plansReady: true };
 }
 
-function writeLocal({ folders, sets, cards, links }: VocabData) {
+function writeLocal({ folders, sets, cards, links, plans }: VocabData) {
   try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ folders, sets, cards, links }));
+    localStorage.setItem(LOCAL_KEY, JSON.stringify({ folders, sets, cards, links, plans }));
   } catch {
     // storage full or private mode: the data lasts for this visit only
   }
@@ -260,6 +301,7 @@ const localBackend: Backend = {
   async deleteSet(id) {
     const data = readLocal();
     data.sets = data.sets.filter((set) => set.id !== id);
+    data.plans = data.plans.filter((plan) => plan.set_id !== id);
     data.cards = data.cards.filter((card) => card.set_id !== id);
     const cardIds = new Set(data.cards.map((card) => card.id));
     data.links = data.links.filter((link) => link.set_id !== id && cardIds.has(link.card_id));
@@ -310,6 +352,24 @@ const localBackend: Backend = {
     const data = readLocal();
     const drop = new Set(cardIds);
     data.links = data.links.filter((link) => !(link.set_id === setId && drop.has(link.card_id)));
+    writeLocal(data);
+  },
+  async createPlan(input) {
+    const data = readLocal();
+    const now = new Date().toISOString();
+    const plan: VocabPlan = { id: crypto.randomUUID(), created_at: now, updated_at: now, ...input };
+    data.plans.unshift(plan);
+    writeLocal(data);
+    return plan;
+  },
+  async updatePlan(id, patch) {
+    const data = readLocal();
+    data.plans = data.plans.map((plan) => (plan.id === id ? { ...plan, ...patch, updated_at: new Date().toISOString() } : plan));
+    writeLocal(data);
+  },
+  async deletePlan(id) {
+    const data = readLocal();
+    data.plans = data.plans.filter((plan) => plan.id !== id);
     writeLocal(data);
   },
 };

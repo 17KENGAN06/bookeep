@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
-import { BookOpen, CalendarDays, Check, Folder, FolderPlus, Layers, Library, Pencil, Plus, Repeat, Trash2, Upload, X } from 'lucide-react';
+import { BookOpen, CalendarDays, CalendarRange, Check, Folder, FolderPlus, Layers, Library, Pencil, Plus, Repeat, Trash2, Upload, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/common/Skeleton';
 import { useToast } from '@/components/common/Toast';
 import { PageHero } from '@/components/scene/PageHero';
 import { ImportDialog } from '@/components/vocab/ImportExport';
+import { MonthPlans } from '@/components/vocab/MonthPlan';
 import { NotReady } from '@/components/vocab/NotReady';
 import { nextReviewIn, reviewQueue } from '@/components/vocab/games/Review';
 import { ReviewLadder, useInDays } from '@/components/vocab/Ladder';
@@ -37,7 +38,7 @@ export function VocabularyPage() {
   const [params, setParams] = useSearchParams();
   const folderParam = params.get('folder');
   // Two separate parts: "Words" (by day, sets and folders, free games) and "Review" (3 → 7 → 30 days).
-  const tab = params.get('tab') === 'review' ? 'review' : 'words';
+  const tab = params.get('tab') === 'review' ? 'review' : params.get('tab') === 'plan' ? 'plan' : 'words';
   const view = tab === 'words' && (params.get('view') === 'sets' || folderParam) ? 'sets' : 'days';
   const openDay = params.get('day');
   const folder = vocab.folders.find((item) => item.id === folderParam) ?? null;
@@ -140,9 +141,21 @@ export function VocabularyPage() {
                 {t('vocab.tabs.review')}
                 {due ? <span className="vocab-tab-badge tabular-nums">{due}</span> : null}
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={tab === 'plan'}
+                className={cn('vocab-tab', tab === 'plan' && 'is-active')}
+                onClick={() => setParams({ tab: 'plan' }, { replace: true })}
+              >
+                <CalendarRange className="h-4 w-4" aria-hidden />
+                {t('vocab.tabs.plan')}
+              </button>
             </div>
 
-            {tab === 'review' ? (
+            {tab === 'plan' ? (
+              <MonthPlans />
+            ) : tab === 'review' ? (
               <>
                 <div className="lux-panel mt-6 flex flex-col gap-4 rounded-card p-5 sm:flex-row sm:items-center">
                   <div className="min-w-0 flex-1">

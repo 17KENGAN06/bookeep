@@ -26,3 +26,8 @@ export function rememberCardLanguages(cards: Pick<VocabCard, 'term' | 'book_id'>
 export function termLanguage(term: string): BookLanguage {
   return termLanguages.get(term.trim().toLowerCase()) ?? (FINNISH_LETTERS.test(term) ? 'fi' : 'en');
 }
+
+/** Words typed into a month plan carry the plan's language. */
+export function rememberTermLanguage(terms: string[], language: BookLanguage) {
+  terms.forEach((term) => termLanguages.set(term.trim().toLowerCase(), language));
+}

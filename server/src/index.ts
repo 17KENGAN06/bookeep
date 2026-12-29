@@ -8,6 +8,7 @@ import { emailHealth } from './email.js';
 import { explainHandler } from './explain.js';
 import { bookFileHandler, bookKeyHandler } from './bookFiles.js';
 import { practiceHandler } from './practice.js';
+import { vocabTranslateHandler } from './vocabPlan.js';
 import { drillHandler, overviewHandler, resultHandler, testHandler, translateHandler, reportHandler, reportsHandler, deleteReportHandler } from './coach.js';
 
 const port = Number(process.env.PORT) || 4000;
@@ -63,6 +64,9 @@ app.post('/api/coach/result', (req, res) => {
 });
 app.post('/api/coach/translate', (req, res) => {
   void translateHandler(req, res);
+});
+app.post('/api/vocab/translate', (req, res) => {
+  void vocabTranslateHandler(req, res);
 });
 app.get('/api/coach/reports', (req, res) => {
   void reportsHandler(req, res);

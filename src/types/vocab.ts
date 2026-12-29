@@ -65,3 +65,27 @@ export const STUDY_MODES = [
 ] as const;
 
 export type StudyMode = (typeof STUDY_MODES)[number];
+
+/** One word of a month plan: translated when the plan is made, a card once its day comes. */
+export type PlanWord = {
+  term: string;
+  definition: string;
+  example: string;
+  card_id: string | null;
+};
+
+/** New words for a month or any dates: `per_day` words a day from `start_date` to `end_date`. */
+export type VocabPlan = {
+  id: string;
+  set_id: string;
+  language: 'en' | 'fi';
+  /** Language the words were translated into (the site language when the plan was made). */
+  target: string;
+  /** First and last day of the plan, YYYY-MM-DD. */
+  start_date: string;
+  end_date: string;
+  per_day: number;
+  words: PlanWord[];
+  created_at: string;
+  updated_at: string;
+};

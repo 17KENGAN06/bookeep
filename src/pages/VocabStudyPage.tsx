@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentType } from 'react';
+import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Info, Shuffle, Star } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +6,7 @@ import { Container } from '@/components/common/Container';
 import { DocumentTitle } from '@/components/common/DocumentTitle';
 import { ErrorState } from '@/components/common/ErrorState';
 import { Skeleton } from '@/components/common/Skeleton';
+import { planDayCards } from '@/components/vocab/MonthPlan';
 import { NotReady } from '@/components/vocab/NotReady';
 import { shuffle, type Direction, type GameProps } from '@/components/vocab/kit';
 import { modeInfo } from '@/components/vocab/modes';
@@ -21,6 +22,7 @@ import { TrueFalse } from '@/components/vocab/games/TrueFalse';
 import { Write } from '@/components/vocab/games/Write';
 import { cardsInSets, useVocab } from '@/hooks/useVocab';
 import { dayKey, dayLabel, isDayKey } from '@/utils/vocabDays';
+import { lastOpenDay, planDayKey } from '@/utils/vocabPlan';
 import type { StudyMode } from '@/types/vocab';
 import { cn } from '@/utils/cn';
 
@@ -68,7 +70,9 @@ export function VocabStudyPage() {
   const { t, i18n } = useTranslation();
   const params = useParams();
   const day = isDayKey(params.day) ? params.day : null;
-  const allSets = !params.setId && !day;
+  // /vocabulary/plan/:planId/:planDay/:mode plays one day of a month plan.
+  const planDay = params.planId ? Number(params.planDay) || 0 : 0;
+  const allSets = !params.setId && !day && !params.planId;
   const setId = params.setId ?? '';
   const info = modeInfo(allSets ? 'review' : params.mode);
   const vocab = useVocab();
@@ -77,16 +81,23 @@ export function VocabStudyPage() {
   const [round, setRound] = useState(0);
   const [roundSize, setRoundSize] = useState(readRoundSize);
   const set = vocab.sets.find((item) => item.id === setId);
+  const plan = params.planId ? vocab.plans.find((item) => item.id === params.planId) : undefined;
+  const { deliver } = vocab;
+  // Opened straight from a link: today's plan words may not be cards yet.
+  useEffect(() => {
+    if (plan) void deliver(plan.id).catch(() => undefined);
+  }, [plan, deliver]);
   // /vocabulary/review?folder=… reviews one folder's sets.
   const [search] = useSearchParams();
   const folder = allSets ? vocab.folders.find((item) => item.id === search.get('folder')) : undefined;
   const setCards = useMemo(() => {
+    if (params.planId) return plan && planDay <= lastOpenDay(plan) ? planDayCards(plan, planDay, vocab.cards) : [];
     if (day) return vocab.cards.filter((card) => dayKey(card.created_at) === day);
     if (!allSets) return cardsInSets(vocab, [setId]);
     if (!folder) return vocab.cards;
     return cardsInSets(vocab, vocab.sets.filter((item) => item.folder_id === folder.id).map((item) => item.id));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allSets, day, folder, vocab.cards, vocab.links, vocab.sets, setId]);
+  }, [allSets, day, folder, vocab.cards, vocab.links, vocab.sets, setId, plan, planDay]);
   const hasStarred = setCards.some((card) => card.starred);
   const cards = useMemo(
     () => (starredOnly && hasStarred ? setCards.filter((card) => card.starred) : setCards),
@@ -108,21 +119,28 @@ export function VocabStudyPage() {
           ? playable
           : cards,
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [round, starredOnly, vocab.status, setId, day, folder?.id, roundSize, info?.mode],
+    [round, starredOnly, vocab.status, setId, day, folder?.id, roundSize, info?.mode, plan?.id, planDay, setCards.length],
   );
 
   const gameKey = `${info?.mode}-${round}`;
 
-  const backTo = day
+  const backTo = params.planId
+    ? `/vocabulary?tab=plan&plan=${params.planId}`
+    : day
     ? `/vocabulary?day=${day}`
     : allSets
       ? folder
         ? `/vocabulary?tab=review&folder=${folder.id}`
         : '/vocabulary?tab=review'
       : `/vocabulary/sets/${setId}`;
-  const dayTitle = day ? dayLabel(day, i18n.resolvedLanguage ?? 'en', { today: t('vocab.days.today'), yesterday: t('vocab.days.yesterday') }) : '';
+  const dayWords = { today: t('vocab.days.today'), yesterday: t('vocab.days.yesterday') };
+  const dayTitle = day
+    ? dayLabel(day, i18n.resolvedLanguage ?? 'en', dayWords)
+    : plan && planDay
+      ? `${t('vocab.plan.setTitle')} · ${dayLabel(planDayKey(plan, planDay), i18n.resolvedLanguage ?? 'en', dayWords)}`
+      : '';
   // A day's words can't be "reviewed" here: the review lives on its own page.
-  if (day && info?.mode === 'review') return <Navigate to="/vocabulary/review" replace />;
+  if ((day || params.planId) && info?.mode === 'review') return <Navigate to="/vocabulary/review" replace />;
 
   if (vocab.authLoading) return <div className="min-h-[40vh]" />;
   if (!vocab.signedIn) return <Navigate to="/login?next=/vocabulary" replace />;
@@ -136,7 +154,8 @@ export function VocabStudyPage() {
       </Container>
     );
   }
-  if (!allSets && !day && !set) return <Navigate to="/vocabulary" replace />;
+  if (params.planId && !plan) return <Navigate to="/vocabulary?tab=plan" replace />;
+  if (!allSets && !day && !params.planId && !set) return <Navigate to="/vocabulary" replace />;
 
   const Game = GAMES[info.mode];
   const title = t(`vocab.modes.${info.mode}.name`);
@@ -168,7 +187,7 @@ export function VocabStudyPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link to={backTo} className="text-link inline-flex min-w-0 items-center gap-1.5 text-sm">
             <ArrowLeft className="h-4 w-4 shrink-0" aria-hidden />
-            <span className="truncate">{day ? dayTitle : allSets ? (folder?.title ?? t('vocab.title')) : set?.title}</span>
+            <span className="truncate">{day || params.planId ? dayTitle : allSets ? (folder?.title ?? t('vocab.title')) : set?.title}</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2">
             {hasStarred ? (
@@ -240,7 +259,7 @@ export function VocabStudyPage() {
         ) : null}
 
         {enough ? (
-          <Game key={gameKey} cards={frozen} pool={vocab.cards} direction={direction} setKey={day ? `day-${day}` : allSets ? 'all' : setId} />
+          <Game key={gameKey} cards={frozen} pool={vocab.cards} direction={direction} setKey={params.planId ? `plan-${params.planId}-${planDay}` : day ? `day-${day}` : allSets ? 'all' : setId} />
         ) : (
           <p className="vocab-empty-note">{t('vocab.modes.needCards', { count: info.minCards })}</p>
         )}
